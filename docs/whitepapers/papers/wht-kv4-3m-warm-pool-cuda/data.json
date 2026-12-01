@@ -1,0 +1,2031 @@
+{
+ "schema": "whitepaper-data/v1",
+ "paper": "wht-kv4-3m-warm-pool-cuda",
+ "hardware": "1x NVIDIA RTX 3090 Ti 24 GB (PCIe), Windows, host RAM bounded to 12 GB for the process",
+ "model": "Inkling-2-Mini-IQ4_NL.gguf",
+ "entries": [
+  {
+   "id": "m9.peak_vram_mib",
+   "label": "Peak VRAM at 524k",
+   "value": 21852,
+   "unit": "MiB",
+   "display": "21,852 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "peak_vram_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.vram_free_mib",
+   "label": "VRAM left free",
+   "value": 2458,
+   "unit": "MiB",
+   "display": "2,458 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "vram_free_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.process_rss_mib",
+   "label": "Process RSS",
+   "value": 10655,
+   "unit": "MiB",
+   "display": "10,655 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "process_rss_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.legacy_decode_tps",
+   "label": "Decode, legacy placement",
+   "value": 24.879,
+   "unit": "tok/s",
+   "display": "24.879 tok/s",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "legacy_decode_tps",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; cold MoE layers 0-11 on CPU",
+   "status": "measured"
+  },
+  {
+   "id": "m9.prelude_coda_decode_tps",
+   "label": "Decode, Prelude+Coda placement",
+   "value": 29.865,
+   "unit": "tok/s",
+   "display": "29.865 tok/s",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "prelude_coda_decode_tps",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; cold MoE layers 0-5 and 18-23 on CPU",
+   "status": "measured"
+  },
+  {
+   "id": "m9.prelude_coda_speedup",
+   "label": "Prelude+Coda decode speedup",
+   "value": 1.2004,
+   "unit": "x",
+   "display": "1.2004x",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "prelude_coda_speedup",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_cache_mib",
+   "label": "Tier-1 pageable DRAM cache",
+   "value": 6144,
+   "unit": "MiB",
+   "display": "6,144 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_cache_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.dma_ring_bytes",
+   "label": "Pinned DMA staging ring",
+   "value": 268435456,
+   "unit": "B",
+   "display": "268,435,456 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_stats.dma_staging_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.dma_ring_mib",
+   "label": "Pinned DMA staging ring",
+   "value": 256,
+   "unit": "MiB",
+   "display": "256 MiB",
+   "formula": "dma_staging_bytes / 2^20",
+   "inputs": [
+    "m9.dma_ring_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_32k_tokens",
+   "label": "32k cartridge tokens",
+   "value": 32417,
+   "unit": "tokens",
+   "display": "32,417",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_32k_bytes",
+   "label": "32k cartridge payload",
+   "value": 350178520,
+   "unit": "B",
+   "display": "350,178,520 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_32k_mib",
+   "label": "32k cartridge payload",
+   "value": 333.95626068115234,
+   "unit": "MiB",
+   "display": "334.0 MiB",
+   "formula": "bytes / 2^20",
+   "inputs": [
+    "m9.ram_32k_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_32k_load_ms",
+   "label": "32k DRAM restore",
+   "value": 21.62,
+   "unit": "ms",
+   "display": "21.62 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; staged restore from pageable DRAM",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_tokens",
+   "label": "100k cartridge tokens",
+   "value": 100056,
+   "unit": "tokens",
+   "display": "100,056",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_bytes",
+   "label": "100k cartridge payload",
+   "value": 974351212,
+   "unit": "B",
+   "display": "974,351,212 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_mib",
+   "label": "100k cartridge payload",
+   "value": 929.2137260437012,
+   "unit": "MiB",
+   "display": "929.2 MiB",
+   "formula": "bytes / 2^20",
+   "inputs": [
+    "m9.ram_100k_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_100k_load_ms",
+   "label": "100k DRAM restore",
+   "value": 67.79,
+   "unit": "ms",
+   "display": "67.79 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; staged restore from pageable DRAM",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_240k_tokens",
+   "label": "240k cartridge tokens",
+   "value": 241483,
+   "unit": "tokens",
+   "display": "241,483",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_240k_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_240k_bytes",
+   "label": "240k cartridge payload",
+   "value": 2279439568,
+   "unit": "B",
+   "display": "2,279,439,568 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_240k_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_240k_mib",
+   "label": "240k cartridge payload",
+   "value": 2173.842971801758,
+   "unit": "MiB",
+   "display": "2,173.8 MiB",
+   "formula": "bytes / 2^20",
+   "inputs": [
+    "m9.ram_240k_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_240k_load_ms",
+   "label": "240k DRAM restore",
+   "value": 173.47,
+   "unit": "ms",
+   "display": "173.47 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_240k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; staged restore from pageable DRAM",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_32k_save_ms",
+   "label": "32k DRAM save",
+   "value": 84.25,
+   "unit": "ms",
+   "display": "84.25 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_save_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.nvme_100k_load_ms",
+   "label": "100k NVMe restore (M9 cartridge)",
+   "value": 701.63,
+   "unit": "ms",
+   "display": "701.63 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "nvme_100k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; same 100k Q4_0 cartridge restored from an NVMe file",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_speedup_vs_nvme",
+   "label": "DRAM vs NVMe, 100k",
+   "value": 10.35,
+   "unit": "x",
+   "display": "10.35x",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_speedup_vs_nvme",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.parity",
+   "label": "Exact swap parity",
+   "value": 1,
+   "unit": "exact matches",
+   "display": "3/3",
+   "formula": "count(parity[*].match && match_tokens && logits_restored && needle) / count(parity)",
+   "inputs": [
+    "results/m9_staged_dram_ikv/summary.json:parity"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; continuation token ids, text, needle and restored logits",
+   "status": "derived"
+  },
+  {
+   "id": "m9.bos_strip_tokens",
+   "label": "BOS-strip prefix",
+   "value": 8,
+   "unit": "tokens",
+   "display": "8",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "bos_strip_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.checks",
+   "label": "M9 verifier checks",
+   "value": 1,
+   "unit": "checks",
+   "display": "16/16",
+   "formula": "count(checks[*].ok) / count(checks)",
+   "inputs": [
+    "results/m9_staged_dram_ikv/summary.json:checks"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m10.capture_tokens",
+   "label": "Captured KV tokens",
+   "value": 2048,
+   "unit": "tokens",
+   "display": "2,048",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "capture.n_tokens",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.n_prompt_tokens",
+   "label": "Prompt tokens",
+   "value": 2748,
+   "unit": "tokens",
+   "display": "2,748",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "n_prompt_tokens",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.kv_heads",
+   "label": "KV heads",
+   "value": 8,
+   "unit": "heads",
+   "display": "8",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "capture.kv_heads",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.global_passes",
+   "label": "Global full-attention passes",
+   "value": 8,
+   "unit": "passes",
+   "display": "8",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.passes",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.kv_bytes_per_token",
+   "label": "WHT-KV4 global KV per token",
+   "value": 8448,
+   "unit": "B/token",
+   "display": "8,448 B/tok",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.kv_bytes_per_token",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.kv_kib_per_token",
+   "label": "WHT-KV4 global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.kv_kib_per_token",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "fp16.bytes_per_vec",
+   "label": "FP16 bytes per 128-dim vector",
+   "value": 256,
+   "unit": "B/vector",
+   "display": "256 B",
+   "formula": "128 dims x 2 B (FP16)",
+   "inputs": [],
+   "milestone": "M10",
+   "conditions": "Arithmetic: uncompressed half-precision reference",
+   "status": "derived"
+  },
+  {
+   "id": "fp16.kib_per_tok",
+   "label": "FP16 global KV per token",
+   "value": 32,
+   "unit": "KiB/token",
+   "display": "32.00 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "fp16.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic: uncompressed half-precision reference",
+   "status": "derived"
+  },
+  {
+   "id": "m10.q4_0.bytes_per_vec",
+   "label": "q4_0 bytes per 128-dim vector",
+   "value": 72,
+   "unit": "B/vector",
+   "display": "72 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.kib_per_tok",
+   "label": "q4_0 global KV per token",
+   "value": 9,
+   "unit": "KiB/token",
+   "display": "9.00 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.q4_0.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "derived"
+  },
+  {
+   "id": "m10.q4_0.cos",
+   "label": "q4_0 attention cosine vs FP16",
+   "value": 0.9978388387669233,
+   "unit": "cosine",
+   "display": "0.99784",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.mse",
+   "label": "q4_0 attention MSE vs FP16",
+   "value": 0.0030971076887904114,
+   "unit": "MSE",
+   "display": "0.003097",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.kl",
+   "label": "q4_0 output-logit KL vs FP16",
+   "value": 0.010482150688327934,
+   "unit": "nats (KL)",
+   "display": "0.010482",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.top1",
+   "label": "q4_0 top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.bytes_per_vec",
+   "label": "wht_kv4 bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.kib_per_tok",
+   "label": "wht_kv4 global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_kv4.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_kv4.cos",
+   "label": "wht_kv4 attention cosine vs FP16",
+   "value": 0.9985262509413814,
+   "unit": "cosine",
+   "display": "0.99853",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.mse",
+   "label": "wht_kv4 attention MSE vs FP16",
+   "value": 0.0020872743614006235,
+   "unit": "MSE",
+   "display": "0.002087",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.kl",
+   "label": "wht_kv4 output-logit KL vs FP16",
+   "value": 0.0015426716192926736,
+   "unit": "nats (KL)",
+   "display": "0.001543",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.top1",
+   "label": "wht_kv4 top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.kl_ratio",
+   "label": "wht_kv4 KL reduction vs q4_0",
+   "value": 6.794803610332884,
+   "unit": "x lower KL than q4_0",
+   "display": "6.79x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_kv4.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_kv4_dc.bytes_per_vec",
+   "label": "wht_kv4_dc bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.kib_per_tok",
+   "label": "wht_kv4_dc global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_kv4_dc.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_kv4_dc.cos",
+   "label": "wht_kv4_dc attention cosine vs FP16",
+   "value": 0.9986424383691775,
+   "unit": "cosine",
+   "display": "0.99864",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.mse",
+   "label": "wht_kv4_dc attention MSE vs FP16",
+   "value": 0.001887310063825214,
+   "unit": "MSE",
+   "display": "0.001887",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.kl",
+   "label": "wht_kv4_dc output-logit KL vs FP16",
+   "value": 0.0018776806041404402,
+   "unit": "nats (KL)",
+   "display": "0.001878",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.top1",
+   "label": "wht_kv4_dc top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.kl_ratio",
+   "label": "wht_kv4_dc KL reduction vs q4_0",
+   "value": 5.582499316025276,
+   "unit": "x lower KL than q4_0",
+   "display": "5.58x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_kv4_dc.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_tiered_swa.bytes_per_vec",
+   "label": "wht_tiered_swa bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.kib_per_tok",
+   "label": "wht_tiered_swa global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_tiered_swa.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_tiered_swa.cos",
+   "label": "wht_tiered_swa attention cosine vs FP16",
+   "value": 0.9985262509413814,
+   "unit": "cosine",
+   "display": "0.99853",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.mse",
+   "label": "wht_tiered_swa attention MSE vs FP16",
+   "value": 0.0020872743614006235,
+   "unit": "MSE",
+   "display": "0.002087",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.kl",
+   "label": "wht_tiered_swa output-logit KL vs FP16",
+   "value": 0.0019815432292454877,
+   "unit": "nats (KL)",
+   "display": "0.001982",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.top1",
+   "label": "wht_tiered_swa top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.kl_ratio",
+   "label": "wht_tiered_swa KL reduction vs q4_0",
+   "value": 5.289892510858429,
+   "unit": "x lower KL than q4_0",
+   "display": "5.29x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_tiered_swa.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_combined.bytes_per_vec",
+   "label": "wht_combined bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.kib_per_tok",
+   "label": "wht_combined global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_combined.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_combined.cos",
+   "label": "wht_combined attention cosine vs FP16",
+   "value": 0.9986424383691775,
+   "unit": "cosine",
+   "display": "0.99864",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.mse",
+   "label": "wht_combined attention MSE vs FP16",
+   "value": 0.001887310063825214,
+   "unit": "MSE",
+   "display": "0.001887",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.kl",
+   "label": "wht_combined output-logit KL vs FP16",
+   "value": 0.0018646172615649462,
+   "unit": "nats (KL)",
+   "display": "0.001865",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.top1",
+   "label": "wht_combined top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.kl_ratio",
+   "label": "wht_combined KL reduction vs q4_0",
+   "value": 5.621609809366678,
+   "unit": "x lower KL than q4_0",
+   "display": "5.62x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_combined.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "derived"
+  },
+  {
+   "id": "m10.size_reduction_pct",
+   "label": "WHT-KV4 size reduction vs q4_0",
+   "value": 8.333333333333337,
+   "unit": "%",
+   "display": "8.3%",
+   "formula": "1 - wht_kv4 bytes_per_vec / q4_0 bytes_per_vec",
+   "inputs": [
+    "m10.wht_kv4.bytes_per_vec",
+    "m10.q4_0.bytes_per_vec"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "derived"
+  },
+  {
+   "id": "m10.sink_err",
+   "label": "DC_mean sink-fold equivalence error",
+   "value": 5.10702591327572e-15,
+   "unit": "max abs error",
+   "display": "5.11e-15",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].sink_fold_equiv_max_err",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; FP64 check that folding q.mu_k into the sink logit is equivalent",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.payload_mib",
+   "label": "Tiered-SWA tail per slot",
+   "value": 26.25,
+   "unit": "MiB",
+   "display": "26.25 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.payload_mib",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.payload_bytes",
+   "label": "Tiered-SWA tail per slot",
+   "value": 27525120,
+   "unit": "B",
+   "display": "27,525,120 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.payload_bytes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.fp16_bytes",
+   "label": "FP16 SWA tail per slot",
+   "value": 167772160,
+   "unit": "B",
+   "display": "167,772,160 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.fp16_bytes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.q4_0_padded_bytes",
+   "label": "Padded Q4_0 SWA tail per slot",
+   "value": 197132288,
+   "unit": "B",
+   "display": "197,132,288 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.q4_0_padded_bytes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.fp16_mib",
+   "label": "FP16 SWA tail per slot",
+   "value": 160,
+   "unit": "MiB",
+   "display": "160.0 MiB",
+   "formula": "fp16_bytes / 2^20",
+   "inputs": [
+    "m10.swa.fp16_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "derived"
+  },
+  {
+   "id": "m10.swa.q4_0_padded_mib",
+   "label": "Padded Q4_0 SWA tail per slot",
+   "value": 188,
+   "unit": "MiB",
+   "display": "188.0 MiB",
+   "formula": "q4_0_padded_bytes / 2^20",
+   "inputs": [
+    "m10.swa.q4_0_padded_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "derived"
+  },
+  {
+   "id": "m10.swa.ratio_vs_q4",
+   "label": "Tiered-SWA vs padded Q4_0",
+   "value": 7.161904761904762,
+   "unit": "x smaller",
+   "display": "7.16x",
+   "formula": "q4_0_padded_bytes / payload_bytes",
+   "inputs": [
+    "m10.swa.q4_0_padded_bytes",
+    "m10.swa.payload_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "derived"
+  },
+  {
+   "id": "m10.swa.inner",
+   "label": "Tiered-SWA inner",
+   "value": 256,
+   "unit": "tokens",
+   "display": "256",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.inner",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.outer",
+   "label": "Tiered-SWA outer",
+   "value": 768,
+   "unit": "tokens",
+   "display": "768",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.outer",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.passes",
+   "label": "Tiered-SWA passes",
+   "value": 40,
+   "unit": "passes",
+   "display": "40",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.passes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.window",
+   "label": "Tiered-SWA window",
+   "value": 1024,
+   "unit": "tokens",
+   "display": "1,024",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.window",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.ms",
+   "label": "Page scan at 256k",
+   "value": 0.35225600004196167,
+   "unit": "ms",
+   "display": "0.352 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.ms",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.pages",
+   "label": "Pages scanned at 256k",
+   "value": 4096,
+   "unit": "pages",
+   "display": "4,096",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.page_tokens",
+   "label": "Page size at 256k",
+   "value": 64,
+   "unit": "tokens/page",
+   "display": "64",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.page_tokens",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.selected",
+   "label": "Pages selected at 256k",
+   "value": 26,
+   "unit": "pages",
+   "display": "26",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.selected_pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.rank",
+   "label": "Needle rank at 256k",
+   "value": 1,
+   "unit": "worst rank over depths 10/50/90",
+   "display": "#1",
+   "formula": "max(needle_rank[10], needle_rank[50], needle_rank[90])",
+   "inputs": [
+    "results/m10_wht_3m_pool/summary.json:page_scan.256k.needle_rank"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scan.1m.ms",
+   "label": "Page scan at 1m",
+   "value": 1.3527040481567383,
+   "unit": "ms",
+   "display": "1.353 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.ms",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.pages",
+   "label": "Pages scanned at 1m",
+   "value": 8192,
+   "unit": "pages",
+   "display": "8,192",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.page_tokens",
+   "label": "Page size at 1m",
+   "value": 128,
+   "unit": "tokens/page",
+   "display": "128",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.page_tokens",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.selected",
+   "label": "Pages selected at 1m",
+   "value": 18,
+   "unit": "pages",
+   "display": "18",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.selected_pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.rank",
+   "label": "Needle rank at 1m",
+   "value": 1,
+   "unit": "worst rank over depths 10/50/90",
+   "display": "#1",
+   "formula": "max(needle_rank[10], needle_rank[50], needle_rank[90])",
+   "inputs": [
+    "results/m10_wht_3m_pool/summary.json:page_scan.1m.needle_rank"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.unique_tokens",
+   "label": "Unique warm tokens",
+   "value": 3121472,
+   "unit": "tokens",
+   "display": "3,121,472",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.unique_tokens",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.unique_pages",
+   "label": "Unique pages",
+   "value": 48773,
+   "unit": "pages",
+   "display": "48,773",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.unique_pages",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier1_pages",
+   "label": "Tier-1 DRAM pages",
+   "value": 11914,
+   "unit": "pages",
+   "display": "11,914",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier1_pages",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier2_pages",
+   "label": "Tier-2 NVMe pages",
+   "value": 36859,
+   "unit": "pages",
+   "display": "36,859",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2_pages",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier1_mib",
+   "label": "Tier-1 DRAM resident",
+   "value": 6143.15625,
+   "unit": "MiB",
+   "display": "6,143.2 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier1_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier2_mib",
+   "label": "Tier-2 NVMe resident",
+   "value": 19005.421875,
+   "unit": "MiB",
+   "display": "19,005.4 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.dedup_hits",
+   "label": "Prefix de-dup hits",
+   "value": 240,
+   "unit": "hits",
+   "display": "240",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.dedup_hits",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.rss_mib",
+   "label": "Process RSS",
+   "value": 8194,
+   "unit": "MiB",
+   "display": "8,194 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.process_rss_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.sessions",
+   "label": "Sessions",
+   "value": 16,
+   "unit": "sessions",
+   "display": "16",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.sessions",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.cartridges",
+   "label": "Tier-2 cartridges",
+   "value": 75,
+   "unit": "cartridges",
+   "display": "75",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2.cartridges",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.cartridge_bytes",
+   "label": "Cartridge size",
+   "value": 268435456,
+   "unit": "B",
+   "display": "268,435,456 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2.cartridge_bytes",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.cartridge_mib",
+   "label": "Cartridge size",
+   "value": 256,
+   "unit": "MiB",
+   "display": "256 MiB",
+   "formula": "cartridge_bytes / 2^20",
+   "inputs": [
+    "m10.pool.cartridge_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.needle_pct",
+   "label": "Sampled pages reconstructed",
+   "value": 100,
+   "unit": "%",
+   "display": "100.0%",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.needle_reconstruction_pct",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; share of a sample of up to 200 stored pages, plus one planted needle page forced to Tier-2, that read back byte-identical (the sample count is not recorded in the result file)",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swap_240k_dram_ms",
+   "label": "240k pool fetch, DRAM",
+   "value": 1.1254000000917586,
+   "unit": "ms",
+   "display": "1.13 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.swap_240k_dram_ms",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; 240k session whose pages are already resident in Tier-1 DRAM (pool handle fetch, not a GPU restore)",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swap_100k_nvme_ms",
+   "label": "100k pool restore, NVMe",
+   "value": 292.4222000001464,
+   "unit": "ms",
+   "display": "292.42 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.swap_100k_nvme_ms",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; 100k session read back from Tier-2 NVMe pages",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swap_240k_nvme_ms",
+   "label": "240k pool restore, NVMe",
+   "value": 752.6926999998977,
+   "unit": "ms",
+   "display": "752.69 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.swap_240k_nvme_ms",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; 240k session read back from Tier-2 NVMe pages",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.page_tokens",
+   "label": "Pool page size",
+   "value": 64,
+   "unit": "tokens/page",
+   "display": "64",
+   "formula": "unique_tokens / unique_pages",
+   "inputs": [
+    "m10.pool.unique_tokens",
+    "m10.pool.unique_pages"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier1_tokens",
+   "label": "Tokens resident in Tier-1 DRAM",
+   "value": 762496,
+   "unit": "tokens",
+   "display": "762,496",
+   "formula": "tier1_pages x page_tokens",
+   "inputs": [
+    "m10.pool.tier1_pages",
+    "m10.pool.page_tokens"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier2_tokens",
+   "label": "Tokens resident in Tier-2 NVMe",
+   "value": 2358976,
+   "unit": "tokens",
+   "display": "2,358,976",
+   "formula": "tier2_pages x page_tokens",
+   "inputs": [
+    "m10.pool.tier2_pages",
+    "m10.pool.page_tokens"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.total_mib",
+   "label": "Pool total, both tiers",
+   "value": 25148.578125,
+   "unit": "MiB",
+   "display": "25,148.6 MiB",
+   "formula": "tier1_mib + tier2_mib",
+   "inputs": [
+    "m10.pool.tier1_mib",
+    "m10.pool.tier2_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.total_gib",
+   "label": "Pool total, both tiers",
+   "value": 24.559158325195312,
+   "unit": "GiB",
+   "display": "24.56 GiB",
+   "formula": "(tier1_mib + tier2_mib) / 1024",
+   "inputs": [
+    "m10.pool.tier1_mib",
+    "m10.pool.tier2_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.cap.rss_mib",
+   "label": "Host RAM cap for the process",
+   "value": 12288,
+   "unit": "MiB",
+   "display": "12,288 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "gates[name=process_rss_mib].detail",
+   "milestone": "M10",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement",
+   "status": "threshold"
+  },
+  {
+   "id": "m10.cap.tier1_mib",
+   "label": "Tier-1 DRAM cap",
+   "value": 6656,
+   "unit": "MiB",
+   "display": "6,656 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "gates[name=tier1_ram_cap].detail",
+   "milestone": "M10",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement",
+   "status": "threshold"
+  },
+  {
+   "id": "m10.free_system_ram_mib",
+   "label": "System RAM left free",
+   "value": 13591,
+   "unit": "MiB",
+   "display": "13,591 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "free_system_ram_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.gates",
+   "label": "M10 verifier gates",
+   "value": 1,
+   "unit": "gates",
+   "display": "20/20",
+   "formula": "count(gates[*].ok) / count(gates)",
+   "inputs": [
+    "results/m10_wht_3m_pool/summary.json:gates"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "derived"
+  },
+  {
+   "id": "m1.prefill_tps",
+   "label": "Measured prefill rate",
+   "value": 487.48499249979244,
+   "unit": "tok/s",
+   "display": "487.48 tok/s",
+   "source": "results/m1_swarm_max/summary.json",
+   "key": "prefill_tps",
+   "milestone": "M1",
+   "conditions": "M1: prefill rate measured over 26,298 prompt tokens at n_ctx 524,288 (4 slots)",
+   "status": "measured"
+  },
+  {
+   "id": "m1.cold_prefill_32k_s",
+   "label": "Cold re-prefill, derived, 32k",
+   "value": 66.49845738587287,
+   "unit": "s",
+   "display": "≈ 66.5 s",
+   "formula": "cartridge tokens / M1 prefill tok/s",
+   "inputs": [
+    "m9.ram_32k_tokens",
+    "m1.prefill_tps"
+   ],
+   "milestone": "M1 + M9",
+   "conditions": "Not a measurement. Cold re-prefill was never timed at this size; this divides the token count by the prefill rate M1 measured on a 26,298-token swarm prefill. Real long-context prefill may be slower.",
+   "status": "derived"
+  },
+  {
+   "id": "m1.cold_prefill_100k_s",
+   "label": "Cold re-prefill, derived, 100k",
+   "value": 205.24939544686106,
+   "unit": "s",
+   "display": "≈ 205 s",
+   "formula": "cartridge tokens / M1 prefill tok/s",
+   "inputs": [
+    "m9.ram_100k_tokens",
+    "m1.prefill_tps"
+   ],
+   "milestone": "M1 + M9",
+   "conditions": "Not a measurement. Cold re-prefill was never timed at this size; this divides the token count by the prefill rate M1 measured on a 26,298-token swarm prefill. Real long-context prefill may be slower.",
+   "status": "derived"
+  },
+  {
+   "id": "m1.cold_prefill_240k_s",
+   "label": "Cold re-prefill, derived, 240k",
+   "value": 495.36499321074547,
+   "unit": "s",
+   "display": "≈ 495 s",
+   "formula": "cartridge tokens / M1 prefill tok/s",
+   "inputs": [
+    "m9.ram_240k_tokens",
+    "m1.prefill_tps"
+   ],
+   "milestone": "M1 + M9",
+   "conditions": "Not a measurement. Cold re-prefill was never timed at this size; this divides the token count by the prefill rate M1 measured on a 26,298-token swarm prefill. Real long-context prefill may be slower.",
+   "status": "derived"
+  },
+  {
+   "id": "e55.peak_vram_mib",
+   "label": "Peak VRAM, pinned-DRAM run",
+   "value": 22647,
+   "unit": "MiB",
+   "display": "22,647 MiB",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "peak_vram_mib",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.ram_32k_load_ms",
+   "label": "32k pinned-DRAM restore",
+   "value": 16.84,
+   "unit": "ms",
+   "display": "16.84 ms",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "ram_32k_load_ms",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.ram_100k_load_ms",
+   "label": "100k pinned-DRAM restore",
+   "value": 48.24,
+   "unit": "ms",
+   "display": "48.24 ms",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "ram_100k_load_ms",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.nvme_100k_load_ms",
+   "label": "100k NVMe restore (E55)",
+   "value": 582.18,
+   "unit": "ms",
+   "display": "582.18 ms",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "nvme_100k_load_ms",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.swap_parity",
+   "label": "Exact swap parity, pinned-DRAM run",
+   "value": 0,
+   "unit": "exact matches",
+   "display": "0",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "swap_parity",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.prefill_speedup",
+   "label": "Prelude+Coda prefill ratio",
+   "value": 0.8525,
+   "unit": "x",
+   "display": "0.8525x",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "prelude_coda_prefill_speedup",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design; A/B over 8,638 tokens",
+   "status": "measured"
+  },
+  {
+   "id": "e55.decode_speedup",
+   "label": "Prelude+Coda decode ratio (E55)",
+   "value": 1.2349,
+   "unit": "x",
+   "display": "1.2349x",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "prelude_coda_decode_speedup",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design; A/B over 8,638 tokens",
+   "status": "measured"
+  },
+  {
+   "id": "e56.q4_0.kl",
+   "label": "q4_0 output-logit KL, E56",
+   "value": 0.07852478722368625,
+   "unit": "nats (KL)",
+   "display": "0.07852",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=q4_0].output_logit_kl",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "e56.q4_0.top1",
+   "label": "q4_0 top-1 match, E56",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=q4_0].top1_match",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4.kl",
+   "label": "wht_kv4 output-logit KL, E56",
+   "value": 0.1445752426823727,
+   "unit": "nats (KL)",
+   "display": "0.14458",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4].output_logit_kl",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4.top1",
+   "label": "wht_kv4 top-1 match, E56",
+   "value": false,
+   "unit": "bool",
+   "display": "False",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4].top1_match",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4_dc.kl",
+   "label": "wht_kv4_dc output-logit KL, E56",
+   "value": 0.3146552944240493,
+   "unit": "nats (KL)",
+   "display": "0.31466",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4_dc].output_logit_kl",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4_dc.top1",
+   "label": "wht_kv4_dc top-1 match, E56",
+   "value": false,
+   "unit": "bool",
+   "display": "False",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4_dc].top1_match",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4.mse",
+   "label": "wht_kv4 attention MSE, E56",
+   "value": 0.00038799245028457626,
+   "unit": "MSE",
+   "display": "0.000388",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4].attention_mse",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4_dc.mse",
+   "label": "wht_kv4_dc attention MSE, E56",
+   "value": 0.0003614910835862098,
+   "unit": "MSE",
+   "display": "0.000361",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4_dc].attention_mse",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "e56.n_prompt_tokens",
+   "label": "Prompt tokens, E56",
+   "value": 1993,
+   "unit": "tokens",
+   "display": "1,993",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "n_prompt_tokens",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration",
+   "status": "measured"
+  },
+  {
+   "id": "m10.vram_peak_mib",
+   "label": "Peak VRAM, M10 GPU phase",
+   "value": 21829,
+   "unit": "MiB",
+   "display": "21,829 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "vram_used_mib",
+   "milestone": "M10",
+   "conditions": "M10: highest VRAM-in-use sample taken by the verifier poller during the GPU phase (bench/verify_m10_wht_3m_pool.py writes poller.peak_vram to this key)",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.needle_sample",
+   "label": "Sampled pages reconstructed",
+   "value": 201,
+   "unit": "pages read back byte-identical",
+   "display": "201/201",
+   "formula": "sample = every floor(pages/200)-th stored page, first 200, plus 1 planted page evicted to Tier 2 (bench/verify_m10_wht_3m_pool.py); needle_reconstruction_pct = 100.0 means all of them matched",
+   "inputs": [
+    "m10.pool.unique_pages",
+    "m10.pool.needle_pct"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; sample size comes from the bench script, the result file records only the percentage",
+   "status": "derived"
+  },
+  {
+   "id": "m9.cap.vram_free_mib",
+   "label": "VRAM that must stay free",
+   "value": 2048,
+   "unit": "MiB",
+   "display": "2,048 MiB",
+   "source": "bench/verify_m9_staged_dram_ikv.py",
+   "key": "min_vram_free_mib",
+   "milestone": "M9",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement; the same threshold is set in bench/verify_m10_wht_3m_pool.py",
+   "status": "threshold"
+  },
+  {
+   "id": "m9.cap.vram_used_mib",
+   "label": "VRAM budget for the run",
+   "value": 22500,
+   "unit": "MiB",
+   "display": "22,500 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "gates[name=peak_vram_mib].detail",
+   "milestone": "M9",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement; the same threshold is set in bench/verify_m10_wht_3m_pool.py",
+   "status": "threshold"
+  },
+  {
+   "id": "traps.t4.legacy_tps",
+   "label": "Decode, legacy placement, matched flags",
+   "value": 27.27,
+   "unit": "tok/s",
+   "display": "27.27 tok/s",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].before",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "traps.t4.pc_tps",
+   "label": "Decode, Prelude+Coda placement, matched flags",
+   "value": 32.06,
+   "unit": "tok/s",
+   "display": "32.06 tok/s",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].after",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "traps.t4.speedup",
+   "label": "Prelude+Coda decode ratio, matched flags",
+   "value": 1.1757,
+   "unit": "x",
+   "display": "1.1757x",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].speedup",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "traps.t4.prefill_ratio",
+   "label": "Prelude+Coda prefill ratio, matched flags",
+   "value": 0.828,
+   "unit": "x",
+   "display": "0.828x",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].matched_ab.prefill_ratio",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scale.tokens_per_gib",
+   "label": "Warm tokens per GiB of payload",
+   "value": 127100,
+   "unit": "tokens/GiB",
+   "display": "127,100",
+   "formula": "floor(2^30 / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.dram_6gib",
+   "label": "Warm tokens in 6 GiB of DRAM",
+   "value": 762600,
+   "unit": "tokens",
+   "display": "762,600",
+   "formula": "floor((6 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.dram_12gib",
+   "label": "Warm tokens in 12 GiB of DRAM",
+   "value": 1525201,
+   "unit": "tokens",
+   "display": "1,525,201",
+   "formula": "floor((12 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.dram_32gib",
+   "label": "Warm tokens in 32 GiB of DRAM",
+   "value": 4067203,
+   "unit": "tokens",
+   "display": "4,067,203",
+   "formula": "floor((32 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.nvme_100gib",
+   "label": "Warm tokens in 100 GiB of NVMe",
+   "value": 12710012,
+   "unit": "tokens",
+   "display": "12,710,012",
+   "formula": "floor((100 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.nvme_500gib",
+   "label": "Warm tokens in 500 GiB of NVMe",
+   "value": 63550060,
+   "unit": "tokens",
+   "display": "63,550,060",
+   "formula": "floor((500 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.nvme_1tb",
+   "label": "Warm tokens in 1 TB (10^12 B) of NVMe",
+   "value": 118371212,
+   "unit": "tokens",
+   "display": "118,371,212",
+   "formula": "floor((10^12 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier1_gib",
+   "label": "Tier-1 DRAM resident",
+   "value": 5.999176025390625,
+   "unit": "GiB",
+   "display": "5.999 GiB",
+   "formula": "tier1_mib / 1024",
+   "inputs": [
+    "m10.pool.tier1_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages; shown to three places so it is not read as a full 6 GiB",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier2_gib",
+   "label": "Tier-2 NVMe resident",
+   "value": 18.559982299804688,
+   "unit": "GiB",
+   "display": "18.56 GiB",
+   "formula": "tier2_mib / 1024",
+   "inputs": [
+    "m10.pool.tier2_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.rss_outside_tier1_mib",
+   "label": "Process RSS outside the Tier-1 payload",
+   "value": 2050.84375,
+   "unit": "MiB",
+   "display": "2,050.8 MiB",
+   "formula": "process_rss_mib - tier1_mib",
+   "inputs": [
+    "m10.pool.rss_mib",
+    "m10.pool.tier1_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool; the result file does not split this remainder into interpreter, page index, session tails and other use",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.rss_headroom_mib",
+   "label": "RSS headroom under the cap",
+   "value": 4094,
+   "unit": "MiB",
+   "display": "4,094 MiB",
+   "formula": "cap.rss_mib - process_rss_mib",
+   "inputs": [
+    "m10.cap.rss_mib",
+    "m10.pool.rss_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool; the cap is the verifier threshold",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.swa_tail_total_bytes",
+   "label": "Tiered-SWA tails, all 16 sessions",
+   "value": 440401920,
+   "unit": "B",
+   "display": "440,401,920 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tiered_swa_tail_bytes_total",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions; whether these bytes are counted in process RSS is not recorded in the result file",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swa_tail_total_mib",
+   "label": "Tiered-SWA tails, all 16 sessions",
+   "value": 420,
+   "unit": "MiB",
+   "display": "420 MiB",
+   "formula": "tiered_swa_tail_bytes_total / 2^20 (equals sessions x 26.25 MiB)",
+   "inputs": [
+    "m10.pool.swa_tail_total_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions",
+   "status": "derived"
+  },
+  {
+   "id": "m10.cap.min_tokens",
+   "label": "Verifier minimum for unique warm tokens",
+   "value": 3120000,
+   "unit": "tokens",
+   "display": "3,120,000",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "gates[name=pool_unique_tokens].detail",
+   "milestone": "M10",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement",
+   "status": "threshold"
+  }
+ ]
+}

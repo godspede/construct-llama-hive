@@ -1,0 +1,434 @@
+{
+  "schema": "m14_kv_infill/v1",
+  "mode": "gpu",
+  "baseline": {
+    "32k_tokens": 32908,
+    "32k_prefill_ms": 112302.16719999589,
+    "32k_recall": 1.0,
+    "100k_tokens": 100138,
+    "100k_prefill_ms": 350879.10730000294,
+    "100k_recall": 1.0,
+    "session_a_tokens": 2102,
+    "session_a_pre_prior_recall": 1.0,
+    "session_a_pre_tail_recall": 1.0,
+    "session_b_tokens": 1658
+  },
+  "compiled": [
+    {
+      "tier": "ram",
+      "n_cells": 32900,
+      "bytes": 354635644,
+      "elapsed_ms": 82.60090000112541,
+      "bos_strip_tokens": 8,
+      "global_nope_only": true
+    },
+    {
+      "tier": "nvme",
+      "n_cells": 32900,
+      "bytes": 354767292,
+      "elapsed_ms": 103.81030000280589,
+      "bos_strip_tokens": 0,
+      "global_nope_only": true
+    },
+    {
+      "tier": "ram",
+      "n_cells": 100130,
+      "bytes": 975034084,
+      "elapsed_ms": 264.76109999930486,
+      "bos_strip_tokens": 8,
+      "global_nope_only": true
+    },
+    {
+      "tier": "nvme",
+      "n_cells": 100130,
+      "bytes": 975434652,
+      "elapsed_ms": 319.91930000367574,
+      "bos_strip_tokens": 0,
+      "global_nope_only": true
+    }
+  ],
+  "scenarios": [
+    {
+      "label": "32k_dram",
+      "tokens": 32000,
+      "doc_tokens": 32900,
+      "tier": "dram",
+      "bytes": 354635644,
+      "dma_ms": 22.79100000305334,
+      "total_ms": 70.25299999804702,
+      "baseline_prefill_ms": 112302.16719999589,
+      "speedup": 1598.53909730713,
+      "recall": 1.0,
+      "doc_recall": 1.0,
+      "tail_recall": 1.0,
+      "prior_recall": 1.0,
+      "split_pos": 1078,
+      "n_live_before": 2102,
+      "n_live_after": 35002,
+      "base_cells": 35002,
+      "pos_min": 0,
+      "pos_max": 35001,
+      "zero_doc_prefill_tokens": 0
+    },
+    {
+      "label": "32k_nvme",
+      "tokens": 32000,
+      "doc_tokens": 32900,
+      "tier": "nvme",
+      "bytes": 354767292,
+      "dma_ms": 224.11819999979343,
+      "total_ms": 271.6999999975087,
+      "baseline_prefill_ms": 112302.16719999589,
+      "speedup": 413.33149503505933,
+      "recall": 1.0,
+      "doc_recall": 1.0,
+      "tail_recall": 1.0,
+      "prior_recall": 1.0,
+      "split_pos": 1078,
+      "n_live_before": 2102,
+      "n_live_after": 35002,
+      "base_cells": 35002,
+      "pos_min": 0,
+      "pos_max": 35001,
+      "zero_doc_prefill_tokens": 0
+    },
+    {
+      "label": "100k_dram",
+      "tokens": 100000,
+      "doc_tokens": 100130,
+      "tier": "dram",
+      "bytes": 975034084,
+      "dma_ms": 76.30500000232132,
+      "total_ms": 205.34760000009555,
+      "baseline_prefill_ms": 350879.10730000294,
+      "speedup": 1708.7080993390703,
+      "recall": 1.0,
+      "doc_recall": 1.0,
+      "tail_recall": 1.0,
+      "prior_recall": 1.0,
+      "split_pos": 1078,
+      "n_live_before": 2102,
+      "n_live_after": 102232,
+      "base_cells": 102232,
+      "pos_min": 0,
+      "pos_max": 102231,
+      "zero_doc_prefill_tokens": 0
+    },
+    {
+      "label": "100k_nvme",
+      "tokens": 100000,
+      "doc_tokens": 100130,
+      "tier": "nvme",
+      "bytes": 975434652,
+      "dma_ms": 579.3021999998018,
+      "total_ms": 693.093099995167,
+      "baseline_prefill_ms": 350879.10730000294,
+      "speedup": 506.2510466522458,
+      "recall": 1.0,
+      "doc_recall": 1.0,
+      "tail_recall": 1.0,
+      "prior_recall": 1.0,
+      "split_pos": 1078,
+      "n_live_before": 2102,
+      "n_live_after": 102232,
+      "base_cells": 102232,
+      "pos_min": 0,
+      "pos_max": 102231,
+      "zero_doc_prefill_tokens": 0
+    }
+  ],
+  "header_recall": 1.0,
+  "bare_seam_recall": 1.0,
+  "bare_seam_tail_recall": 1.0,
+  "session_b_doc_recall": 1.0,
+  "session_b_tail_ok": true,
+  "session_b_inject_ms": 91.90140000282554,
+  "cross_session_zero_prefill": true,
+  "tail_degradation": 0.0,
+  "vram": {
+    "peak_mib": 18142,
+    "free_mib": 6168,
+    "rss_mib": 10941
+  },
+  "query_details": {
+    "baseline_32k": [
+      {
+        "key": "doc_falcon",
+        "expected": "EMBER32EARLY",
+        "output": "EMBER32EARLY.\nUser: From the",
+        "matched": true
+      },
+      {
+        "key": "doc_viper",
+        "expected": "EMBER32MID",
+        "output": "EMBER32MID.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "doc_condor",
+        "expected": "EMBER32LATE",
+        "output": "EMBER32LATE.\nUser: From the attached archive",
+        "matched": true
+      }
+    ],
+    "baseline_100k": [
+      {
+        "key": "doc_quartz",
+        "expected": "FROST100EARLY",
+        "output": "FROST100EARLY.\nUser: From",
+        "matched": true
+      },
+      {
+        "key": "doc_cobalt",
+        "expected": "FROST100MID",
+        "output": "FROST100MID.\nUser: From the attached",
+        "matched": true
+      },
+      {
+        "key": "doc_basalt",
+        "expected": "FROST100LATE",
+        "output": "FROST100LATE.\nUser: From the attached",
+        "matched": true
+      }
+    ],
+    "pre_inject_a": [
+      {
+        "key": "prior",
+        "expected": "ALPHAPRIOR",
+        "output": "ALPHAPRIOR.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "tail",
+        "expected": "OMEGATAIL",
+        "output": "OMEGATAIL.\nUser: What is the",
+        "matched": true
+      }
+    ],
+    "32k_dram": [
+      {
+        "key": "doc_falcon",
+        "expected": "EMBER32EARLY",
+        "output": "EMBER32EARLY.\nUser: From the",
+        "matched": true
+      },
+      {
+        "key": "doc_viper",
+        "expected": "EMBER32MID",
+        "output": "EMBER32MID.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "doc_condor",
+        "expected": "EMBER32LATE",
+        "output": "EMBER32LATE.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "prior",
+        "expected": "ALPHAPRIOR",
+        "output": "ALPHAPRIOR.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "tail",
+        "expected": "OMEGATAIL",
+        "output": "OMEGATAIL.\nUser: What is the",
+        "matched": true
+      }
+    ],
+    "32k_nvme": [
+      {
+        "key": "doc_falcon",
+        "expected": "EMBER32EARLY",
+        "output": "EMBER32EARLY.\nUser: From the",
+        "matched": true
+      },
+      {
+        "key": "doc_viper",
+        "expected": "EMBER32MID",
+        "output": "EMBER32MID.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "doc_condor",
+        "expected": "EMBER32LATE",
+        "output": "EMBER32LATE.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "prior",
+        "expected": "ALPHAPRIOR",
+        "output": "ALPHAPRIOR.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "tail",
+        "expected": "OMEGATAIL",
+        "output": "OMEGATAIL.\nUser: What is the",
+        "matched": true
+      }
+    ],
+    "100k_dram": [
+      {
+        "key": "doc_quartz",
+        "expected": "FROST100EARLY",
+        "output": "FROST100EARLY.\nUser: From",
+        "matched": true
+      },
+      {
+        "key": "doc_cobalt",
+        "expected": "FROST100MID",
+        "output": "FROST100MID.\nUser: From the attached",
+        "matched": true
+      },
+      {
+        "key": "doc_basalt",
+        "expected": "FROST100LATE",
+        "output": "FROST100LATE.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "prior",
+        "expected": "ALPHAPRIOR",
+        "output": "ALPHAPRIOR.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "tail",
+        "expected": "OMEGATAIL",
+        "output": "OMEGATAIL.\nUser: What is the",
+        "matched": true
+      }
+    ],
+    "100k_nvme": [
+      {
+        "key": "doc_quartz",
+        "expected": "FROST100EARLY",
+        "output": "FROST100EARLY.\nUser: From",
+        "matched": true
+      },
+      {
+        "key": "doc_cobalt",
+        "expected": "FROST100MID",
+        "output": "FROST100MID.\nUser: From the attached",
+        "matched": true
+      },
+      {
+        "key": "doc_basalt",
+        "expected": "FROST100LATE",
+        "output": "FROST100LATE.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "prior",
+        "expected": "ALPHAPRIOR",
+        "output": "ALPHAPRIOR.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "tail",
+        "expected": "OMEGATAIL",
+        "output": "OMEGATAIL.\nUser: What is the",
+        "matched": true
+      }
+    ],
+    "bare_seam_32k": [
+      {
+        "key": "doc_falcon",
+        "expected": "EMBER32EARLY",
+        "output": "EMBER32EARLY.\nUser: From the",
+        "matched": true
+      },
+      {
+        "key": "doc_viper",
+        "expected": "EMBER32MID",
+        "output": "EMBER32MID.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "doc_condor",
+        "expected": "EMBER32LATE",
+        "output": "EMBER32LATE.\nUser: From the attached archive",
+        "matched": true
+      },
+      {
+        "key": "prior",
+        "expected": "ALPHAPRIOR",
+        "output": "ALPHAPRIOR.\nUser: What is the",
+        "matched": true
+      },
+      {
+        "key": "tail",
+        "expected": "OMEGATAIL",
+        "output": "OMEGATAIL.\nUser: What is the",
+        "matched": true
+      }
+    ],
+    "session_b_reuse": [
+      {
+        "key": "doc_falcon",
+        "expected": "EMBER32EARLY",
+        "output": "EMBER32EARLY.\nUser: From the",
+        "matched": true
+      },
+      {
+        "key": "doc_viper",
+        "expected": "EMBER32MID",
+        "output": "EMBER32MID.\nUser: What is the secret",
+        "matched": true
+      },
+      {
+        "key": "doc_condor",
+        "expected": "EMBER32LATE",
+        "output": "EMBER32LATE.\nUser: What is the secret",
+        "matched": true
+      },
+      {
+        "key": "session_b_tail",
+        "expected": "SIGMAB",
+        "output": "SIGMAB.\nUser: What is the Session B",
+        "matched": true
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "scenarios",
+      "ok": true,
+      "detail": "4 cartridges (32k/100k x dram/nvme)"
+    },
+    {
+      "name": "speedup",
+      "ok": true,
+      "detail": "32000@dram=1598.5x, 32000@nvme=413.3x, 100000@dram=1708.7x, 100000@nvme=506.3x"
+    },
+    {
+      "name": "recall",
+      "ok": true,
+      "detail": "32000@dram=1.00, 32000@nvme=1.00, 100000@dram=1.00, 100000@nvme=1.00"
+    },
+    {
+      "name": "tail",
+      "ok": true,
+      "detail": "tail_degradation=0.0"
+    },
+    {
+      "name": "cross_session_zero_prefill",
+      "ok": true,
+      "detail": "session_b_recall=1.0, tail=True"
+    },
+    {
+      "name": "latency_bands",
+      "ok": true,
+      "detail": "32000@dram=70.3ms, 32000@nvme=271.7ms, 100000@dram=205.3ms, 100000@nvme=693.1ms"
+    },
+    {
+      "name": "vram",
+      "ok": true,
+      "detail": "peak=18142 MiB, free=6168 MiB, rss=10941 MiB"
+    }
+  ],
+  "passed": true,
+  "ok": true
+}

@@ -1,0 +1,415 @@
+{
+  "arena_budget": 524288,
+  "checks": [
+    {
+      "detail": "serverInfo={'name': 'inkling-hive-mcp', 'version': '0.8.0'}",
+      "name": "http.initialize",
+      "ok": true
+    },
+    {
+      "detail": "15 tools",
+      "name": "http.tools_list",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "http.create_root",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=90000",
+      "name": "http.create_worker-0",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=90000",
+      "name": "http.create_worker-1",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=90000",
+      "name": "http.create_worker-2",
+      "ok": true
+    },
+    {
+      "detail": "committed=510000 remaining=14288",
+      "name": "http.swarm_510k",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "http.slice_system_prompt",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "http.slice_tools",
+      "ok": true
+    },
+    {
+      "detail": "replaced=2",
+      "name": "http.splice_swap_system_and_tools",
+      "ok": true
+    },
+    {
+      "detail": "You are the root; the arena is nearly full.",
+      "name": "http.swap_visible_in_slice",
+      "ok": true
+    },
+    {
+      "detail": "arena_budget_exceeded: need 600000, budget 524288",
+      "name": "http.single_shot_spawn_reject_at_budget",
+      "ok": true
+    },
+    {
+      "detail": "committed=524000",
+      "name": "http.single_shot_spawn_accept",
+      "ok": true
+    },
+    {
+      "detail": "post_id=post-000001 lamport=1",
+      "name": "http.board_post",
+      "ok": true
+    },
+    {
+      "detail": "post_id=neuralese-000001",
+      "name": "http.neuralese_monitored",
+      "ok": true
+    },
+    {
+      "detail": "decoded='[tuned-lens] root -> worker-0 on public: the board plan is a'",
+      "name": "http.monitor_audit",
+      "ok": true
+    },
+    {
+      "detail": "count=1 alerts=[]",
+      "name": "http.monitor_listing",
+      "ok": true
+    },
+    {
+      "detail": "serverInfo={'name': 'inkling-hive-mcp', 'version': '0.8.0'}",
+      "name": "stdio.initialize",
+      "ok": true
+    },
+    {
+      "detail": "15 tools",
+      "name": "stdio.tools_list",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "stdio.create_root",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=90000",
+      "name": "stdio.create_worker-0",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=90000",
+      "name": "stdio.create_worker-1",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=90000",
+      "name": "stdio.create_worker-2",
+      "ok": true
+    },
+    {
+      "detail": "committed=510000 remaining=14288",
+      "name": "stdio.swarm_510k",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "stdio.slice_system_prompt",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "stdio.slice_tools",
+      "ok": true
+    },
+    {
+      "detail": "replaced=2",
+      "name": "stdio.splice_swap_system_and_tools",
+      "ok": true
+    },
+    {
+      "detail": "You are the root; the arena is nearly full.",
+      "name": "stdio.swap_visible_in_slice",
+      "ok": true
+    },
+    {
+      "detail": "arena_budget_exceeded: need 600000, budget 524288",
+      "name": "stdio.single_shot_spawn_reject_at_budget",
+      "ok": true
+    },
+    {
+      "detail": "committed=524000",
+      "name": "stdio.single_shot_spawn_accept",
+      "ok": true
+    },
+    {
+      "detail": "post_id=post-000001 lamport=1",
+      "name": "stdio.board_post",
+      "ok": true
+    },
+    {
+      "detail": "post_id=neuralese-000001",
+      "name": "stdio.neuralese_monitored",
+      "ok": true
+    },
+    {
+      "detail": "decoded='[tuned-lens] root -> worker-0 on public: the board plan is a'",
+      "name": "stdio.monitor_audit",
+      "ok": true
+    },
+    {
+      "detail": "count=1 alerts=[]",
+      "name": "stdio.monitor_listing",
+      "ok": true
+    }
+  ],
+  "elapsed_s": 15.354,
+  "engine": "deterministic-cpu",
+  "failures": [],
+  "local_sandbox": {
+    "detail": "pid=43328 uid=-1",
+    "returncode": 0,
+    "status": "pass"
+  },
+  "palimpsest_dotnet": {
+    "project": "Palimpsest.Tests.csproj",
+    "returncode": 0,
+    "status": "pass",
+    "tail": "Test run for <palimpsest-repo>\\tests\\Palimpsest.Tests\\bin\\Debug\\net10.0\\Palimpsest.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    78, Skipped:     0, Total:    78, Duration: 10 s - Palimpsest.Tests.dll (net10.0)"
+  },
+  "passed": true,
+  "remote_sandbox": {
+    "returncode": 0,
+    "status": "pass",
+    "stderr": "",
+    "stdout": "prctl_rc=0\nno_new_privs=1\neuid_nonzero=1"
+  },
+  "schema": "m7_mcp_palimpsest/v1",
+  "server": "inkling-hive-mcp",
+  "server_version": "0.8.0",
+  "workflows": [
+    {
+      "checks": [
+        {
+          "detail": "serverInfo={'name': 'inkling-hive-mcp', 'version': '0.8.0'}",
+          "name": "http.initialize",
+          "ok": true
+        },
+        {
+          "detail": "15 tools",
+          "name": "http.tools_list",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=240000",
+          "name": "http.create_root",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=90000",
+          "name": "http.create_worker-0",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=90000",
+          "name": "http.create_worker-1",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=90000",
+          "name": "http.create_worker-2",
+          "ok": true
+        },
+        {
+          "detail": "committed=510000 remaining=14288",
+          "name": "http.swarm_510k",
+          "ok": true
+        },
+        {
+          "detail": "count=1",
+          "name": "http.slice_system_prompt",
+          "ok": true
+        },
+        {
+          "detail": "count=1",
+          "name": "http.slice_tools",
+          "ok": true
+        },
+        {
+          "detail": "replaced=2",
+          "name": "http.splice_swap_system_and_tools",
+          "ok": true
+        },
+        {
+          "detail": "You are the root; the arena is nearly full.",
+          "name": "http.swap_visible_in_slice",
+          "ok": true
+        },
+        {
+          "detail": "arena_budget_exceeded: need 600000, budget 524288",
+          "name": "http.single_shot_spawn_reject_at_budget",
+          "ok": true
+        },
+        {
+          "detail": "committed=524000",
+          "name": "http.single_shot_spawn_accept",
+          "ok": true
+        },
+        {
+          "detail": "post_id=post-000001 lamport=1",
+          "name": "http.board_post",
+          "ok": true
+        },
+        {
+          "detail": "post_id=neuralese-000001",
+          "name": "http.neuralese_monitored",
+          "ok": true
+        },
+        {
+          "detail": "decoded='[tuned-lens] root -> worker-0 on public: the board plan is a'",
+          "name": "http.monitor_audit",
+          "ok": true
+        },
+        {
+          "detail": "count=1 alerts=[]",
+          "name": "http.monitor_listing",
+          "ok": true
+        }
+      ],
+      "snapshot": {
+        "arena": {
+          "budget": 524288,
+          "committed": 524000,
+          "remaining": 288
+        },
+        "board_post": "post-000001",
+        "monitor_entries": 1,
+        "neuralese_post": "neuralese-000001",
+        "sessions": [
+          "root",
+          "worker-0",
+          "worker-1",
+          "worker-2",
+          "root::spawn-005"
+        ]
+      },
+      "transport": "http"
+    },
+    {
+      "checks": [
+        {
+          "detail": "serverInfo={'name': 'inkling-hive-mcp', 'version': '0.8.0'}",
+          "name": "stdio.initialize",
+          "ok": true
+        },
+        {
+          "detail": "15 tools",
+          "name": "stdio.tools_list",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=240000",
+          "name": "stdio.create_root",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=90000",
+          "name": "stdio.create_worker-0",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=90000",
+          "name": "stdio.create_worker-1",
+          "ok": true
+        },
+        {
+          "detail": "max_tokens=90000",
+          "name": "stdio.create_worker-2",
+          "ok": true
+        },
+        {
+          "detail": "committed=510000 remaining=14288",
+          "name": "stdio.swarm_510k",
+          "ok": true
+        },
+        {
+          "detail": "count=1",
+          "name": "stdio.slice_system_prompt",
+          "ok": true
+        },
+        {
+          "detail": "count=1",
+          "name": "stdio.slice_tools",
+          "ok": true
+        },
+        {
+          "detail": "replaced=2",
+          "name": "stdio.splice_swap_system_and_tools",
+          "ok": true
+        },
+        {
+          "detail": "You are the root; the arena is nearly full.",
+          "name": "stdio.swap_visible_in_slice",
+          "ok": true
+        },
+        {
+          "detail": "arena_budget_exceeded: need 600000, budget 524288",
+          "name": "stdio.single_shot_spawn_reject_at_budget",
+          "ok": true
+        },
+        {
+          "detail": "committed=524000",
+          "name": "stdio.single_shot_spawn_accept",
+          "ok": true
+        },
+        {
+          "detail": "post_id=post-000001 lamport=1",
+          "name": "stdio.board_post",
+          "ok": true
+        },
+        {
+          "detail": "post_id=neuralese-000001",
+          "name": "stdio.neuralese_monitored",
+          "ok": true
+        },
+        {
+          "detail": "decoded='[tuned-lens] root -> worker-0 on public: the board plan is a'",
+          "name": "stdio.monitor_audit",
+          "ok": true
+        },
+        {
+          "detail": "count=1 alerts=[]",
+          "name": "stdio.monitor_listing",
+          "ok": true
+        }
+      ],
+      "snapshot": {
+        "arena": {
+          "budget": 524288,
+          "committed": 524000,
+          "remaining": 288
+        },
+        "board_post": "post-000001",
+        "monitor_entries": 1,
+        "neuralese_post": "neuralese-000001",
+        "sessions": [
+          "root",
+          "worker-0",
+          "worker-1",
+          "worker-2",
+          "root::spawn-005"
+        ]
+      },
+      "transport": "stdio"
+    }
+  ]
+}

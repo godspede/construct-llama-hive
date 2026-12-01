@@ -1,0 +1,24 @@
+{
+  "label": "m240",
+  "n_ctx": 262144,
+  "comparisons": {
+    "opt_hoist_skip": {
+      "ok": true,
+      "kl": 0.0,
+      "max_abs_dl": 0.0,
+      "tok_match": 16,
+      "tok_total": 16,
+      "exact_gen": true
+    },
+    "opt_gqa3": {
+      "ok": true,
+      "kl": 0.0006085096277558318,
+      "max_abs_dl": 0.6203477382659912,
+      "tok_match": 16,
+      "tok_total": 16,
+      "exact_gen": true
+    }
+  },
+  "pos_max": 241283,
+  "n_tok_loaded": 241284
+}

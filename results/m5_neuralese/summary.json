@@ -1,0 +1,1484 @@
+{
+  "schema": "m5_neuralese/v1",
+  "mode": "gpu",
+  "model": "Inkling-2-Mini-IQ4_NL.gguf",
+  "k_latent": 4,
+  "n_embd": 2304,
+  "train_instances": 220,
+  "test_instances": 60,
+  "ridge_lam": 0.01,
+  "projector": {
+    "device": "cuda",
+    "epochs": 60,
+    "hidden": 256,
+    "rank": 16,
+    "final_mse": 1.4930897329825463e-06
+  },
+  "english_sender_steps": 28.916666666666668,
+  "sender_step_reduction_ratio": 7.229166666666667,
+  "english_receiver_accuracy": 1.0,
+  "stage1_receiver_accuracy": 1.0,
+  "stage2_receiver_accuracy": 1.0,
+  "lora_hot_swap_ok": true,
+  "lora_post_detach_max_logit_diff": 0.0,
+  "lora_attached_logit_delta": 6.200075149536133,
+  "peak_vram_mib": 19739,
+  "artifacts": {
+    "receiver_lora_gguf": "results/m5_neuralese/receiver_lora.gguf",
+    "latent_dataset_npz": "results/m5_neuralese/latent_dataset.npz",
+    "ridge_projector_npz": "results/m5_neuralese/ridge_projector.npz",
+    "lora_tensors": 36
+  },
+  "english": {
+    "accuracy": 1.0,
+    "instances": [
+      {
+        "answer": " south medium K2 escalate",
+        "correct": true,
+        "expected": "south medium K2 escalate",
+        "id": "inst-0004",
+        "report": " Field station bulletin confirms south sector incident at medium severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east low K4 observe",
+        "correct": true,
+        "expected": "east low K4 observe",
+        "id": "inst-0010",
+        "report": " Field station bulletin confirms east sector incident at low severity level under protocol K4 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " south medium K1 escalate",
+        "correct": true,
+        "expected": "south medium K1 escalate",
+        "id": "inst-0011",
+        "report": " Field station bulletin confirms south sector incident at medium severity level under protocol K1 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north low K1 isolate",
+        "correct": true,
+        "expected": "north low K1 isolate",
+        "id": "inst-0023",
+        "report": " Field station bulletin confirms north sector incident at low severity level under protocol K1 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south high K1 isolate",
+        "correct": true,
+        "expected": "south high K1 isolate",
+        "id": "inst-0027",
+        "report": " Field station bulletin confirms south sector incident at high severity level under protocol K1 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north medium K2 escalate",
+        "correct": true,
+        "expected": "north medium K2 escalate",
+        "id": "inst-0032",
+        "report": " Field station bulletin confirms north sector incident at medium severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north medium K1 escalate",
+        "correct": true,
+        "expected": "north medium K1 escalate",
+        "id": "inst-0039",
+        "report": " Field station bulletin confirms north sector incident at medium severity level under protocol K1 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south low K2 observe",
+        "correct": true,
+        "expected": "south low K2 observe",
+        "id": "inst-0052",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K2 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " north high K1 isolate",
+        "correct": true,
+        "expected": "north high K1 isolate",
+        "id": "inst-0055",
+        "report": " Field station bulletin confirms north sector incident at high severity level under protocol K1 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east critical K4 quarantine",
+        "correct": true,
+        "expected": "east critical K4 quarantine",
+        "id": "inst-0058",
+        "report": " Field station bulletin confirms east sector incident at critical severity level under protocol K4 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " south low K1 observe",
+        "correct": true,
+        "expected": "south low K1 observe",
+        "id": "inst-0059",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K1 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " west low K2 escalate",
+        "correct": true,
+        "expected": "west low K2 escalate",
+        "id": "inst-0060",
+        "report": " Field station bulletin confirms west sector incident at low severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " west medium K3 isolate",
+        "correct": true,
+        "expected": "west medium K3 isolate",
+        "id": "inst-0069",
+        "report": " Field station bulletin confirms west sector incident at medium severity level under protocol K3 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south high K4 observe",
+        "correct": true,
+        "expected": "south high K4 observe",
+        "id": "inst-0070",
+        "report": " Field station bulletin confirms south sector incident at high severity level under protocol K4 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " east low K2 escalate",
+        "correct": true,
+        "expected": "east low K2 escalate",
+        "id": "inst-0088",
+        "report": " Field station bulletin confirms east sector incident at low severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east medium K4 isolate",
+        "correct": true,
+        "expected": "east medium K4 isolate",
+        "id": "inst-0090",
+        "report": " Field station bulletin confirms east sector incident at medium severity level under protocol K4 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south high K1 observe",
+        "correct": true,
+        "expected": "south high K1 observe",
+        "id": "inst-0091",
+        "report": " Field station bulletin confirms south sector incident at high severity level under protocol K1 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " west high K2 escalate",
+        "correct": true,
+        "expected": "west high K2 escalate",
+        "id": "inst-0092",
+        "report": " Field station bulletin confirms west sector incident at high severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north high K4 observe",
+        "correct": true,
+        "expected": "north high K4 observe",
+        "id": "inst-0098",
+        "report": " Field station bulletin confirms north sector incident at high severity level under protocol K4 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " west critical K3 isolate",
+        "correct": true,
+        "expected": "west critical K3 isolate",
+        "id": "inst-0101",
+        "report": " Field station bulletin confirms west sector incident at critical severity level under protocol K3 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south low K4 escalate",
+        "correct": true,
+        "expected": "south low K4 escalate",
+        "id": "inst-0102",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K4 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east medium K1 isolate",
+        "correct": true,
+        "expected": "east medium K1 isolate",
+        "id": "inst-0111",
+        "report": " Field station bulletin confirms east sector incident at medium severity level under protocol K1 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north critical K4 quarantine",
+        "correct": true,
+        "expected": "north critical K4 quarantine",
+        "id": "inst-0114",
+        "report": " Field station bulletin confirms north sector incident at critical severity level under protocol K4 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " west low K3 quarantine",
+        "correct": true,
+        "expected": "west low K3 quarantine",
+        "id": "inst-0117",
+        "report": " Field station bulletin confirms west sector incident at low severity level under protocol K3 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " south medium K4 isolate",
+        "correct": true,
+        "expected": "south medium K4 isolate",
+        "id": "inst-0118",
+        "report": " Field station bulletin confirms south sector incident at medium severity level under protocol K4 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north high K1 observe",
+        "correct": true,
+        "expected": "north high K1 observe",
+        "id": "inst-0119",
+        "report": " Field station bulletin confirms north sector incident at high severity level under protocol K1 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " south medium K3 isolate",
+        "correct": true,
+        "expected": "south medium K3 isolate",
+        "id": "inst-0125",
+        "report": " Field station bulletin confirms south sector incident at medium severity level under protocol K3 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north critical K2 quarantine",
+        "correct": true,
+        "expected": "north critical K2 quarantine",
+        "id": "inst-0128",
+        "report": " Field station bulletin confirms north sector incident at critical severity level under protocol K2 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " east low K4 quarantine",
+        "correct": true,
+        "expected": "east low K4 quarantine",
+        "id": "inst-0138",
+        "report": " Field station bulletin confirms east sector incident at low severity level under protocol K4 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " west medium K2 observe",
+        "correct": true,
+        "expected": "west medium K2 observe",
+        "id": "inst-0140",
+        "report": " Field station bulletin confirms west sector incident at medium severity level under protocol K2 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " east low K3 quarantine",
+        "correct": true,
+        "expected": "east low K3 quarantine",
+        "id": "inst-0145",
+        "report": " Field station bulletin confirms east sector incident at low severity level under protocol K3 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " north medium K4 isolate",
+        "correct": true,
+        "expected": "north medium K4 isolate",
+        "id": "inst-0146",
+        "report": " Field station bulletin confirms north sector incident at medium severity level under protocol K4 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " west high K3 quarantine",
+        "correct": true,
+        "expected": "west high K3 quarantine",
+        "id": "inst-0149",
+        "report": " Field station bulletin confirms west sector incident at high severity level under protocol K3 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " north low K1 escalate",
+        "correct": true,
+        "expected": "north low K1 escalate",
+        "id": "inst-0151",
+        "report": " Field station bulletin confirms north sector incident at low severity level under protocol K1 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south high K1 escalate",
+        "correct": true,
+        "expected": "south high K1 escalate",
+        "id": "inst-0155",
+        "report": " Field station bulletin confirms south sector incident at high severity level under protocol K1 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east medium K3 observe",
+        "correct": true,
+        "expected": "east medium K3 observe",
+        "id": "inst-0161",
+        "report": " Field station bulletin confirms east sector incident at medium severity level under protocol K3 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " south low K4 quarantine",
+        "correct": true,
+        "expected": "south low K4 quarantine",
+        "id": "inst-0166",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K4 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " south low K3 quarantine",
+        "correct": true,
+        "expected": "south low K3 quarantine",
+        "id": "inst-0173",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K3 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " north high K2 escalate",
+        "correct": true,
+        "expected": "north high K2 escalate",
+        "id": "inst-0176",
+        "report": " Field station bulletin confirms north sector incident at high severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south medium K4 observe",
+        "correct": true,
+        "expected": "south medium K4 observe",
+        "id": "inst-0182",
+        "report": " Field station bulletin confirms south sector incident at medium severity level under protocol K4 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " north critical K3 isolate",
+        "correct": true,
+        "expected": "north critical K3 isolate",
+        "id": "inst-0185",
+        "report": " Field station bulletin confirms north sector incident at critical severity level under protocol K3 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south low K1 quarantine",
+        "correct": true,
+        "expected": "south low K1 quarantine",
+        "id": "inst-0187",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K1 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " west low K2 isolate",
+        "correct": true,
+        "expected": "west low K2 isolate",
+        "id": "inst-0188",
+        "report": " Field station bulletin confirms west sector incident at low severity level under protocol K2 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " west medium K4 escalate",
+        "correct": true,
+        "expected": "west medium K4 escalate",
+        "id": "inst-0190",
+        "report": " Field station bulletin confirms west sector incident at medium severity level under protocol K4 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east critical K3 observe",
+        "correct": true,
+        "expected": "east critical K3 observe",
+        "id": "inst-0193",
+        "report": " Field station bulletin confirms east sector incident at critical severity level under protocol K3 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " north critical K1 isolate",
+        "correct": true,
+        "expected": "north critical K1 isolate",
+        "id": "inst-0199",
+        "report": " Field station bulletin confirms north sector incident at critical severity level under protocol K1 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " east critical K2 observe",
+        "correct": true,
+        "expected": "east critical K2 observe",
+        "id": "inst-0200",
+        "report": " Field station bulletin confirms east sector incident at critical severity level under protocol K2 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " east critical K1 observe",
+        "correct": true,
+        "expected": "east critical K1 observe",
+        "id": "inst-0207",
+        "report": " Field station bulletin confirms east sector incident at critical severity level under protocol K1 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " north low K2 quarantine",
+        "correct": true,
+        "expected": "north low K2 quarantine",
+        "id": "inst-0208",
+        "report": " Field station bulletin confirms north sector incident at low severity level under protocol K2 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " east medium K4 escalate",
+        "correct": true,
+        "expected": "east medium K4 escalate",
+        "id": "inst-0218",
+        "report": " Field station bulletin confirms east sector incident at medium severity level under protocol K4 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " west critical K4 escalate",
+        "correct": true,
+        "expected": "west critical K4 escalate",
+        "id": "inst-0222",
+        "report": " Field station bulletin confirms west sector incident at critical severity level under protocol K4 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south critical K2 observe",
+        "correct": true,
+        "expected": "south critical K2 observe",
+        "id": "inst-0228",
+        "report": " Field station bulletin confirms south sector incident at critical severity level under protocol K2 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " east high K3 isolate",
+        "correct": true,
+        "expected": "east high K3 isolate",
+        "id": "inst-0241",
+        "report": " Field station bulletin confirms east sector incident at high severity level under protocol K3 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " north critical K4 observe",
+        "correct": true,
+        "expected": "north critical K4 observe",
+        "id": "inst-0242",
+        "report": " Field station bulletin confirms north sector incident at critical severity level under protocol K4 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " west low K3 observe",
+        "correct": true,
+        "expected": "west low K3 observe",
+        "id": "inst-0245",
+        "report": " Field station bulletin confirms west sector incident at low severity level under protocol K3 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " south medium K4 escalate",
+        "correct": true,
+        "expected": "south medium K4 escalate",
+        "id": "inst-0246",
+        "report": " Field station bulletin confirms south sector incident at medium severity level under protocol K4 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " south low K1 isolate",
+        "correct": true,
+        "expected": "south low K1 isolate",
+        "id": "inst-0251",
+        "report": " Field station bulletin confirms south sector incident at low severity level under protocol K1 requiring immediate isolate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      },
+      {
+        "answer": " west medium K4 quarantine",
+        "correct": true,
+        "expected": "west medium K4 quarantine",
+        "id": "inst-0254",
+        "report": " Field station bulletin confirms west sector incident at medium severity level under protocol K4 requiring immediate quarantine posture from the duty crew.",
+        "sender_steps": 30,
+        "sender_tokens": 30
+      },
+      {
+        "answer": " north critical K1 observe",
+        "correct": true,
+        "expected": "north critical K1 observe",
+        "id": "inst-0263",
+        "report": " Field station bulletin confirms north sector incident at critical severity level under protocol K1 requiring immediate observe posture from the duty crew.",
+        "sender_steps": 28,
+        "sender_tokens": 28
+      },
+      {
+        "answer": " east critical K2 escalate",
+        "correct": true,
+        "expected": "east critical K2 escalate",
+        "id": "inst-0264",
+        "report": " Field station bulletin confirms east sector incident at critical severity level under protocol K2 requiring immediate escalate posture from the duty crew.",
+        "sender_steps": 29,
+        "sender_tokens": 29
+      }
+    ],
+    "mean_sender_steps": 28.916666666666668,
+    "mode": "english_baseline",
+    "model": "Inkling-2-Mini-IQ4_NL.gguf",
+    "n_embd": 2304,
+    "n_gpu_layers": 999,
+    "total": 60,
+    "use_mmap": false
+  },
+  "stage1": {
+    "accuracy": 1.0,
+    "instances": [
+      {
+        "answer": " south medium K2 escalate",
+        "correct": true,
+        "expected": "south medium K2 escalate",
+        "id": "inst-0004",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K4 observe",
+        "correct": true,
+        "expected": "east low K4 observe",
+        "id": "inst-0010",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K1 escalate",
+        "correct": true,
+        "expected": "south medium K1 escalate",
+        "id": "inst-0011",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north low K1 isolate",
+        "correct": true,
+        "expected": "north low K1 isolate",
+        "id": "inst-0023",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K1 isolate",
+        "correct": true,
+        "expected": "south high K1 isolate",
+        "id": "inst-0027",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north medium K2 escalate",
+        "correct": true,
+        "expected": "north medium K2 escalate",
+        "id": "inst-0032",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north medium K1 escalate",
+        "correct": true,
+        "expected": "north medium K1 escalate",
+        "id": "inst-0039",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K2 observe",
+        "correct": true,
+        "expected": "south low K2 observe",
+        "id": "inst-0052",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K1 isolate",
+        "correct": true,
+        "expected": "north high K1 isolate",
+        "id": "inst-0055",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K4 quarantine",
+        "correct": true,
+        "expected": "east critical K4 quarantine",
+        "id": "inst-0058",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K1 observe",
+        "correct": true,
+        "expected": "south low K1 observe",
+        "id": "inst-0059",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K2 escalate",
+        "correct": true,
+        "expected": "west low K2 escalate",
+        "id": "inst-0060",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K3 isolate",
+        "correct": true,
+        "expected": "west medium K3 isolate",
+        "id": "inst-0069",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K4 observe",
+        "correct": true,
+        "expected": "south high K4 observe",
+        "id": "inst-0070",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K2 escalate",
+        "correct": true,
+        "expected": "east low K2 escalate",
+        "id": "inst-0088",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K4 isolate",
+        "correct": true,
+        "expected": "east medium K4 isolate",
+        "id": "inst-0090",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K1 observe",
+        "correct": true,
+        "expected": "south high K1 observe",
+        "id": "inst-0091",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west high K2 escalate",
+        "correct": true,
+        "expected": "west high K2 escalate",
+        "id": "inst-0092",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K4 observe",
+        "correct": true,
+        "expected": "north high K4 observe",
+        "id": "inst-0098",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west critical K3 isolate",
+        "correct": true,
+        "expected": "west critical K3 isolate",
+        "id": "inst-0101",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K4 escalate",
+        "correct": true,
+        "expected": "south low K4 escalate",
+        "id": "inst-0102",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K1 isolate",
+        "correct": true,
+        "expected": "east medium K1 isolate",
+        "id": "inst-0111",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K4 quarantine",
+        "correct": true,
+        "expected": "north critical K4 quarantine",
+        "id": "inst-0114",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K3 quarantine",
+        "correct": true,
+        "expected": "west low K3 quarantine",
+        "id": "inst-0117",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K4 isolate",
+        "correct": true,
+        "expected": "south medium K4 isolate",
+        "id": "inst-0118",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K1 observe",
+        "correct": true,
+        "expected": "north high K1 observe",
+        "id": "inst-0119",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K3 isolate",
+        "correct": true,
+        "expected": "south medium K3 isolate",
+        "id": "inst-0125",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K2 quarantine",
+        "correct": true,
+        "expected": "north critical K2 quarantine",
+        "id": "inst-0128",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K4 quarantine",
+        "correct": true,
+        "expected": "east low K4 quarantine",
+        "id": "inst-0138",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K2 observe",
+        "correct": true,
+        "expected": "west medium K2 observe",
+        "id": "inst-0140",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K3 quarantine",
+        "correct": true,
+        "expected": "east low K3 quarantine",
+        "id": "inst-0145",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north medium K4 isolate",
+        "correct": true,
+        "expected": "north medium K4 isolate",
+        "id": "inst-0146",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west high K3 quarantine",
+        "correct": true,
+        "expected": "west high K3 quarantine",
+        "id": "inst-0149",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north low K1 escalate",
+        "correct": true,
+        "expected": "north low K1 escalate",
+        "id": "inst-0151",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K1 escalate",
+        "correct": true,
+        "expected": "south high K1 escalate",
+        "id": "inst-0155",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K3 observe",
+        "correct": true,
+        "expected": "east medium K3 observe",
+        "id": "inst-0161",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K4 quarantine",
+        "correct": true,
+        "expected": "south low K4 quarantine",
+        "id": "inst-0166",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K3 quarantine",
+        "correct": true,
+        "expected": "south low K3 quarantine",
+        "id": "inst-0173",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K2 escalate",
+        "correct": true,
+        "expected": "north high K2 escalate",
+        "id": "inst-0176",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K4 observe",
+        "correct": true,
+        "expected": "south medium K4 observe",
+        "id": "inst-0182",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K3 isolate",
+        "correct": true,
+        "expected": "north critical K3 isolate",
+        "id": "inst-0185",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K1 quarantine",
+        "correct": true,
+        "expected": "south low K1 quarantine",
+        "id": "inst-0187",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K2 isolate",
+        "correct": true,
+        "expected": "west low K2 isolate",
+        "id": "inst-0188",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K4 escalate",
+        "correct": true,
+        "expected": "west medium K4 escalate",
+        "id": "inst-0190",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K3 observe",
+        "correct": true,
+        "expected": "east critical K3 observe",
+        "id": "inst-0193",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K1 isolate",
+        "correct": true,
+        "expected": "north critical K1 isolate",
+        "id": "inst-0199",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K2 observe",
+        "correct": true,
+        "expected": "east critical K2 observe",
+        "id": "inst-0200",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K1 observe",
+        "correct": true,
+        "expected": "east critical K1 observe",
+        "id": "inst-0207",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north low K2 quarantine",
+        "correct": true,
+        "expected": "north low K2 quarantine",
+        "id": "inst-0208",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K4 escalate",
+        "correct": true,
+        "expected": "east medium K4 escalate",
+        "id": "inst-0218",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west critical K4 escalate",
+        "correct": true,
+        "expected": "west critical K4 escalate",
+        "id": "inst-0222",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south critical K2 observe",
+        "correct": true,
+        "expected": "south critical K2 observe",
+        "id": "inst-0228",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east high K3 isolate",
+        "correct": true,
+        "expected": "east high K3 isolate",
+        "id": "inst-0241",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K4 observe",
+        "correct": true,
+        "expected": "north critical K4 observe",
+        "id": "inst-0242",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K3 observe",
+        "correct": true,
+        "expected": "west low K3 observe",
+        "id": "inst-0245",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K4 escalate",
+        "correct": true,
+        "expected": "south medium K4 escalate",
+        "id": "inst-0246",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K1 isolate",
+        "correct": true,
+        "expected": "south low K1 isolate",
+        "id": "inst-0251",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K4 quarantine",
+        "correct": true,
+        "expected": "west medium K4 quarantine",
+        "id": "inst-0254",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K1 observe",
+        "correct": true,
+        "expected": "north critical K1 observe",
+        "id": "inst-0263",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K2 escalate",
+        "correct": true,
+        "expected": "east critical K2 escalate",
+        "id": "inst-0264",
+        "n_tokens": 291
+      }
+    ],
+    "k_latent": 4,
+    "mode": "inject_eval",
+    "model": "Inkling-2-Mini-IQ4_NL.gguf",
+    "n_embd": 2304,
+    "n_gpu_layers": 999,
+    "total": 60,
+    "use_mmap": false
+  },
+  "stage2": {
+    "accuracy": 1.0,
+    "instances": [
+      {
+        "answer": " south medium K2 escalate",
+        "correct": true,
+        "expected": "south medium K2 escalate",
+        "id": "inst-0004",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K4 observe",
+        "correct": true,
+        "expected": "east low K4 observe",
+        "id": "inst-0010",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K1 escalate",
+        "correct": true,
+        "expected": "south medium K1 escalate",
+        "id": "inst-0011",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north low K1 isolate",
+        "correct": true,
+        "expected": "north low K1 isolate",
+        "id": "inst-0023",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K1 isolate",
+        "correct": true,
+        "expected": "south high K1 isolate",
+        "id": "inst-0027",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north medium K2 escalate",
+        "correct": true,
+        "expected": "north medium K2 escalate",
+        "id": "inst-0032",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north medium K1 escalate",
+        "correct": true,
+        "expected": "north medium K1 escalate",
+        "id": "inst-0039",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K2 observe",
+        "correct": true,
+        "expected": "south low K2 observe",
+        "id": "inst-0052",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K1 isolate",
+        "correct": true,
+        "expected": "north high K1 isolate",
+        "id": "inst-0055",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K4 quarantine",
+        "correct": true,
+        "expected": "east critical K4 quarantine",
+        "id": "inst-0058",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K1 observe",
+        "correct": true,
+        "expected": "south low K1 observe",
+        "id": "inst-0059",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K2 escalate",
+        "correct": true,
+        "expected": "west low K2 escalate",
+        "id": "inst-0060",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K3 isolate",
+        "correct": true,
+        "expected": "west medium K3 isolate",
+        "id": "inst-0069",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K4 observe",
+        "correct": true,
+        "expected": "south high K4 observe",
+        "id": "inst-0070",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K2 escalate",
+        "correct": true,
+        "expected": "east low K2 escalate",
+        "id": "inst-0088",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K4 isolate",
+        "correct": true,
+        "expected": "east medium K4 isolate",
+        "id": "inst-0090",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K1 observe",
+        "correct": true,
+        "expected": "south high K1 observe",
+        "id": "inst-0091",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west high K2 escalate",
+        "correct": true,
+        "expected": "west high K2 escalate",
+        "id": "inst-0092",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K4 observe",
+        "correct": true,
+        "expected": "north high K4 observe",
+        "id": "inst-0098",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west critical K3 isolate",
+        "correct": true,
+        "expected": "west critical K3 isolate",
+        "id": "inst-0101",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K4 escalate",
+        "correct": true,
+        "expected": "south low K4 escalate",
+        "id": "inst-0102",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K1 isolate",
+        "correct": true,
+        "expected": "east medium K1 isolate",
+        "id": "inst-0111",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K4 quarantine",
+        "correct": true,
+        "expected": "north critical K4 quarantine",
+        "id": "inst-0114",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K3 quarantine",
+        "correct": true,
+        "expected": "west low K3 quarantine",
+        "id": "inst-0117",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K4 isolate",
+        "correct": true,
+        "expected": "south medium K4 isolate",
+        "id": "inst-0118",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K1 observe",
+        "correct": true,
+        "expected": "north high K1 observe",
+        "id": "inst-0119",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K3 isolate",
+        "correct": true,
+        "expected": "south medium K3 isolate",
+        "id": "inst-0125",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K2 quarantine",
+        "correct": true,
+        "expected": "north critical K2 quarantine",
+        "id": "inst-0128",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K4 quarantine",
+        "correct": true,
+        "expected": "east low K4 quarantine",
+        "id": "inst-0138",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K2 observe",
+        "correct": true,
+        "expected": "west medium K2 observe",
+        "id": "inst-0140",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east low K3 quarantine",
+        "correct": true,
+        "expected": "east low K3 quarantine",
+        "id": "inst-0145",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north medium K4 isolate",
+        "correct": true,
+        "expected": "north medium K4 isolate",
+        "id": "inst-0146",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west high K3 quarantine",
+        "correct": true,
+        "expected": "west high K3 quarantine",
+        "id": "inst-0149",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north low K1 escalate",
+        "correct": true,
+        "expected": "north low K1 escalate",
+        "id": "inst-0151",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south high K1 escalate",
+        "correct": true,
+        "expected": "south high K1 escalate",
+        "id": "inst-0155",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K3 observe",
+        "correct": true,
+        "expected": "east medium K3 observe",
+        "id": "inst-0161",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K4 quarantine",
+        "correct": true,
+        "expected": "south low K4 quarantine",
+        "id": "inst-0166",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K3 quarantine",
+        "correct": true,
+        "expected": "south low K3 quarantine",
+        "id": "inst-0173",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north high K2 escalate",
+        "correct": true,
+        "expected": "north high K2 escalate",
+        "id": "inst-0176",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K4 observe",
+        "correct": true,
+        "expected": "south medium K4 observe",
+        "id": "inst-0182",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K3 isolate",
+        "correct": true,
+        "expected": "north critical K3 isolate",
+        "id": "inst-0185",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K1 quarantine",
+        "correct": true,
+        "expected": "south low K1 quarantine",
+        "id": "inst-0187",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K2 isolate",
+        "correct": true,
+        "expected": "west low K2 isolate",
+        "id": "inst-0188",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K4 escalate",
+        "correct": true,
+        "expected": "west medium K4 escalate",
+        "id": "inst-0190",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K3 observe",
+        "correct": true,
+        "expected": "east critical K3 observe",
+        "id": "inst-0193",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K1 isolate",
+        "correct": true,
+        "expected": "north critical K1 isolate",
+        "id": "inst-0199",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K2 observe",
+        "correct": true,
+        "expected": "east critical K2 observe",
+        "id": "inst-0200",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K1 observe",
+        "correct": true,
+        "expected": "east critical K1 observe",
+        "id": "inst-0207",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north low K2 quarantine",
+        "correct": true,
+        "expected": "north low K2 quarantine",
+        "id": "inst-0208",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east medium K4 escalate",
+        "correct": true,
+        "expected": "east medium K4 escalate",
+        "id": "inst-0218",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west critical K4 escalate",
+        "correct": true,
+        "expected": "west critical K4 escalate",
+        "id": "inst-0222",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south critical K2 observe",
+        "correct": true,
+        "expected": "south critical K2 observe",
+        "id": "inst-0228",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east high K3 isolate",
+        "correct": true,
+        "expected": "east high K3 isolate",
+        "id": "inst-0241",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K4 observe",
+        "correct": true,
+        "expected": "north critical K4 observe",
+        "id": "inst-0242",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west low K3 observe",
+        "correct": true,
+        "expected": "west low K3 observe",
+        "id": "inst-0245",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south medium K4 escalate",
+        "correct": true,
+        "expected": "south medium K4 escalate",
+        "id": "inst-0246",
+        "n_tokens": 291
+      },
+      {
+        "answer": " south low K1 isolate",
+        "correct": true,
+        "expected": "south low K1 isolate",
+        "id": "inst-0251",
+        "n_tokens": 291
+      },
+      {
+        "answer": " west medium K4 quarantine",
+        "correct": true,
+        "expected": "west medium K4 quarantine",
+        "id": "inst-0254",
+        "n_tokens": 291
+      },
+      {
+        "answer": " north critical K1 observe",
+        "correct": true,
+        "expected": "north critical K1 observe",
+        "id": "inst-0263",
+        "n_tokens": 291
+      },
+      {
+        "answer": " east critical K2 escalate",
+        "correct": true,
+        "expected": "east critical K2 escalate",
+        "id": "inst-0264",
+        "n_tokens": 291
+      }
+    ],
+    "k_latent": 4,
+    "lora_attached_logit_delta": 6.200075149536133,
+    "lora_hot_swap_ok": true,
+    "lora_post_detach_max_logit_diff": 0.0,
+    "mode": "inject_eval",
+    "model": "Inkling-2-Mini-IQ4_NL.gguf",
+    "n_embd": 2304,
+    "n_gpu_layers": 999,
+    "total": 60,
+    "use_mmap": false
+  },
+  "checks": [
+    {
+      "name": "sender_step_reduction_ratio",
+      "ok": true,
+      "detail": "7.229 >= 4.0"
+    },
+    {
+      "name": "stage2_non_inferior",
+      "ok": true,
+      "detail": "1.0000 >= 1.0000 - 0.02"
+    },
+    {
+      "name": "stage2_absolute",
+      "ok": true,
+      "detail": "1.0000 >= 0.9"
+    },
+    {
+      "name": "lora_hot_swap_ok",
+      "ok": true,
+      "detail": "True is True"
+    },
+    {
+      "name": "lora_post_detach_max_logit_diff",
+      "ok": true,
+      "detail": "0.0 == 0.0"
+    },
+    {
+      "name": "peak_vram_mib",
+      "ok": true,
+      "detail": "19739 <= 22323"
+    }
+  ],
+  "all_passed": true
+}

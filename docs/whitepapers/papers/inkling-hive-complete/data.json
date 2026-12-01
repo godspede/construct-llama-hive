@@ -1,0 +1,4854 @@
+{
+ "schema": "whitepaper-data/v1",
+ "paper": "inkling-hive-complete",
+ "hardware": "1x NVIDIA RTX 3090 Ti 24 GB (PCIe), Windows",
+ "model": "Inkling-2-Mini-IQ4_NL.gguf",
+ "entries": [
+  {
+   "id": "m9.peak_vram_mib",
+   "label": "Peak VRAM at 524k",
+   "value": 21852,
+   "unit": "MiB",
+   "display": "21,852 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "peak_vram_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.vram_free_mib",
+   "label": "VRAM left free",
+   "value": 2458,
+   "unit": "MiB",
+   "display": "2,458 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "vram_free_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.process_rss_mib",
+   "label": "Process RSS",
+   "value": 10655,
+   "unit": "MiB",
+   "display": "10,655 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "process_rss_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.legacy_decode_tps",
+   "label": "Decode, legacy placement",
+   "value": 24.879,
+   "unit": "tok/s",
+   "display": "24.879 tok/s",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "legacy_decode_tps",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; cold MoE layers 0-11 on CPU",
+   "status": "measured"
+  },
+  {
+   "id": "m9.prelude_coda_decode_tps",
+   "label": "Decode, Prelude+Coda placement",
+   "value": 29.865,
+   "unit": "tok/s",
+   "display": "29.865 tok/s",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "prelude_coda_decode_tps",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; cold MoE layers 0-5 and 18-23 on CPU",
+   "status": "measured"
+  },
+  {
+   "id": "m9.prelude_coda_speedup",
+   "label": "Prelude+Coda decode speedup",
+   "value": 1.2004,
+   "unit": "x",
+   "display": "1.2004x",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "prelude_coda_speedup",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_cache_mib",
+   "label": "Tier-1 pageable DRAM cache",
+   "value": 6144,
+   "unit": "MiB",
+   "display": "6,144 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_cache_mib",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.dma_ring_bytes",
+   "label": "Pinned DMA staging ring",
+   "value": 268435456,
+   "unit": "B",
+   "display": "268,435,456 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_stats.dma_staging_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.dma_ring_mib",
+   "label": "Pinned DMA staging ring",
+   "value": 256,
+   "unit": "MiB",
+   "display": "256 MiB",
+   "formula": "dma_staging_bytes / 2^20",
+   "inputs": [
+    "m9.dma_ring_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_32k_tokens",
+   "label": "32k cartridge tokens",
+   "value": 32417,
+   "unit": "tokens",
+   "display": "32,417",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_32k_bytes",
+   "label": "32k cartridge payload",
+   "value": 350178520,
+   "unit": "B",
+   "display": "350,178,520 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_32k_mib",
+   "label": "32k cartridge payload",
+   "value": 333.95626068115234,
+   "unit": "MiB",
+   "display": "334.0 MiB",
+   "formula": "bytes / 2^20",
+   "inputs": [
+    "m9.ram_32k_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_32k_load_ms",
+   "label": "32k DRAM restore",
+   "value": 21.62,
+   "unit": "ms",
+   "display": "21.62 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; staged restore from pageable DRAM",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_tokens",
+   "label": "100k cartridge tokens",
+   "value": 100056,
+   "unit": "tokens",
+   "display": "100,056",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_bytes",
+   "label": "100k cartridge payload",
+   "value": 974351212,
+   "unit": "B",
+   "display": "974,351,212 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_mib",
+   "label": "100k cartridge payload",
+   "value": 929.2137260437012,
+   "unit": "MiB",
+   "display": "929.2 MiB",
+   "formula": "bytes / 2^20",
+   "inputs": [
+    "m9.ram_100k_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_100k_load_ms",
+   "label": "100k DRAM restore",
+   "value": 67.79,
+   "unit": "ms",
+   "display": "67.79 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; staged restore from pageable DRAM",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_240k_tokens",
+   "label": "240k cartridge tokens",
+   "value": 241483,
+   "unit": "tokens",
+   "display": "241,483",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_240k_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_240k_bytes",
+   "label": "240k cartridge payload",
+   "value": 2279439568,
+   "unit": "B",
+   "display": "2,279,439,568 B",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_240k_bytes",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_240k_mib",
+   "label": "240k cartridge payload",
+   "value": 2173.842971801758,
+   "unit": "MiB",
+   "display": "2,173.8 MiB",
+   "formula": "bytes / 2^20",
+   "inputs": [
+    "m9.ram_240k_bytes"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m9.ram_240k_load_ms",
+   "label": "240k DRAM restore",
+   "value": 173.47,
+   "unit": "ms",
+   "display": "173.47 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_240k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; staged restore from pageable DRAM",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_32k_save_ms",
+   "label": "32k DRAM save",
+   "value": 84.25,
+   "unit": "ms",
+   "display": "84.25 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_32k_save_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.nvme_100k_load_ms",
+   "label": "100k NVMe restore (M9 cartridge)",
+   "value": 701.63,
+   "unit": "ms",
+   "display": "701.63 ms",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "nvme_100k_load_ms",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; same 100k Q4_0 cartridge restored from an NVMe file",
+   "status": "measured"
+  },
+  {
+   "id": "m9.ram_100k_speedup_vs_nvme",
+   "label": "DRAM vs NVMe, 100k",
+   "value": 10.35,
+   "unit": "x",
+   "display": "10.35x",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "ram_100k_speedup_vs_nvme",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.parity",
+   "label": "Exact swap parity",
+   "value": 1,
+   "unit": "exact matches",
+   "display": "3/3",
+   "formula": "count(parity[*].match && match_tokens && logits_restored && needle) / count(parity)",
+   "inputs": [
+    "results/m9_staged_dram_ikv/summary.json:parity"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring; continuation token ids, text, needle and restored logits",
+   "status": "derived"
+  },
+  {
+   "id": "m9.bos_strip_tokens",
+   "label": "BOS-strip prefix",
+   "value": 8,
+   "unit": "tokens",
+   "display": "8",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "bos_strip_tokens",
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "measured"
+  },
+  {
+   "id": "m9.checks",
+   "label": "M9 verifier checks",
+   "value": 1,
+   "unit": "checks",
+   "display": "16/16",
+   "formula": "count(checks[*].ok) / count(checks)",
+   "inputs": [
+    "results/m9_staged_dram_ikv/summary.json:checks"
+   ],
+   "milestone": "M9",
+   "conditions": "M9: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, Q4_0 KV .ikv cartridges, Tier-1 pageable DRAM cache 6,144 MiB over a 256 MiB pinned DMA ring",
+   "status": "derived"
+  },
+  {
+   "id": "m10.capture_tokens",
+   "label": "Captured KV tokens",
+   "value": 2048,
+   "unit": "tokens",
+   "display": "2,048",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "capture.n_tokens",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.n_prompt_tokens",
+   "label": "Prompt tokens",
+   "value": 2748,
+   "unit": "tokens",
+   "display": "2,748",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "n_prompt_tokens",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.kv_heads",
+   "label": "KV heads",
+   "value": 8,
+   "unit": "heads",
+   "display": "8",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "capture.kv_heads",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.global_passes",
+   "label": "Global full-attention passes",
+   "value": 8,
+   "unit": "passes",
+   "display": "8",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.passes",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.kv_bytes_per_token",
+   "label": "WHT-KV4 global KV per token",
+   "value": 8448,
+   "unit": "B/token",
+   "display": "8,448 B/tok",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.kv_bytes_per_token",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "m10.kv_kib_per_token",
+   "label": "WHT-KV4 global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.kv_kib_per_token",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "measured"
+  },
+  {
+   "id": "fp16.bytes_per_vec",
+   "label": "FP16 bytes per 128-dim vector",
+   "value": 256,
+   "unit": "B/vector",
+   "display": "256 B",
+   "formula": "128 dims x 2 B (FP16)",
+   "inputs": [],
+   "milestone": "M10",
+   "conditions": "Arithmetic: uncompressed half-precision reference",
+   "status": "derived"
+  },
+  {
+   "id": "fp16.kib_per_tok",
+   "label": "FP16 global KV per token",
+   "value": 32,
+   "unit": "KiB/token",
+   "display": "32.00 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "fp16.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic: uncompressed half-precision reference",
+   "status": "derived"
+  },
+  {
+   "id": "m10.q4_0.bytes_per_vec",
+   "label": "q4_0 bytes per 128-dim vector",
+   "value": 72,
+   "unit": "B/vector",
+   "display": "72 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.kib_per_tok",
+   "label": "q4_0 global KV per token",
+   "value": 9,
+   "unit": "KiB/token",
+   "display": "9.00 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.q4_0.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "derived"
+  },
+  {
+   "id": "m10.q4_0.cos",
+   "label": "q4_0 attention cosine vs FP16",
+   "value": 0.9978388387669233,
+   "unit": "cosine",
+   "display": "0.99784",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.mse",
+   "label": "q4_0 attention MSE vs FP16",
+   "value": 0.0030971076887904114,
+   "unit": "MSE",
+   "display": "0.003097",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.kl",
+   "label": "q4_0 output-logit KL vs FP16",
+   "value": 0.010482150688327934,
+   "unit": "nats (KL)",
+   "display": "0.010482",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.q4_0.top1",
+   "label": "q4_0 top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=q4_0].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.bytes_per_vec",
+   "label": "wht_kv4 bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.kib_per_tok",
+   "label": "wht_kv4 global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_kv4.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_kv4.cos",
+   "label": "wht_kv4 attention cosine vs FP16",
+   "value": 0.9985262509413814,
+   "unit": "cosine",
+   "display": "0.99853",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.mse",
+   "label": "wht_kv4 attention MSE vs FP16",
+   "value": 0.0020872743614006235,
+   "unit": "MSE",
+   "display": "0.002087",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.kl",
+   "label": "wht_kv4 output-logit KL vs FP16",
+   "value": 0.0015426716192926736,
+   "unit": "nats (KL)",
+   "display": "0.001543",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.top1",
+   "label": "wht_kv4 top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4.kl_ratio",
+   "label": "wht_kv4 KL reduction vs q4_0",
+   "value": 6.794803610332884,
+   "unit": "x lower KL than q4_0",
+   "display": "6.79x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_kv4.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_kv4_dc.bytes_per_vec",
+   "label": "wht_kv4_dc bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.kib_per_tok",
+   "label": "wht_kv4_dc global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_kv4_dc.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_kv4_dc.cos",
+   "label": "wht_kv4_dc attention cosine vs FP16",
+   "value": 0.9986424383691775,
+   "unit": "cosine",
+   "display": "0.99864",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.mse",
+   "label": "wht_kv4_dc attention MSE vs FP16",
+   "value": 0.001887310063825214,
+   "unit": "MSE",
+   "display": "0.001887",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.kl",
+   "label": "wht_kv4_dc output-logit KL vs FP16",
+   "value": 0.0018776806041404402,
+   "unit": "nats (KL)",
+   "display": "0.001878",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.top1",
+   "label": "wht_kv4_dc top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_kv4_dc.kl_ratio",
+   "label": "wht_kv4_dc KL reduction vs q4_0",
+   "value": 5.582499316025276,
+   "unit": "x lower KL than q4_0",
+   "display": "5.58x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_kv4_dc.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_kv4_dc",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_tiered_swa.bytes_per_vec",
+   "label": "wht_tiered_swa bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.kib_per_tok",
+   "label": "wht_tiered_swa global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_tiered_swa.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_tiered_swa.cos",
+   "label": "wht_tiered_swa attention cosine vs FP16",
+   "value": 0.9985262509413814,
+   "unit": "cosine",
+   "display": "0.99853",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.mse",
+   "label": "wht_tiered_swa attention MSE vs FP16",
+   "value": 0.0020872743614006235,
+   "unit": "MSE",
+   "display": "0.002087",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.kl",
+   "label": "wht_tiered_swa output-logit KL vs FP16",
+   "value": 0.0019815432292454877,
+   "unit": "nats (KL)",
+   "display": "0.001982",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.top1",
+   "label": "wht_tiered_swa top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_tiered_swa].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_tiered_swa.kl_ratio",
+   "label": "wht_tiered_swa KL reduction vs q4_0",
+   "value": 5.289892510858429,
+   "unit": "x lower KL than q4_0",
+   "display": "5.29x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_tiered_swa.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_tiered_swa",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_combined.bytes_per_vec",
+   "label": "wht_combined bytes per 128-dim vector",
+   "value": 66,
+   "unit": "B/vector",
+   "display": "66 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].bytes_per_vec",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.kib_per_tok",
+   "label": "wht_combined global KV per token",
+   "value": 8.25,
+   "unit": "KiB/token",
+   "display": "8.25 KiB/tok",
+   "formula": "bytes_per_vec x global passes x KV heads x 2 (K+V) / 1024",
+   "inputs": [
+    "m10.wht_combined.bytes_per_vec",
+    "m10.global_passes",
+    "m10.kv_heads"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "derived"
+  },
+  {
+   "id": "m10.wht_combined.cos",
+   "label": "wht_combined attention cosine vs FP16",
+   "value": 0.9986424383691775,
+   "unit": "cosine",
+   "display": "0.99864",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].attention_cosine",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.mse",
+   "label": "wht_combined attention MSE vs FP16",
+   "value": 0.001887310063825214,
+   "unit": "MSE",
+   "display": "0.001887",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].attention_mse",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.kl",
+   "label": "wht_combined output-logit KL vs FP16",
+   "value": 0.0018646172615649462,
+   "unit": "nats (KL)",
+   "display": "0.001865",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].output_logit_kl",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.top1",
+   "label": "wht_combined top-1 token match",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_combined].top1_match",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "measured"
+  },
+  {
+   "id": "m10.wht_combined.kl_ratio",
+   "label": "wht_combined KL reduction vs q4_0",
+   "value": 5.621609809366678,
+   "unit": "x lower KL than q4_0",
+   "display": "5.62x",
+   "formula": "q4_0 output_logit_kl / variant output_logit_kl",
+   "inputs": [
+    "m10.q4_0.kl",
+    "m10.wht_combined.kl"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; variant wht_combined",
+   "status": "derived"
+  },
+  {
+   "id": "m10.size_reduction_pct",
+   "label": "WHT-KV4 size reduction vs q4_0",
+   "value": 8.333333333333337,
+   "unit": "%",
+   "display": "8.3%",
+   "formula": "1 - wht_kv4 bytes_per_vec / q4_0 bytes_per_vec",
+   "inputs": [
+    "m10.wht_kv4.bytes_per_vec",
+    "m10.q4_0.bytes_per_vec"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "derived"
+  },
+  {
+   "id": "m10.sink_err",
+   "label": "DC_mean sink-fold equivalence error",
+   "value": 5.10702591327572e-15,
+   "unit": "max abs error",
+   "display": "5.11e-15",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "variants[name=wht_kv4_dc].sink_fold_equiv_max_err",
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference; FP64 check that folding q.mu_k into the sink logit is equivalent",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.payload_mib",
+   "label": "Tiered-SWA tail per slot",
+   "value": 26.25,
+   "unit": "MiB",
+   "display": "26.25 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.payload_mib",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.payload_bytes",
+   "label": "Tiered-SWA tail per slot",
+   "value": 27525120,
+   "unit": "B",
+   "display": "27,525,120 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.payload_bytes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.fp16_bytes",
+   "label": "FP16 SWA tail per slot",
+   "value": 167772160,
+   "unit": "B",
+   "display": "167,772,160 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.fp16_bytes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.q4_0_padded_bytes",
+   "label": "Padded Q4_0 SWA tail per slot",
+   "value": 197132288,
+   "unit": "B",
+   "display": "197,132,288 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.q4_0_padded_bytes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.fp16_mib",
+   "label": "FP16 SWA tail per slot",
+   "value": 160,
+   "unit": "MiB",
+   "display": "160.0 MiB",
+   "formula": "fp16_bytes / 2^20",
+   "inputs": [
+    "m10.swa.fp16_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "derived"
+  },
+  {
+   "id": "m10.swa.q4_0_padded_mib",
+   "label": "Padded Q4_0 SWA tail per slot",
+   "value": 188,
+   "unit": "MiB",
+   "display": "188.0 MiB",
+   "formula": "q4_0_padded_bytes / 2^20",
+   "inputs": [
+    "m10.swa.q4_0_padded_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "derived"
+  },
+  {
+   "id": "m10.swa.ratio_vs_q4",
+   "label": "Tiered-SWA vs padded Q4_0",
+   "value": 7.161904761904762,
+   "unit": "x smaller",
+   "display": "7.16x",
+   "formula": "q4_0_padded_bytes / payload_bytes",
+   "inputs": [
+    "m10.swa.q4_0_padded_bytes",
+    "m10.swa.payload_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "derived"
+  },
+  {
+   "id": "m10.swa.inner",
+   "label": "Tiered-SWA inner",
+   "value": 256,
+   "unit": "tokens",
+   "display": "256",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.inner",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.outer",
+   "label": "Tiered-SWA outer",
+   "value": 768,
+   "unit": "tokens",
+   "display": "768",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.outer",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.passes",
+   "label": "Tiered-SWA passes",
+   "value": 40,
+   "unit": "passes",
+   "display": "40",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.passes",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.swa.window",
+   "label": "Tiered-SWA window",
+   "value": 1024,
+   "unit": "tokens",
+   "display": "1,024",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "tiered_swa.window",
+   "milestone": "M10",
+   "conditions": "M10: Tiered-SWA accounting for one slot, window 1,024 (inner 256 / outer 768) over 40 SWA passes",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.ms",
+   "label": "Page scan at 256k",
+   "value": 0.35225600004196167,
+   "unit": "ms",
+   "display": "0.352 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.ms",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.pages",
+   "label": "Pages scanned at 256k",
+   "value": 4096,
+   "unit": "pages",
+   "display": "4,096",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.page_tokens",
+   "label": "Page size at 256k",
+   "value": 64,
+   "unit": "tokens/page",
+   "display": "64",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.page_tokens",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.selected",
+   "label": "Pages selected at 256k",
+   "value": 26,
+   "unit": "pages",
+   "display": "26",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.256k.selected_pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.256k.rank",
+   "label": "Needle rank at 256k",
+   "value": 1,
+   "unit": "worst rank over depths 10/50/90",
+   "display": "#1",
+   "formula": "max(needle_rank[10], needle_rank[50], needle_rank[90])",
+   "inputs": [
+    "results/m10_wht_3m_pool/summary.json:page_scan.256k.needle_rank"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 256k, needle planted at 10%, 50% and 90% depth",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scan.1m.ms",
+   "label": "Page scan at 1m",
+   "value": 1.3527040481567383,
+   "unit": "ms",
+   "display": "1.353 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.ms",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.pages",
+   "label": "Pages scanned at 1m",
+   "value": 8192,
+   "unit": "pages",
+   "display": "8,192",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.page_tokens",
+   "label": "Page size at 1m",
+   "value": 128,
+   "unit": "tokens/page",
+   "display": "128",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.page_tokens",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.selected",
+   "label": "Pages selected at 1m",
+   "value": 18,
+   "unit": "pages",
+   "display": "18",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "page_scan.1m.selected_pages",
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scan.1m.rank",
+   "label": "Needle rank at 1m",
+   "value": 1,
+   "unit": "worst rank over depths 10/50/90",
+   "display": "#1",
+   "formula": "max(needle_rank[10], needle_rank[50], needle_rank[90])",
+   "inputs": [
+    "results/m10_wht_3m_pool/summary.json:page_scan.1m.needle_rank"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: CUDA WHT-2bit page-sketch scan at 1m, needle planted at 10%, 50% and 90% depth",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.unique_tokens",
+   "label": "Unique warm tokens",
+   "value": 3121472,
+   "unit": "tokens",
+   "display": "3,121,472",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.unique_tokens",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.unique_pages",
+   "label": "Unique pages",
+   "value": 48773,
+   "unit": "pages",
+   "display": "48,773",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.unique_pages",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier1_pages",
+   "label": "Tier-1 DRAM pages",
+   "value": 11914,
+   "unit": "pages",
+   "display": "11,914",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier1_pages",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier2_pages",
+   "label": "Tier-2 NVMe pages",
+   "value": 36859,
+   "unit": "pages",
+   "display": "36,859",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2_pages",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier1_mib",
+   "label": "Tier-1 DRAM resident",
+   "value": 6143.15625,
+   "unit": "MiB",
+   "display": "6,143.2 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier1_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.tier2_mib",
+   "label": "Tier-2 NVMe resident",
+   "value": 19005.421875,
+   "unit": "MiB",
+   "display": "19,005.4 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.dedup_hits",
+   "label": "Prefix de-dup hits",
+   "value": 240,
+   "unit": "hits",
+   "display": "240",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.dedup_hits",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.rss_mib",
+   "label": "Process RSS",
+   "value": 8194,
+   "unit": "MiB",
+   "display": "8,194 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.process_rss_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.sessions",
+   "label": "Sessions",
+   "value": 16,
+   "unit": "sessions",
+   "display": "16",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.sessions",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.cartridges",
+   "label": "Tier-2 cartridges",
+   "value": 75,
+   "unit": "cartridges",
+   "display": "75",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2.cartridges",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.cartridge_bytes",
+   "label": "Cartridge size",
+   "value": 268435456,
+   "unit": "B",
+   "display": "268,435,456 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tier2.cartridge_bytes",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.cartridge_mib",
+   "label": "Cartridge size",
+   "value": 256,
+   "unit": "MiB",
+   "display": "256 MiB",
+   "formula": "cartridge_bytes / 2^20",
+   "inputs": [
+    "m10.pool.cartridge_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.needle_pct",
+   "label": "Sampled pages reconstructed",
+   "value": 100,
+   "unit": "%",
+   "display": "100.0%",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.needle_reconstruction_pct",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; share of a sample of up to 200 stored pages, plus one planted needle page forced to Tier-2, that read back byte-identical (the sample count is not recorded in the result file)",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swap_240k_dram_ms",
+   "label": "240k pool fetch, DRAM",
+   "value": 1.1254000000917586,
+   "unit": "ms",
+   "display": "1.13 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.swap_240k_dram_ms",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; 240k session whose pages are already resident in Tier-1 DRAM (pool handle fetch, not a GPU restore)",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swap_100k_nvme_ms",
+   "label": "100k pool restore, NVMe",
+   "value": 292.4222000001464,
+   "unit": "ms",
+   "display": "292.42 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.swap_100k_nvme_ms",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; 100k session read back from Tier-2 NVMe pages",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swap_240k_nvme_ms",
+   "label": "240k pool restore, NVMe",
+   "value": 752.6926999998977,
+   "unit": "ms",
+   "display": "752.69 ms",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.swap_240k_nvme_ms",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; 240k session read back from Tier-2 NVMe pages",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.page_tokens",
+   "label": "Pool page size",
+   "value": 64,
+   "unit": "tokens/page",
+   "display": "64",
+   "formula": "unique_tokens / unique_pages",
+   "inputs": [
+    "m10.pool.unique_tokens",
+    "m10.pool.unique_pages"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier1_tokens",
+   "label": "Tokens resident in Tier-1 DRAM",
+   "value": 762496,
+   "unit": "tokens",
+   "display": "762,496",
+   "formula": "tier1_pages x page_tokens",
+   "inputs": [
+    "m10.pool.tier1_pages",
+    "m10.pool.page_tokens"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier2_tokens",
+   "label": "Tokens resident in Tier-2 NVMe",
+   "value": 2358976,
+   "unit": "tokens",
+   "display": "2,358,976",
+   "formula": "tier2_pages x page_tokens",
+   "inputs": [
+    "m10.pool.tier2_pages",
+    "m10.pool.page_tokens"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.total_mib",
+   "label": "Pool total, both tiers",
+   "value": 25148.578125,
+   "unit": "MiB",
+   "display": "25,148.6 MiB",
+   "formula": "tier1_mib + tier2_mib",
+   "inputs": [
+    "m10.pool.tier1_mib",
+    "m10.pool.tier2_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.total_gib",
+   "label": "Pool total, both tiers",
+   "value": 24.559158325195312,
+   "unit": "GiB",
+   "display": "24.56 GiB",
+   "formula": "(tier1_mib + tier2_mib) / 1024",
+   "inputs": [
+    "m10.pool.tier1_mib",
+    "m10.pool.tier2_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "derived"
+  },
+  {
+   "id": "m10.cap.rss_mib",
+   "label": "Host RAM cap for the process",
+   "value": 12288,
+   "unit": "MiB",
+   "display": "12,288 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "gates[name=process_rss_mib].detail",
+   "milestone": "M10",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement",
+   "status": "threshold"
+  },
+  {
+   "id": "m10.cap.tier1_mib",
+   "label": "Tier-1 DRAM cap",
+   "value": 6656,
+   "unit": "MiB",
+   "display": "6,656 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "gates[name=tier1_ram_cap].detail",
+   "milestone": "M10",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement",
+   "status": "threshold"
+  },
+  {
+   "id": "m10.free_system_ram_mib",
+   "label": "System RAM left free",
+   "value": 13591,
+   "unit": "MiB",
+   "display": "13,591 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "free_system_ram_mib",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges",
+   "status": "measured"
+  },
+  {
+   "id": "m10.gates",
+   "label": "M10 verifier gates",
+   "value": 1,
+   "unit": "gates",
+   "display": "20/20",
+   "formula": "count(gates[*].ok) / count(gates)",
+   "inputs": [
+    "results/m10_wht_3m_pool/summary.json:gates"
+   ],
+   "milestone": "M10",
+   "conditions": "M10: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, real captured KV activations (2,048 captured tokens), logits compared against the FP16 reference",
+   "status": "derived"
+  },
+  {
+   "id": "m1.prefill_tps",
+   "label": "Measured prefill rate",
+   "value": 487.48499249979244,
+   "unit": "tok/s",
+   "display": "487.48 tok/s",
+   "source": "results/m1_swarm_max/summary.json",
+   "key": "prefill_tps",
+   "milestone": "M1",
+   "conditions": "M1: prefill rate measured over 26,298 prompt tokens at n_ctx 524,288 (4 slots)",
+   "status": "measured"
+  },
+  {
+   "id": "m1.cold_prefill_32k_s",
+   "label": "Cold re-prefill, derived, 32k",
+   "value": 66.49845738587287,
+   "unit": "s",
+   "display": "≈ 66.5 s",
+   "formula": "cartridge tokens / M1 prefill tok/s",
+   "inputs": [
+    "m9.ram_32k_tokens",
+    "m1.prefill_tps"
+   ],
+   "milestone": "M1 + M9",
+   "conditions": "Not a measurement. Cold re-prefill was never timed at this size; this divides the token count by the prefill rate M1 measured on a 26,298-token swarm prefill. Real long-context prefill may be slower.",
+   "status": "derived"
+  },
+  {
+   "id": "m1.cold_prefill_100k_s",
+   "label": "Cold re-prefill, derived, 100k",
+   "value": 205.24939544686106,
+   "unit": "s",
+   "display": "≈ 205 s",
+   "formula": "cartridge tokens / M1 prefill tok/s",
+   "inputs": [
+    "m9.ram_100k_tokens",
+    "m1.prefill_tps"
+   ],
+   "milestone": "M1 + M9",
+   "conditions": "Not a measurement. Cold re-prefill was never timed at this size; this divides the token count by the prefill rate M1 measured on a 26,298-token swarm prefill. Real long-context prefill may be slower.",
+   "status": "derived"
+  },
+  {
+   "id": "m1.cold_prefill_240k_s",
+   "label": "Cold re-prefill, derived, 240k",
+   "value": 495.36499321074547,
+   "unit": "s",
+   "display": "≈ 495 s",
+   "formula": "cartridge tokens / M1 prefill tok/s",
+   "inputs": [
+    "m9.ram_240k_tokens",
+    "m1.prefill_tps"
+   ],
+   "milestone": "M1 + M9",
+   "conditions": "Not a measurement. Cold re-prefill was never timed at this size; this divides the token count by the prefill rate M1 measured on a 26,298-token swarm prefill. Real long-context prefill may be slower.",
+   "status": "derived"
+  },
+  {
+   "id": "e55.peak_vram_mib",
+   "label": "Peak VRAM, pinned-DRAM run",
+   "value": 22647,
+   "unit": "MiB",
+   "display": "22,647 MiB",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "peak_vram_mib",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.ram_32k_load_ms",
+   "label": "32k pinned-DRAM restore",
+   "value": 16.84,
+   "unit": "ms",
+   "display": "16.84 ms",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "ram_32k_load_ms",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.ram_100k_load_ms",
+   "label": "100k pinned-DRAM restore",
+   "value": 48.24,
+   "unit": "ms",
+   "display": "48.24 ms",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "ram_100k_load_ms",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.nvme_100k_load_ms",
+   "label": "100k NVMe restore (E55)",
+   "value": 582.18,
+   "unit": "ms",
+   "display": "582.18 ms",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "nvme_100k_load_ms",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.swap_parity",
+   "label": "Exact swap parity, pinned-DRAM run",
+   "value": 0,
+   "unit": "exact matches",
+   "display": "0",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "swap_parity",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design",
+   "status": "measured"
+  },
+  {
+   "id": "e55.prefill_speedup",
+   "label": "Prelude+Coda prefill ratio",
+   "value": 0.8525,
+   "unit": "x",
+   "display": "0.8525x",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "prelude_coda_prefill_speedup",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design; A/B over 8,638 tokens",
+   "status": "measured"
+  },
+  {
+   "id": "e55.decode_speedup",
+   "label": "Prelude+Coda decode ratio (E55)",
+   "value": 1.2349,
+   "unit": "x",
+   "display": "1.2349x",
+   "source": "results/e55_ram_ikv/summary.json",
+   "key": "prelude_coda_decode_speedup",
+   "milestone": "E55",
+   "conditions": "E55 (earlier run, verifier FAILED): Tier-1 cache held fully in CUDA-pinned DRAM, before the pageable + DMA-ring design; A/B over 8,638 tokens",
+   "status": "measured"
+  },
+  {
+   "id": "e56.q4_0.kl",
+   "label": "q4_0 output-logit KL, E56",
+   "value": 0.07852478722368625,
+   "unit": "nats (KL)",
+   "display": "0.07852",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=q4_0].output_logit_kl",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "e56.q4_0.top1",
+   "label": "q4_0 top-1 match, E56",
+   "value": true,
+   "unit": "bool",
+   "display": "True",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=q4_0].top1_match",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant q4_0",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4.kl",
+   "label": "wht_kv4 output-logit KL, E56",
+   "value": 0.1445752426823727,
+   "unit": "nats (KL)",
+   "display": "0.14458",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4].output_logit_kl",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4.top1",
+   "label": "wht_kv4 top-1 match, E56",
+   "value": false,
+   "unit": "bool",
+   "display": "False",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4].top1_match",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4_dc.kl",
+   "label": "wht_kv4_dc output-logit KL, E56",
+   "value": 0.3146552944240493,
+   "unit": "nats (KL)",
+   "display": "0.31466",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4_dc].output_logit_kl",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4_dc.top1",
+   "label": "wht_kv4_dc top-1 match, E56",
+   "value": false,
+   "unit": "bool",
+   "display": "False",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4_dc].top1_match",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4.mse",
+   "label": "wht_kv4 attention MSE, E56",
+   "value": 0.00038799245028457626,
+   "unit": "MSE",
+   "display": "0.000388",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4].attention_mse",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4",
+   "status": "measured"
+  },
+  {
+   "id": "e56.wht_kv4_dc.mse",
+   "label": "wht_kv4_dc attention MSE, E56",
+   "value": 0.0003614910835862098,
+   "unit": "MSE",
+   "display": "0.000361",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "variants[name=wht_kv4_dc].attention_mse",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration; variant wht_kv4_dc",
+   "status": "measured"
+  },
+  {
+   "id": "e56.n_prompt_tokens",
+   "label": "Prompt tokens, E56",
+   "value": 1993,
+   "unit": "tokens",
+   "display": "1,993",
+   "source": "results/e56_wht_sparse/summary.json",
+   "key": "n_prompt_tokens",
+   "milestone": "E56",
+   "conditions": "E56 (earlier run, verifier FAILED): 1,993 captured tokens, before the M10 codec configuration",
+   "status": "measured"
+  },
+  {
+   "id": "m10.vram_peak_mib",
+   "label": "Peak VRAM, M10 GPU phase",
+   "value": 21829,
+   "unit": "MiB",
+   "display": "21,829 MiB",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "vram_used_mib",
+   "milestone": "M10",
+   "conditions": "M10: highest VRAM-in-use sample taken by the verifier poller during the GPU phase (bench/verify_m10_wht_3m_pool.py writes poller.peak_vram to this key)",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.needle_sample",
+   "label": "Sampled pages reconstructed",
+   "value": 201,
+   "unit": "pages read back byte-identical",
+   "display": "201/201",
+   "formula": "sample = every floor(pages/200)-th stored page, first 200, plus 1 planted page evicted to Tier 2 (bench/verify_m10_wht_3m_pool.py); needle_reconstruction_pct = 100.0 means all of them matched",
+   "inputs": [
+    "m10.pool.unique_pages",
+    "m10.pool.needle_pct"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages, Tier-1 pageable DRAM LRU + Tier-2 NO_BUFFERING NVMe cartridges; sample size comes from the bench script, the result file records only the percentage",
+   "status": "derived"
+  },
+  {
+   "id": "m9.cap.vram_free_mib",
+   "label": "VRAM that must stay free",
+   "value": 2048,
+   "unit": "MiB",
+   "display": "2,048 MiB",
+   "source": "bench/verify_m9_staged_dram_ikv.py",
+   "key": "min_vram_free_mib",
+   "milestone": "M9",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement; the same threshold is set in bench/verify_m10_wht_3m_pool.py",
+   "status": "threshold"
+  },
+  {
+   "id": "m9.cap.vram_used_mib",
+   "label": "VRAM budget for the run",
+   "value": 22500,
+   "unit": "MiB",
+   "display": "22,500 MiB",
+   "source": "results/m9_staged_dram_ikv/summary.json",
+   "key": "gates[name=peak_vram_mib].detail",
+   "milestone": "M9",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement; the same threshold is set in bench/verify_m10_wht_3m_pool.py",
+   "status": "threshold"
+  },
+  {
+   "id": "traps.t4.legacy_tps",
+   "label": "Decode, legacy placement, matched flags",
+   "value": 27.27,
+   "unit": "tok/s",
+   "display": "27.27 tok/s",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].before",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "traps.t4.pc_tps",
+   "label": "Decode, Prelude+Coda placement, matched flags",
+   "value": 32.06,
+   "unit": "tok/s",
+   "display": "32.06 tok/s",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].after",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "traps.t4.speedup",
+   "label": "Prelude+Coda decode ratio, matched flags",
+   "value": 1.1757,
+   "unit": "x",
+   "display": "1.1757x",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].speedup",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "traps.t4.prefill_ratio",
+   "label": "Prelude+Coda prefill ratio, matched flags",
+   "value": 0.828,
+   "unit": "x",
+   "display": "0.828x",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].matched_ab.prefill_ratio",
+   "conditions": "Traps benchmark, matched flags: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL, n_ctx 524,288, 12 MoE layers on CPU, no host cache and no staging ring on either arm; the same 5,198-token prompt and a 64-token decode; one run per arm",
+   "status": "measured"
+  },
+  {
+   "id": "m10.scale.tokens_per_gib",
+   "label": "Warm tokens per GiB of payload",
+   "value": 127100,
+   "unit": "tokens/GiB",
+   "display": "127,100",
+   "formula": "floor(2^30 / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.dram_6gib",
+   "label": "Warm tokens in 6 GiB of DRAM",
+   "value": 762600,
+   "unit": "tokens",
+   "display": "762,600",
+   "formula": "floor((6 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.dram_12gib",
+   "label": "Warm tokens in 12 GiB of DRAM",
+   "value": 1525201,
+   "unit": "tokens",
+   "display": "1,525,201",
+   "formula": "floor((12 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.dram_32gib",
+   "label": "Warm tokens in 32 GiB of DRAM",
+   "value": 4067203,
+   "unit": "tokens",
+   "display": "4,067,203",
+   "formula": "floor((32 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.nvme_100gib",
+   "label": "Warm tokens in 100 GiB of NVMe",
+   "value": 12710012,
+   "unit": "tokens",
+   "display": "12,710,012",
+   "formula": "floor((100 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.nvme_500gib",
+   "label": "Warm tokens in 500 GiB of NVMe",
+   "value": 63550060,
+   "unit": "tokens",
+   "display": "63,550,060",
+   "formula": "floor((500 x 2^30 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.scale.nvme_1tb",
+   "label": "Warm tokens in 1 TB (10^12 B) of NVMe",
+   "value": 118371212,
+   "unit": "tokens",
+   "display": "118,371,212",
+   "formula": "floor((10^12 B) / kv_bytes_per_token)",
+   "inputs": [
+    "m10.kv_bytes_per_token"
+   ],
+   "milestone": "M10",
+   "conditions": "Arithmetic from the measured bytes per token, not a run: payload bytes only, no page index, no per-session tail, no process overhead",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier1_gib",
+   "label": "Tier-1 DRAM resident",
+   "value": 5.999176025390625,
+   "unit": "GiB",
+   "display": "5.999 GiB",
+   "formula": "tier1_mib / 1024",
+   "inputs": [
+    "m10.pool.tier1_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages; shown to three places so it is not read as a full 6 GiB",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.tier2_gib",
+   "label": "Tier-2 NVMe resident",
+   "value": 18.559982299804688,
+   "unit": "GiB",
+   "display": "18.56 GiB",
+   "formula": "tier2_mib / 1024",
+   "inputs": [
+    "m10.pool.tier2_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions, 64-token content-hashed pages",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.rss_outside_tier1_mib",
+   "label": "Process RSS outside the Tier-1 payload",
+   "value": 2050.84375,
+   "unit": "MiB",
+   "display": "2,050.8 MiB",
+   "formula": "process_rss_mib - tier1_mib",
+   "inputs": [
+    "m10.pool.rss_mib",
+    "m10.pool.tier1_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool; the result file does not split this remainder into interpreter, page index, session tails and other use",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.rss_headroom_mib",
+   "label": "RSS headroom under the cap",
+   "value": 4094,
+   "unit": "MiB",
+   "display": "4,094 MiB",
+   "formula": "cap.rss_mib - process_rss_mib",
+   "inputs": [
+    "m10.cap.rss_mib",
+    "m10.pool.rss_mib"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool; the cap is the verifier threshold",
+   "status": "derived"
+  },
+  {
+   "id": "m10.pool.swa_tail_total_bytes",
+   "label": "Tiered-SWA tails, all 16 sessions",
+   "value": 440401920,
+   "unit": "B",
+   "display": "440,401,920 B",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "pool.tiered_swa_tail_bytes_total",
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions; whether these bytes are counted in process RSS is not recorded in the result file",
+   "status": "measured"
+  },
+  {
+   "id": "m10.pool.swa_tail_total_mib",
+   "label": "Tiered-SWA tails, all 16 sessions",
+   "value": 420,
+   "unit": "MiB",
+   "display": "420 MiB",
+   "formula": "tiered_swa_tail_bytes_total / 2^20 (equals sessions x 26.25 MiB)",
+   "inputs": [
+    "m10.pool.swa_tail_total_bytes"
+   ],
+   "milestone": "M10",
+   "conditions": "M10 pool: 16 multi-turn sessions",
+   "status": "derived"
+  },
+  {
+   "id": "m10.cap.min_tokens",
+   "label": "Verifier minimum for unique warm tokens",
+   "value": 3120000,
+   "unit": "tokens",
+   "display": "3,120,000",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "gates[name=pool_unique_tokens].detail",
+   "milestone": "M10",
+   "conditions": "Pass/fail threshold set by the verifier, not a measurement",
+   "status": "threshold"
+  },
+  {
+   "id": "eng.arm0.launches",
+   "value": 7319,
+   "display": "7,319",
+   "label": "Stock B=1 CUDA kernel launches per token",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "audit.profiler_b1[0].executed_launches",
+   "unit": "launches/tok"
+  },
+  {
+   "id": "eng.arm4.launches",
+   "value": 3265,
+   "display": "3,265",
+   "label": "Arm 4 (0x01..0x100 + Phase 2/3) B=1 launches per token",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "audit.profiler_b1[1].executed_launches",
+   "unit": "launches/tok"
+  },
+  {
+   "id": "eng.arm5.launches",
+   "value": 2617,
+   "display": "2,617",
+   "label": "Arm 5 (+0x200 static+dynamic convolve) B=1 launches per token",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "audit.profiler_b1[3].executed_launches",
+   "unit": "launches/tok"
+  },
+  {
+   "id": "eng.launch_reduction_pct",
+   "value": 64.2437491460582,
+   "display": "-64.2%",
+   "label": "Reduction in B=1 CUDA launches per token",
+   "status": "derived",
+   "formula": "(eng.arm0.launches - eng.arm5.launches) / eng.arm0.launches * 100",
+   "inputs": [
+    "eng.arm0.launches",
+    "eng.arm5.launches"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "eng.stock.b1_tps",
+   "value": 56.510424779137615,
+   "display": "56.5 t/s",
+   "label": "Stock 4k B=1 decode (unmodified GGUF, all-q4_0 KV)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.g0[0].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.stock.b4_tps",
+   "value": 158.7396074734273,
+   "display": "158.7 t/s",
+   "label": "Stock 4k B=4 aggregate decode",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.g0[0].derived_tps_by_B.4",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.stock.b8_tps",
+   "value": 237.74710846094257,
+   "display": "237.7 t/s",
+   "label": "Stock 4k B=8 aggregate decode",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.g0[0].derived_tps_by_B.8",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.stock.prefill4k_tps",
+   "value": 1430.96,
+   "display": "1,431 t/s",
+   "label": "Stock 4,096-token prefill throughput",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.prefill4096[0].data.fill.prefill_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.stock.prefill4k_s",
+   "value": 2.86242,
+   "display": "2.86 s",
+   "label": "Stock 4,096-token prefill wall time",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.prefill4096[0].data.fill.wall_s",
+   "unit": "s"
+  },
+  {
+   "id": "eng.flagship_be_q4.b1_tps",
+   "value": 74.92376507294028,
+   "display": "74.9 t/s",
+   "label": "Arm 5 bit-exact (pre-specialization) 4k B=1 decode",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.g0[1].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.flagship_fast_q4.b1_tps",
+   "value": 84.98667833690722,
+   "display": "85.0 t/s",
+   "label": "Arm 5 fast (pre-specialization) 4k B=1 decode",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.g0[2].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.flagship.prefill4k_tps",
+   "value": 1832.37,
+   "display": "1,832 t/s",
+   "label": "Flagship 4,096-token prefill throughput",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.prefill4096[1].data.fill.prefill_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.flagship.prefill4k_s",
+   "value": 2.23535,
+   "display": "2.24 s",
+   "label": "Flagship 4,096-token prefill wall time",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.prefill4096[1].data.fill.wall_s",
+   "unit": "s"
+  },
+  {
+   "id": "eng.prefill4k_gain_pct",
+   "value": 28.051797394755955,
+   "display": "+28.1%",
+   "label": "Flagship vs Stock 4k prefill speedup",
+   "status": "derived",
+   "formula": "(eng.flagship.prefill4k_tps - eng.stock.prefill4k_tps) / eng.stock.prefill4k_tps * 100",
+   "inputs": [
+    "eng.flagship.prefill4k_tps",
+    "eng.stock.prefill4k_tps"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "eng.be_q4.kl",
+   "value": 0.0,
+   "display": "0.0000",
+   "label": "Arm 5 bit-exact vs Stock q4_0 logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.kl[1].kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "eng.be_f16.kl",
+   "value": 0.0,
+   "display": "0.0000",
+   "label": "Arm 5 bit-exact vs Stock f16 logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.kl[0].kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "eng.be_f16.tok_match",
+   "value": 160,
+   "display": "160/160",
+   "label": "Arm 5 bit-exact greedy token matches vs Stock f16",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "slot_a_4k.kl[0].tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "eng.ptxas.v1_spill",
+   "value": 56,
+   "display": "56 B",
+   "label": "Initial bit-exact 0x40 (<true,32>) local spill stores",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "kernels.ptxas_attnres[0].kernels[1].spill_store_bytes",
+   "unit": "bytes"
+  },
+  {
+   "id": "eng.ptxas.v2_spill",
+   "value": 0,
+   "display": "0 B",
+   "label": "Specialized bit-exact 0x40 (<true,10>) local spill stores",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "kernels.ptxas_attnres[1].kernels[2].spill_store_bytes",
+   "unit": "bytes"
+  },
+  {
+   "id": "eng.ptxas.v2_regs",
+   "value": 62,
+   "display": "62 regs",
+   "label": "Specialized bit-exact 0x40 (<true,10>) register usage",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "kernels.ptxas_attnres[1].kernels[2].registers",
+   "unit": "registers"
+  },
+  {
+   "id": "eng.be_q4_spec.b1_tps",
+   "value": 79.52317901688939,
+   "display": "79.5 t/s",
+   "label": "Spill-free bit-exact 4k B=1 decode (all-q4_0)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[0].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.be_a2.b1_tps",
+   "value": 83.48464928171943,
+   "display": "83.5 t/s",
+   "label": "Spill-free bit-exact 4k B=1 decode (shipped GGUF, SWA=f16 + Global=q4_0)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[1].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.be_a2.b8_tps",
+   "value": 284.21101248275016,
+   "display": "284.2 t/s",
+   "label": "Spill-free bit-exact 4k B=8 aggregate (shipped GGUF, SWA=f16)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[1].derived_tps_by_B.8",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.fast_a2.b1_tps",
+   "value": 91.22839042543158,
+   "display": "91.2 t/s",
+   "label": "Flagship fast 4k B=1 decode (shipped GGUF, SWA=f16 + Global=q4_0)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[10].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.fast_a2.b4_tps",
+   "value": 203.41792969907033,
+   "display": "203.4 t/s",
+   "label": "Flagship fast 4k B=4 aggregate (shipped GGUF, SWA=f16)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[10].derived_tps_by_B.4",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.fast_a2.b8_tps",
+   "value": 299.2438482066249,
+   "display": "299.2 t/s",
+   "label": "Flagship fast 4k B=8 aggregate (shipped GGUF, SWA=f16)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[10].derived_tps_by_B.8",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.fast_f16.b1_tps",
+   "value": 93.44571742630998,
+   "display": "93.4 t/s",
+   "label": "Flagship fast 4k B=1 decode (shipped GGUF, all-f16 KV)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[15].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.fast_a2_vs_stock_b1_pct",
+   "value": 61.43639121805198,
+   "display": "+61.4%",
+   "label": "Flagship fast vs Stock 4k B=1 speedup (unmodified GGUF)",
+   "status": "derived",
+   "formula": "(eng.fast_a2.b1_tps - eng.stock.b1_tps) / eng.stock.b1_tps * 100",
+   "inputs": [
+    "eng.fast_a2.b1_tps",
+    "eng.stock.b1_tps"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "eng.be_a2_vs_stock_b1_pct",
+   "value": 47.73318305074941,
+   "display": "+47.7%",
+   "label": "Flagship bit-exact vs Stock 4k B=1 speedup (unmodified GGUF)",
+   "status": "derived",
+   "formula": "(eng.be_a2.b1_tps - eng.stock.b1_tps) / eng.stock.b1_tps * 100",
+   "inputs": [
+    "eng.be_a2.b1_tps",
+    "eng.stock.b1_tps"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "rq.g0.fast_b1_tps",
+   "value": 92.58316272287975,
+   "display": "92.58 t/s",
+   "label": "Flagship fast 4k B=1 decode (re-quantized coda + lm_head, SWA=f16)",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.g0[1].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "rq.g0.fast_b4_tps",
+   "value": 210.46539145311178,
+   "display": "210.5 t/s",
+   "label": "Flagship fast 4k B=4 aggregate (re-quantized coda + lm_head)",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.g0[1].derived_tps_by_B.4",
+   "unit": "tok/s"
+  },
+  {
+   "id": "rq.g0.fast_b8_tps",
+   "value": 313.745176276284,
+   "display": "313.7 t/s",
+   "label": "Flagship fast 4k B=8 aggregate (re-quantized coda + lm_head)",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.g0[1].derived_tps_by_B.8",
+   "unit": "tok/s"
+  },
+  {
+   "id": "rq.g0.be_b1_tps",
+   "value": 86.79689108851579,
+   "display": "86.80 t/s",
+   "label": "Flagship bit-exact 4k B=1 decode (re-quantized coda + lm_head)",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.g0[0].derived_tps_by_B.1",
+   "unit": "tok/s"
+  },
+  {
+   "id": "rq.g0.be_b8_tps",
+   "value": 298.3627344495055,
+   "display": "298.4 t/s",
+   "label": "Flagship bit-exact 4k B=8 aggregate (re-quantized coda + lm_head)",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.g0[0].derived_tps_by_B.8",
+   "unit": "tok/s"
+  },
+  {
+   "id": "rq.fast_vs_stock_b1_pct",
+   "value": 63.83377595324568,
+   "display": "+63.8%",
+   "label": "Flagship fast (re-quantized) vs Stock 4k B=1 speedup",
+   "status": "derived",
+   "formula": "(rq.g0.fast_b1_tps - eng.stock.b1_tps) / eng.stock.b1_tps * 100",
+   "inputs": [
+    "rq.g0.fast_b1_tps",
+    "eng.stock.b1_tps"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "rq.model_bytes_orig",
+   "value": 17627940768,
+   "display": "16.42 GiB",
+   "label": "Shipped Inkling-2-Mini-IQ4_NL.gguf size",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.requant_run.data.model_bytes",
+   "unit": "bytes"
+  },
+  {
+   "id": "rq.model_bytes_new",
+   "value": 15477337632,
+   "display": "14.41 GiB",
+   "label": "Re-quantized GGUF size (coda blk.20..23 IQ4_NL + lm_head Q6_K)",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.requant_run.data.gguf_bytes",
+   "unit": "bytes"
+  },
+  {
+   "id": "rq.vram_saved_gib",
+   "value": 2.002905249595642,
+   "display": "2.00 GiB",
+   "label": "VRAM weight footprint reclaimed across 9 Q8_0 tensors",
+   "status": "derived",
+   "formula": "(rq.model_bytes_orig - rq.model_bytes_new) / 2^30",
+   "inputs": [
+    "rq.model_bytes_orig",
+    "rq.model_bytes_new"
+   ],
+   "unit": "GiB"
+  },
+  {
+   "id": "rq.stream_peak_ws_mib",
+   "value": 115.3,
+   "display": "115.3 MiB",
+   "label": "Streaming GGUF requantizer peak host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.requant_run.data.requant_peak_working_set_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "rq.stream_wall_s",
+   "value": 292.5,
+   "display": "292.5 s",
+   "label": "Streaming GGUF requantizer CPU wall time",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.requant_run.data.requant_wall_s",
+   "unit": "s"
+  },
+  {
+   "id": "rq.kl_mean",
+   "value": 0.0004762282876040226,
+   "display": "4.76e-04",
+   "label": "Re-quantized coda + lm_head logit KL vs shipped Stock f16",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.kl_cmp[0].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "rq.tok_match",
+   "value": 160,
+   "display": "160/160",
+   "label": "Re-quantized coda + lm_head exact greedy tokens vs Stock f16",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.kl_cmp[0].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "rq.top1_agree",
+   "value": 10,
+   "display": "10/10",
+   "label": "Re-quantized coda + lm_head top-1 agreement vs Stock f16",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "requant_coda_lmhead.kl_cmp[0].data.top1_agree",
+   "unit": "prompts"
+  },
+  {
+   "id": "rq.coda_only.kl",
+   "value": 0.0004468438194852459,
+   "display": "4.47e-04",
+   "label": "Coda-only (blk.20..23 IQ4_NL) logit KL vs Stock f16",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "slot_e_appendix.idea6.kl_cmp[0].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "rq.lmhead_only.kl",
+   "value": 9.209111901518277e-05,
+   "display": "9.21e-05",
+   "label": "lm_head-only (output.weight Q6_K) logit KL vs Stock f16",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "kernels.kl_cmp[2].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "rq.lmhead_only.peak_ws_mib",
+   "value": 115.7,
+   "display": "115.7 MiB",
+   "label": "Single-tensor lm_head streaming requant peak RAM",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "kernels.lm_head_stream_requant.fields.peak_working_set_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d0.probe_shipped_tps",
+   "value": 86.1459,
+   "display": "86.15 t/s",
+   "label": "1x128k all-GPU shallow probe (0.4% fill, shipped GGUF)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[7].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.probe_shipped_vram",
+   "value": 20406,
+   "display": "20,406 MiB",
+   "label": "1x128k all-GPU peak NVML VRAM (shipped GGUF)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[7].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d0.probe_rq_tps",
+   "value": 88.4902,
+   "display": "88.49 t/s",
+   "label": "1x128k all-GPU shallow probe (0.4% fill, re-quantized GGUF)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[6].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.probe_rq_vram",
+   "value": 18356,
+   "display": "18,356 MiB",
+   "label": "1x128k all-GPU peak NVML VRAM (re-quantized GGUF)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[6].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d0.prefill50_tps",
+   "value": 1994.39,
+   "display": "1,994.4 t/s",
+   "label": "1x128k all-GPU prefill 0->50% (65,536 tok)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[0].data.fill.prefill_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.prefill95_tps",
+   "value": 1413.82,
+   "display": "1,413.8 t/s",
+   "label": "1x128k all-GPU prefill 50->95% (58,870 tok)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[1].data.fill.prefill_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.fill50_fast_tps",
+   "value": 46.4039,
+   "display": "46.40 t/s",
+   "label": "1x128k all-GPU 50%-filled B=1 decode (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[2].data.phases[1].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.fill50_stock_tps",
+   "value": 38.246,
+   "display": "38.25 t/s",
+   "label": "1x128k all-GPU 50%-filled B=1 decode (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[3].data.phases[1].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.fill50_fast_ttft",
+   "value": 674.011,
+   "display": "674.0 ms",
+   "label": "1x128k 50%-filled 1k-token append TTFT (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[2].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d0.fill50_stock_ttft",
+   "value": 864.849,
+   "display": "864.8 ms",
+   "label": "1x128k 50%-filled 1k-token append TTFT (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[3].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d0.fill50_gain_pct",
+   "value": 21.33007373320085,
+   "display": "+21.3%",
+   "label": "Flagship vs Stock 1x128k 50%-filled speedup",
+   "status": "derived",
+   "formula": "(d0.fill50_fast_tps - d0.fill50_stock_tps) / d0.fill50_stock_tps * 100",
+   "inputs": [
+    "d0.fill50_fast_tps",
+    "d0.fill50_stock_tps"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "d0.fill95_fast_tps",
+   "value": 32.5083,
+   "display": "32.51 t/s",
+   "label": "1x128k all-GPU 96.7%-filled B=1 decode (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[4].data.phases[1].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.fill95_stock_tps",
+   "value": 27.818,
+   "display": "27.82 t/s",
+   "label": "1x128k all-GPU 96.7%-filled B=1 decode (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[5].data.phases[1].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.fill95_fast_ttft",
+   "value": 973.179,
+   "display": "973.2 ms",
+   "label": "1x128k 96.7%-filled 1k-token append TTFT (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[4].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d0.fill95_stock_ttft",
+   "value": 1049.64,
+   "display": "1049.6 ms",
+   "label": "1x128k 96.7%-filled 1k-token append TTFT (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[5].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d0.fill95_fast_vram",
+   "value": 19262,
+   "display": "19,262 MiB",
+   "label": "1x128k 96.7%-filled peak NVML VRAM (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[4].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d0.fill95_gain_pct",
+   "value": 16.86066575598532,
+   "display": "+16.9%",
+   "label": "Flagship vs Stock 1x128k 96.7%-filled speedup",
+   "status": "derived",
+   "formula": "(d0.fill95_fast_tps - d0.fill95_stock_tps) / d0.fill95_stock_tps * 100",
+   "inputs": [
+    "d0.fill95_fast_tps",
+    "d0.fill95_stock_tps"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "d1.n_ctx",
+   "value": 458752,
+   "display": "458,752",
+   "label": "All-GPU 4-stream context capacity (4 x 114,688 cells, cold=0)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[3].data.n_ctx",
+   "unit": "cells"
+  },
+  {
+   "id": "d1.probe_416k_vram",
+   "value": 22624,
+   "display": "22,624 MiB",
+   "label": "4x106,496 (416k) all-GPU probe peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "probes[1].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.probe_448k_vram",
+   "value": 23103,
+   "display": "23,103 MiB",
+   "label": "4x114,688 (448k) all-GPU probe peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "probes[2].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.fill90_prefill_spike_vram",
+   "value": 24453,
+   "display": "24,453 MiB",
+   "label": "448k 50->90% prefill hold peak NVML VRAM (exceeded 23,347 MiB ceiling)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[2].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.fill50_fast_b4_stream",
+   "value": 23.5379,
+   "display": "23.54 t/s",
+   "label": "448k all-GPU 50%-filled B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[3].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "d1.fill50_fast_b4_agg",
+   "value": 94.1515,
+   "display": "94.15 t/s",
+   "label": "448k all-GPU 50%-filled B=4 aggregate (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[3].data.phases[0].r.aggregate_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d1.fill50_stock_b4_stream",
+   "value": 20.0201,
+   "display": "20.02 t/s",
+   "label": "448k all-GPU 50%-filled B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[4].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "d1.fill50_stock_b4_agg",
+   "value": 80.0803,
+   "display": "80.08 t/s",
+   "label": "448k all-GPU 50%-filled B=4 aggregate (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[4].data.phases[0].r.aggregate_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d1.fill50_fast_ttft",
+   "value": 1245,
+   "display": "1,245 ms",
+   "label": "448k all-GPU 50%-filled 1k-token append TTFT (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[3].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d1.fill50_stock_ttft",
+   "value": 1403.96,
+   "display": "1,404 ms",
+   "label": "448k all-GPU 50%-filled 1k-token append TTFT (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[4].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d1.fill50_fast_vram",
+   "value": 22683,
+   "display": "22,683 MiB",
+   "label": "448k all-GPU 50%-filled measure peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[3].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.fill50_gain_pct",
+   "value": 17.571340802493502,
+   "display": "+17.6%",
+   "label": "Flagship vs Stock 448k 50%-filled B=4 speedup",
+   "status": "derived",
+   "formula": "(d1.fill50_fast_b4_stream - d1.fill50_stock_b4_stream) / d1.fill50_stock_b4_stream * 100",
+   "inputs": [
+    "d1.fill50_fast_b4_stream",
+    "d1.fill50_stock_b4_stream"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "d1.fill90_fast_b4_stream",
+   "value": 16.4783,
+   "display": "16.48 t/s",
+   "label": "448k all-GPU 90%-filled B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[5].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "d1.fill90_fast_b4_agg",
+   "value": 65.9133,
+   "display": "65.91 t/s",
+   "label": "448k all-GPU 90%-filled B=4 aggregate (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[5].data.phases[0].r.aggregate_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d1.fill90_stock_b4_stream",
+   "value": 14.6032,
+   "display": "14.60 t/s",
+   "label": "448k all-GPU 90%-filled B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[6].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "d1.fill90_stock_b4_agg",
+   "value": 58.4128,
+   "display": "58.41 t/s",
+   "label": "448k all-GPU 90%-filled B=4 aggregate (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[6].data.phases[0].r.aggregate_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d1.fill90_fast_b1",
+   "value": 13.2743,
+   "display": "13.27 t/s",
+   "label": "448k all-GPU 90%-filled B=1 decode inside 4-slot arena",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[5].data.phases[1].r.per_stream_tps",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d1.fill90_fast_vram",
+   "value": 22687,
+   "display": "22,687 MiB",
+   "label": "448k all-GPU 90%-filled measure peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[5].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.fill90_fast_ws",
+   "value": 1.62,
+   "display": "1.62 GiB",
+   "label": "448k all-GPU 90%-filled child peak private host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[5].guard.child_peak_private_ws_gib",
+   "unit": "GiB"
+  },
+  {
+   "id": "d1.fill90_gain_pct",
+   "value": 12.840336364632421,
+   "display": "+12.8%",
+   "label": "Flagship vs Stock 448k 90%-filled B=4 speedup",
+   "status": "derived",
+   "formula": "(d1.fill90_fast_b4_stream - d1.fill90_stock_b4_stream) / d1.fill90_stock_b4_stream * 100",
+   "inputs": [
+    "d1.fill90_fast_b4_stream",
+    "d1.fill90_stock_b4_stream"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "env.262k.fast_50_b4",
+   "value": 16.6943,
+   "display": "16.69 t/s",
+   "label": "262k (4x64k, cold=4) 50% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B1_fast_cold4.runs[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.262k.stock_50_b4",
+   "value": 13.8171,
+   "display": "13.82 t/s",
+   "label": "262k (4x64k, cold=4) 50% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B1_stock_cold4.runs[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.262k.fast_90_b4",
+   "value": 15.0691,
+   "display": "15.07 t/s",
+   "label": "262k (4x64k, cold=4) 90% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B1_measure_cold4.runs[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.262k.stock_90_b4",
+   "value": 13.9376,
+   "display": "13.94 t/s",
+   "label": "262k (4x64k, cold=4) 90% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B1_measure_cold4.runs[1].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.262k.fast_90_vram",
+   "value": 18704,
+   "display": "18,704 MiB",
+   "label": "262k (cold=4) peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B1_measure_cold4.runs[0].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "env.262k.fast_90_ws",
+   "value": 5.43,
+   "display": "5.43 GiB",
+   "label": "262k (cold=4) peak private host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B1_measure_cold4.runs[0].guard.child_peak_private_ws_gib",
+   "unit": "GiB"
+  },
+  {
+   "id": "env.524k.fast_50_b4",
+   "value": 14.9096,
+   "display": "14.91 t/s",
+   "label": "524k (4x128k, cold=4) 50% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B2_fast_cold4.runs[1].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.524k.stock_50_b4",
+   "value": 14.3236,
+   "display": "14.32 t/s",
+   "label": "524k (4x128k, cold=4) 50% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B2_stock_cold4.runs[1].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.524k.fast_90_b4",
+   "value": 11.2186,
+   "display": "11.22 t/s",
+   "label": "524k (4x128k, cold=4) 90% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B2_measure_cold4.runs[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.524k.stock_90_b4",
+   "value": 10.8012,
+   "display": "10.80 t/s",
+   "label": "524k (4x128k, cold=4) 90% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B2_measure_cold4.runs[1].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.524k.fast_90_vram",
+   "value": 22325,
+   "display": "22,325 MiB",
+   "label": "524k (cold=4) peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B2_measure_cold4.runs[0].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "env.524k.fast_90_ws",
+   "value": 5.71,
+   "display": "5.71 GiB",
+   "label": "524k (cold=4) peak private host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.B2_measure_cold4.runs[0].guard.child_peak_private_ws_gib",
+   "unit": "GiB"
+  },
+  {
+   "id": "env.624k_c6.fast_50_b4",
+   "value": 12.3575,
+   "display": "12.36 t/s",
+   "label": "624k (cold=6, shipped) 50% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C1_fast_cold6.runs[7].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.624k_c6.stock_50_b4",
+   "value": 11.8923,
+   "display": "11.89 t/s",
+   "label": "624k (cold=6, shipped) 50% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C1_stock_cold6.runs[3].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.624k_c6.fast_90_b4",
+   "value": 10.1538,
+   "display": "10.15 t/s",
+   "label": "624k (cold=6, shipped) 90% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C1_measure_cold6.runs[1].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.624k_c6.stock_90_b4",
+   "value": 9.31353,
+   "display": "9.31 t/s",
+   "label": "624k (cold=6, shipped) 90% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C1_measure_cold6.runs[2].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.624k_c6.fast_90_vram",
+   "value": 22736,
+   "display": "22,736 MiB",
+   "label": "624k (cold=6, shipped) peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C1_measure_cold6.runs[1].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "env.624k_c6.fast_90_ws",
+   "value": 6.79,
+   "display": "6.79 GiB",
+   "label": "624k (cold=6, shipped) peak private host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C1_measure_cold6.runs[1].guard.child_peak_private_ws_gib",
+   "unit": "GiB"
+  },
+  {
+   "id": "env.624k_c4.fast_50_b4",
+   "value": 16.5266,
+   "display": "16.53 t/s",
+   "label": "624k (cold=4, re-quantized coda) 50% B=4 per-stream",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D2_624k_cold4[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.624k_c4.fast_90_b4",
+   "value": 11.0402,
+   "display": "11.04 t/s",
+   "label": "624k (cold=4, re-quantized coda) 90% B=4 per-stream",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D2_624k_cold4[3].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.624k_c4.fast_90_vram",
+   "value": 22959,
+   "display": "22,959 MiB",
+   "label": "624k (cold=4, re-quantized coda) peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D2_624k_cold4[3].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "env.624k_c4.fast_90_ws",
+   "value": 4.05,
+   "display": "4.05 GiB",
+   "label": "624k (cold=4, re-quantized coda) peak private host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D2_624k_cold4[3].guard.child_peak_private_ws_gib",
+   "unit": "GiB"
+  },
+  {
+   "id": "env.624k_c4_vs_c6_50_pct",
+   "value": 33.73740643334007,
+   "display": "+33.7%",
+   "label": "624k 50%-filled speedup from cold=4 re-quantized vs cold=6 shipped",
+   "status": "derived",
+   "formula": "(env.624k_c4.fast_50_b4 - env.624k_c6.fast_50_b4) / env.624k_c6.fast_50_b4 * 100",
+   "inputs": [
+    "env.624k_c4.fast_50_b4",
+    "env.624k_c6.fast_50_b4"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "env.786k.fast_50_b4",
+   "value": 10.5833,
+   "display": "10.58 t/s",
+   "label": "786k (4x196k, cold=10) 50% B=4 per-stream (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C2_measure_cold10.runs[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.786k.stock_50_b4",
+   "value": 9.5378,
+   "display": "9.54 t/s",
+   "label": "786k (4x196k, cold=10) 50% B=4 per-stream (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C2_measure_cold10.runs[1].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.786k.fast_90_b4",
+   "value": 7.88122,
+   "display": "7.88 t/s",
+   "label": "786k (cold=10) 90% B=4 per-stream (Flagship, clean h13)",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C2_fast_cold10.runs[12].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "env.786k.fast_90_vram",
+   "value": 22786,
+   "display": "22,786 MiB",
+   "label": "786k (cold=10) peak NVML VRAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C2_fast_cold10.runs[12].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "env.786k.fast_90_ws",
+   "value": 9.2,
+   "display": "9.20 GiB",
+   "label": "786k (cold=10) peak private host RAM",
+   "status": "measured",
+   "source": "results/part2_systems/uncapped_envelope.json",
+   "key": "uncapped.C2_fast_cold10.runs[12].guard.child_peak_private_ws_gib",
+   "unit": "GiB"
+  },
+  {
+   "id": "env.786k.fast_50_gain_pct",
+   "value": 10.961647340057441,
+   "display": "+11.0%",
+   "label": "Flagship vs Stock 786k 50%-filled B=4 speedup",
+   "status": "derived",
+   "formula": "(env.786k.fast_50_b4 - env.786k.stock_50_b4) / env.786k.stock_50_b4 * 100",
+   "inputs": [
+    "env.786k.fast_50_b4",
+    "env.786k.stock_50_b4"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "kv.all_q4.kl",
+   "value": 0.015344526642816502,
+   "display": "1.53e-02",
+   "label": "Live all-q4_0 KV (upstream Hadamard on) logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[5].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kv.all_q4.tok",
+   "value": 126,
+   "display": "126/160",
+   "label": "Live all-q4_0 KV exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[5].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "kv.all_q4_rotoff.kl",
+   "value": 0.017014668160873006,
+   "display": "1.70e-02",
+   "label": "Live all-q4_0 KV (upstream Hadamard OFF) logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[11].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kv.swa_f16.kl",
+   "value": 0.004494482364272076,
+   "display": "4.49e-03",
+   "label": "Live SWA=f16 + Global=q4_0 logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[6].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kv.swa_f16.tok",
+   "value": 150,
+   "display": "150/160",
+   "label": "Live SWA=f16 + Global=q4_0 exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[6].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "kv.swa_f16_kl_ratio",
+   "value": 3.4140809550827314,
+   "display": "3.4×",
+   "label": "KL reduction of SWA=f16 + Global=q4_0 vs all-q4_0",
+   "status": "derived",
+   "formula": "kv.all_q4.kl / kv.swa_f16.kl",
+   "inputs": [
+    "kv.all_q4.kl",
+    "kv.swa_f16.kl"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "kv.swa_q8.kl",
+   "value": 0.003643513987644148,
+   "display": "3.64e-03",
+   "label": "Live SWA=q8_0 + Global=q4_0 logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "slot_e_appendix.idea7.kl_cmp[3].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kv.swa_q8.tok",
+   "value": 149,
+   "display": "149/160",
+   "label": "Live SWA=q8_0 + Global=q4_0 exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "slot_e_appendix.idea7.kl_cmp[3].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "kv.swa_q8_kl_ratio",
+   "value": 4.211463629576481,
+   "display": "4.2×",
+   "label": "KL reduction of SWA=q8_0 + Global=q4_0 vs all-q4_0",
+   "status": "derived",
+   "formula": "kv.all_q4.kl / kv.swa_q8.kl",
+   "inputs": [
+    "kv.all_q4.kl",
+    "kv.swa_q8.kl"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "kv.wht_all.kl",
+   "value": 0.007744321739024835,
+   "display": "7.74e-03",
+   "label": "Live 128-pt warp WHT on all-q4_0 KV logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[9].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kv.wht_all.tok",
+   "value": 141,
+   "display": "141/160",
+   "label": "Live 128-pt warp WHT on all-q4_0 KV exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[9].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "kv.all_q8.kl",
+   "value": 0.0028146896924833857,
+   "display": "2.81e-03",
+   "label": "Live all-q8_0 KV reference logit KL",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[10].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kv.all_q8.tok",
+   "value": 158,
+   "display": "158/160",
+   "label": "Live all-q8_0 KV exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[10].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "cpu.iq4_t12_b4",
+   "value": 28.0793,
+   "display": "28.08 t/s",
+   "label": "CPU-MoE cold=4 (IQ4_NL coda, t12) B=4 per-stream",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp4_cpu_moe.runs[0].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "cpu.q8_t12_b4",
+   "value": 24.009,
+   "display": "24.01 t/s",
+   "label": "CPU-MoE cold=4 (shipped Q8_0 coda, t12) B=4 per-stream",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp4_cpu_moe.runs[3].data.phases[0].r.per_stream_tps",
+   "unit": "tok/s/stream"
+  },
+  {
+   "id": "cpu.iq4_vs_q8_pct",
+   "value": 16.95322587363072,
+   "display": "+17.0%",
+   "label": "CPU-MoE B=4 speedup from IQ4_NL vs Q8_0 coda at t12",
+   "status": "derived",
+   "formula": "(cpu.iq4_t12_b4 - cpu.q8_t12_b4) / cpu.q8_t12_b4 * 100",
+   "inputs": [
+    "cpu.iq4_t12_b4",
+    "cpu.q8_t12_b4"
+   ],
+   "unit": "%"
+  },
+  {
+   "id": "kill.loop2.kl",
+   "value": 0.5248508278887315,
+   "display": "0.525",
+   "label": "Unconditional LOOP_PASSES=2 logit KL vs 3-pass",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "slot_e_appendix.idea8.kl_cmp[2].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kill.loop2.tok",
+   "value": 57,
+   "display": "57/160",
+   "label": "Unconditional LOOP_PASSES=2 exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "slot_e_appendix.idea8.kl_cmp[2].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "kill.loop4.kl",
+   "value": 0.23627487413613363,
+   "display": "0.236",
+   "label": "LOOP_PASSES=4 logit KL vs 3-pass",
+   "status": "measured",
+   "source": "results/part2_systems/optional_levers.json",
+   "key": "slot_e_appendix.idea8.kl_cmp[5].data.kl_mean",
+   "unit": "nats"
+  },
+  {
+   "id": "kill.suffix.speedup",
+   "value": 0.8976141262121636,
+   "display": "0.898×",
+   "label": "Suffix speculation speedup (net slowdown)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.suffix_speculation[0].data.fixed.overall.speedup",
+   "unit": "x"
+  },
+  {
+   "id": "kill.suffix.alpha",
+   "value": 0.16654163540885222,
+   "display": "16.7%",
+   "label": "Suffix speculation acceptance rate",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.suffix_speculation[0].data.fixed.overall.alpha",
+   "unit": "%"
+  },
+  {
+   "id": "kill.suffix.mismatches",
+   "value": 28,
+   "display": "28 mismatches (19 prompts)",
+   "label": "Suffix speculation true greedy mismatches",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.suffix_speculation[0].data.fixed.overall.true_mismatches",
+   "unit": "mismatches"
+  },
+  {
+   "id": "swap.pcie_pinned_d2h_gbs",
+   "value": 26.3858,
+   "display": "26.39 GB/s",
+   "label": "Raw PCIe Gen4 pinned D2H bandwidth",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.raw_pcie.data.raw[0].pinned_d2h.gb_per_s_median",
+   "unit": "GB/s"
+  },
+  {
+   "id": "swap.pcie_pinned_h2d_gbs",
+   "value": 26.8462,
+   "display": "26.85 GB/s",
+   "label": "Raw PCIe Gen4 pinned H2D bandwidth",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.raw_pcie.data.raw[1].pinned_h2d.gb_per_s_median",
+   "unit": "GB/s"
+  },
+  {
+   "id": "swap.pcie_pageable_h2d_gbs",
+   "value": 13.1829,
+   "display": "13.18 GB/s",
+   "label": "Raw PCIe Gen4 pageable H2D bandwidth",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.raw_pcie.data.raw[1].pageable_h2d.gb_per_s_median",
+   "unit": "GB/s"
+  },
+  {
+   "id": "swap.s128k.bytes",
+   "value": 1371703628,
+   "display": "1.37 GB",
+   "label": "Live 128k state_seq size",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[0].data.state_size_bytes",
+   "unit": "bytes"
+  },
+  {
+   "id": "swap.s128k.get_pinned_ms",
+   "value": 59.2098,
+   "display": "59.2 ms",
+   "label": "Live 128k pinned-DRAM state get median",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[0].data.get_pinned.median_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "swap.s128k.set_pinned_ms",
+   "value": 69.8036,
+   "display": "69.8 ms",
+   "label": "Live 128k pinned-DRAM state set median",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[0].data.set_pinned.median_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "swap.s128k.set_pinned_gbs",
+   "value": 19.6509,
+   "display": "19.65 GB/s",
+   "label": "Live 128k pinned-DRAM state set bandwidth",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[0].data.set_pinned.gb_per_s_median",
+   "unit": "GB/s"
+  },
+  {
+   "id": "swap.s128k.set_pageable_ms",
+   "value": 174.57,
+   "display": "174.6 ms",
+   "label": "Live 128k pageable-DRAM state set median",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[0].data.set_pageable.median_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "swap.s240k.bytes",
+   "value": 2430044492,
+   "display": "2.43 GB",
+   "label": "Live 240k state_seq size",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[1].data.state_size_bytes",
+   "unit": "bytes"
+  },
+  {
+   "id": "swap.s240k.get_pinned_ms",
+   "value": 103.29,
+   "display": "103.3 ms",
+   "label": "Live 240k pinned-DRAM state get median",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[1].data.get_pinned.median_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "swap.s240k.set_pinned_ms",
+   "value": 132.589,
+   "display": "132.6 ms",
+   "label": "Live 240k pinned-DRAM state set median",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[1].data.set_pinned.median_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "swap.s240k.set_pageable_ms",
+   "value": 343.609,
+   "display": "343.6 ms",
+   "label": "Live 240k pageable-DRAM state set median",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "exp5_dram_and_spec.state_seq[1].data.set_pageable.median_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "pool.wht_bytes_per_tok",
+   "value": 8448,
+   "display": "8,448 B/tok",
+   "label": "WHT-KV4 parked bytes per token",
+   "status": "measured",
+   "source": "results/m10_wht_3m_pool/summary.json",
+   "key": "global_passes.kv_bytes_per_token",
+   "unit": "B/tok"
+  },
+  {
+   "id": "pool.tokens_per_100gib",
+   "value": 12710012,
+   "display": "12.71M",
+   "label": "Derived warm tokens per 100 GiB of NVMe at 8,448 B/tok",
+   "status": "derived",
+   "formula": "floor(100 * 2^30 / pool.wht_bytes_per_tok)",
+   "inputs": [
+    "pool.wht_bytes_per_tok"
+   ],
+   "unit": "tokens"
+  },
+  {
+   "id": "m11.specialist_cells",
+   "value": 516096,
+   "display": "516,096",
+   "label": "Live heterogeneous arena carved across 6 specialists",
+   "status": "measured",
+   "source": "results/m11_live_carve_up/summary.json",
+   "key": "specialist_total",
+   "unit": "cells",
+   "milestone": "M11"
+  },
+  {
+   "id": "m11.arena_cells",
+   "value": 524288,
+   "display": "524,288",
+   "label": "Total arena cells for M11 carve-up",
+   "status": "measured",
+   "source": "results/m11_live_carve_up/summary.json",
+   "key": "arena_cells",
+   "unit": "cells",
+   "milestone": "M11"
+  },
+  {
+   "id": "m11.churn_cycles",
+   "value": 60,
+   "display": "60 cycles",
+   "label": "Burst/churn cycles across 12 micro-sessions",
+   "status": "measured",
+   "source": "results/m11_live_carve_up/summary.json",
+   "key": "churn_cycles",
+   "unit": "cycles",
+   "milestone": "M11"
+  },
+  {
+   "id": "m11.peak_vram_mib",
+   "value": 19191,
+   "display": "19,191 MiB",
+   "label": "M11 peak VRAM",
+   "status": "measured",
+   "source": "results/m11_live_carve_up/summary.json",
+   "key": "peak_vram_mib",
+   "unit": "MiB",
+   "milestone": "M11"
+  },
+  {
+   "id": "m12.yield_ms",
+   "value": 25.933199998689815,
+   "display": "25.93 ms",
+   "label": "Immediate tool-call auto-yield latency to 0 VRAM cells",
+   "status": "measured",
+   "source": "results/m12_tool_yield_scheduler/summary.json",
+   "key": "grace0.yield_ms",
+   "unit": "ms",
+   "milestone": "M12"
+  },
+  {
+   "id": "m12.dram_swap_in_ms",
+   "value": 6.841499998699874,
+   "display": "6.84 ms",
+   "label": "Tool-return swap-in latency from Tier-1 DRAM",
+   "status": "measured",
+   "source": "results/m12_tool_yield_scheduler/summary.json",
+   "key": "dram_swap_in_ms",
+   "unit": "ms",
+   "milestone": "M12"
+  },
+  {
+   "id": "m12.nvme_swap_in_ms",
+   "value": 63.5736000003817,
+   "display": "63.57 ms",
+   "label": "Tool-return swap-in latency from Tier-2 NVMe",
+   "status": "measured",
+   "source": "results/m12_tool_yield_scheduler/summary.json",
+   "key": "nvme_swap_in_ms",
+   "unit": "ms",
+   "milestone": "M12"
+  },
+  {
+   "id": "m12.peak_vram_mib",
+   "value": 17291,
+   "display": "17,291 MiB",
+   "label": "M12 tool-yield scheduler peak VRAM",
+   "status": "measured",
+   "source": "results/m12_tool_yield_scheduler/summary.json",
+   "key": "peak_vram_mib",
+   "unit": "MiB",
+   "milestone": "M12"
+  },
+  {
+   "id": "m4.board_wall_ms",
+   "value": 101633.26249999955,
+   "display": "101.6 s",
+   "label": "Board_KV zero-copy shared band wall time",
+   "status": "measured",
+   "source": "results/m4_board_kv/summary.json",
+   "key": "board_kv_wall_ms",
+   "unit": "ms",
+   "milestone": "M4"
+  },
+  {
+   "id": "m4.text_append_wall_ms",
+   "value": 170987.85950000456,
+   "display": "171.0 s",
+   "label": "Append-only text bus wall time",
+   "status": "measured",
+   "source": "results/m4_board_kv/summary.json",
+   "key": "text_bus_append_wall_ms",
+   "unit": "ms",
+   "milestone": "M4"
+  },
+  {
+   "id": "m4.text_prefix_wall_ms",
+   "value": 881191.875299999,
+   "display": "881.2 s",
+   "label": "Prefix-reencode text bus wall time",
+   "status": "measured",
+   "source": "results/m4_board_kv/summary.json",
+   "key": "text_bus_wall_ms",
+   "unit": "ms",
+   "milestone": "M4"
+  },
+  {
+   "id": "m4.dist_mean_ms",
+   "value": 3.007576822919115,
+   "display": "3.01 ms",
+   "label": "Board_KV mean reader distribution latency",
+   "status": "measured",
+   "source": "results/m4_board_kv/summary.json",
+   "key": "reader_dist_ms_mean",
+   "unit": "ms",
+   "milestone": "M4"
+  },
+  {
+   "id": "m4.solve_correct",
+   "value": 48,
+   "display": "48/48",
+   "label": "Board_KV task solve count",
+   "status": "measured",
+   "source": "results/m4_board_kv/summary.json",
+   "key": "board_kv_answers_correct",
+   "unit": "tasks",
+   "milestone": "M4"
+  },
+  {
+   "id": "m4.speedup_vs_append",
+   "value": 1.6824005772716912,
+   "display": "1.68×",
+   "label": "Board_KV speedup over append-only text bus",
+   "status": "derived",
+   "formula": "m4.text_append_wall_ms / m4.board_wall_ms",
+   "inputs": [
+    "m4.text_append_wall_ms",
+    "m4.board_wall_ms"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "m4.speedup_vs_prefix",
+   "value": 8.670309833849947,
+   "display": "8.67×",
+   "label": "Board_KV speedup over prefix-reencode text bus",
+   "status": "derived",
+   "formula": "m4.text_prefix_wall_ms / m4.board_wall_ms",
+   "inputs": [
+    "m4.text_prefix_wall_ms",
+    "m4.board_wall_ms"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "m14.doc100k_tokens",
+   "value": 100130,
+   "display": "100,130",
+   "label": "Pre-encoded 100k document token count for KV infill",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "scenarios[2].doc_tokens",
+   "unit": "tokens",
+   "milestone": "M14"
+  },
+  {
+   "id": "m14.dram_100k_ms",
+   "value": 205.34760000009555,
+   "display": "205.35 ms",
+   "label": "Injecting 100k pre-encoded tokens from DRAM",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "scenarios[2].total_ms",
+   "unit": "ms",
+   "milestone": "M14"
+  },
+  {
+   "id": "m14.nvme_100k_ms",
+   "value": 693.093099995167,
+   "display": "693.09 ms",
+   "label": "Injecting 100k pre-encoded tokens from NVMe",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "scenarios[3].total_ms",
+   "unit": "ms",
+   "milestone": "M14"
+  },
+  {
+   "id": "m14.baseline_100k_ms",
+   "value": 350879.10730000294,
+   "display": "350.9 s",
+   "label": "Baseline cold prefill time for 100k document",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "baseline.100k_prefill_ms",
+   "unit": "ms",
+   "milestone": "M14"
+  },
+  {
+   "id": "m14.dram_100k_speedup",
+   "value": 1708.7080993390703,
+   "display": "1,708.7×",
+   "label": "100k DRAM KV-infill speedup vs cold prefill",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "scenarios[2].speedup",
+   "unit": "x",
+   "milestone": "M14"
+  },
+  {
+   "id": "m14.nvme_100k_speedup",
+   "value": 506.2510466522458,
+   "display": "506.3×",
+   "label": "100k NVMe KV-infill speedup vs cold prefill",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "scenarios[3].speedup",
+   "unit": "x",
+   "milestone": "M14"
+  },
+  {
+   "id": "trap.nbatch_delta_mib",
+   "value": 350,
+   "display": "350 MiB",
+   "label": "VRAM saved by n_batch=128 vs 512 kq_mask at 524k",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[0].delta",
+   "unit": "MiB"
+  },
+  {
+   "id": "trap.wddm_uva_delta_mib",
+   "value": 795,
+   "display": "795 MiB",
+   "label": "VRAM reclaimed by pageable Tier-1 + 256 MiB DMA ring vs cudaHostAlloc",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[1].delta",
+   "unit": "MiB"
+  },
+  {
+   "id": "trap.dma_ring_speedup",
+   "value": 1.29,
+   "display": "1.29×",
+   "label": "3-way pinned DMA ring speedup vs unpinned pageable restore",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[2].speedup",
+   "unit": "x"
+  },
+  {
+   "id": "trap.moe_legacy_tps",
+   "value": 27.27,
+   "display": "27.27 t/s",
+   "label": "Legacy [0..11] cold-MoE decode speed at 524k",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].before",
+   "unit": "tok/s"
+  },
+  {
+   "id": "trap.moe_pc_tps",
+   "value": 32.06,
+   "display": "32.06 t/s",
+   "label": "Prelude+Coda [0..5,18..23] cold-MoE decode speed at 524k",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].after",
+   "unit": "tok/s"
+  },
+  {
+   "id": "trap.moe_vram_delta_mib",
+   "value": 5220,
+   "display": "5,220 MiB",
+   "label": "VRAM saved by Prelude+Coda vs Legacy cold-MoE",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[3].matched_ab.vram_delta_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "trap.lru_before_ms",
+   "value": 84836.39,
+   "display": "84,836.4 ms",
+   "label": "O(N^2) per-victim LRU eviction on 48,878 pages",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[4].before",
+   "unit": "ms"
+  },
+  {
+   "id": "trap.lru_after_ms",
+   "value": 10.71,
+   "display": "10.71 ms",
+   "label": "O(N log N) batch LRU eviction on 48,878 pages",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[4].after",
+   "unit": "ms"
+  },
+  {
+   "id": "trap.lru_speedup",
+   "value": 7924.0,
+   "display": "7,924×",
+   "label": "Batch LRU eviction speedup over O(N^2)",
+   "status": "measured",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[4].speedup",
+   "unit": "x"
+  },
+  {
+   "id": "eng.be_a2.b4_tps",
+   "value": 196.4294045681189,
+   "display": "196.4 t/s",
+   "label": "Spill-free bit-exact 4k B=4 aggregate (shipped GGUF, SWA=f16)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[1].derived_tps_by_B.4",
+   "unit": "tok/s"
+  },
+  {
+   "id": "d0.fill50_fast_vram",
+   "value": 19093,
+   "display": "19,093 MiB",
+   "label": "1x128k 50%-filled peak NVML VRAM (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D0_128k_cold0[2].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.fill50_stock_vram",
+   "value": 22646,
+   "display": "22,646 MiB",
+   "label": "448k 50%-filled peak NVML VRAM (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[4].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "d1.fill90_fast_ttft",
+   "value": 2169.75,
+   "display": "2,170 ms",
+   "label": "448k 90%-filled 1k-token append TTFT (Flagship)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[5].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d1.fill90_stock_ttft",
+   "value": 2177.39,
+   "display": "2,177 ms",
+   "label": "448k 90%-filled 1k-token append TTFT (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[6].data.phases[2].r.ttft_ms",
+   "unit": "ms"
+  },
+  {
+   "id": "d1.fill90_stock_vram",
+   "value": 22652,
+   "display": "22,652 MiB",
+   "label": "448k 90%-filled peak NVML VRAM (Stock)",
+   "status": "measured",
+   "source": "results/part2_systems/gpu_only_and_dram_swap.json",
+   "key": "D1_4x114688_cold0[6].guard.vram_peak_used_mib",
+   "unit": "MiB"
+  },
+  {
+   "id": "kv.all_q4_rotoff.tok",
+   "value": 122,
+   "display": "122/160",
+   "label": "Live all-q4_0 KV (Hadamard OFF) exact greedy tokens",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.kl_cmp[11].data.tok_match",
+   "unit": "tokens"
+  },
+  {
+   "id": "m4.peak_vram_mib",
+   "value": 21410,
+   "display": "21,410 MiB",
+   "label": "Board_KV M4 peak VRAM",
+   "status": "measured",
+   "source": "results/m4_board_kv/summary.json",
+   "key": "peak_vram_mib",
+   "unit": "MiB",
+   "milestone": "M4"
+  },
+  {
+   "id": "m14.peak_vram_mib",
+   "value": 18142,
+   "display": "18,142 MiB",
+   "label": "M14 KV-infill peak VRAM",
+   "status": "measured",
+   "source": "results/m14_kv_infill/summary.json",
+   "key": "vram.peak_mib",
+   "unit": "MiB",
+   "milestone": "M14"
+  },
+  {
+   "id": "eng.be_q4_spec.b4_tps",
+   "value": 189.80464364629074,
+   "display": "189.8 t/s",
+   "label": "Spill-free bit-exact 4k B=4 aggregate (all-q4_0)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[0].derived_tps_by_B.4",
+   "unit": "tok/s"
+  },
+  {
+   "id": "eng.be_q4_spec.b8_tps",
+   "value": 275.85350797700926,
+   "display": "275.9 t/s",
+   "label": "Spill-free bit-exact 4k B=8 aggregate (all-q4_0)",
+   "status": "measured",
+   "source": "results/part2_systems/audit_and_4k_waterfall.json",
+   "key": "live_wht.g0[0].derived_tps_by_B.8",
+   "unit": "tok/s"
+  },
+  {
+   "id": "p3.base.prefill_tps",
+   "label": "Prefill, baseline_524k_cold12_nb128",
+   "value": 266.4,
+   "unit": "tok/s",
+   "display": "266.4 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=baseline_524k_cold12_nb128].prefill_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.base.decode_tps",
+   "label": "Decode, baseline_524k_cold12_nb128",
+   "value": 28.97,
+   "unit": "tok/s",
+   "display": "28.97 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=baseline_524k_cold12_nb128].decode_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.base.peak_vram_mib",
+   "label": "Peak VRAM, baseline_524k_cold12_nb128",
+   "value": 17139,
+   "unit": "MiB",
+   "display": "17,139 MiB",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=baseline_524k_cold12_nb128].peak_vram_mib",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c4.prefill_tps",
+   "label": "Prefill, q8first_524k_cold4_nb512",
+   "value": 1100.02,
+   "unit": "tok/s",
+   "display": "1,100.02 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=q8first_524k_cold4_nb512].prefill_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c4.decode_tps",
+   "label": "Decode, q8first_524k_cold4_nb512",
+   "value": 36.4,
+   "unit": "tok/s",
+   "display": "36.4 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=q8first_524k_cold4_nb512].decode_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c4.peak_vram_mib",
+   "label": "Peak VRAM, q8first_524k_cold4_nb512",
+   "value": 21805,
+   "unit": "MiB",
+   "display": "21,805 MiB",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=q8first_524k_cold4_nb512].peak_vram_mib",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c6.prefill_tps",
+   "label": "Prefill, q8first_524k_cold6_nb512",
+   "value": 1004.18,
+   "unit": "tok/s",
+   "display": "1,004.18 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=q8first_524k_cold6_nb512].prefill_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c6.decode_tps",
+   "label": "Decode, q8first_524k_cold6_nb512",
+   "value": 35.3,
+   "unit": "tok/s",
+   "display": "35.3 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=q8first_524k_cold6_nb512].decode_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c6.peak_vram_mib",
+   "label": "Peak VRAM, q8first_524k_cold6_nb512",
+   "value": 20713,
+   "unit": "MiB",
+   "display": "20,713 MiB",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=q8first_524k_cold6_nb512].peak_vram_mib",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.786k.prefill_tps",
+   "label": "Prefill, active_786k_cold12_nb256",
+   "value": 459.86,
+   "unit": "tok/s",
+   "display": "459.86 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=active_786k_cold12_nb256].prefill_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.786k.decode_tps",
+   "label": "Decode, active_786k_cold12_nb256",
+   "value": 28.74,
+   "unit": "tok/s",
+   "display": "28.74 tok/s",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=active_786k_cold12_nb256].decode_tps",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.786k.peak_vram_mib",
+   "label": "Peak VRAM, active_786k_cold12_nb256",
+   "value": 20597,
+   "unit": "MiB",
+   "display": "20,597 MiB",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "runs[name=active_786k_cold12_nb256].peak_vram_mib",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c4.prefill_x",
+   "label": "Prefill speedup, cold=4 n_batch 512 vs cold=12 n_batch 128 at 524k",
+   "value": 4.1292,
+   "unit": "x",
+   "display": "4.1292x",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "speedups_vs_baseline_524k.cold4_nb512_prefill_x",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.c4.decode_x",
+   "label": "Decode speedup, cold=4 n_batch 512 vs cold=12 n_batch 128 at 524k",
+   "value": 1.2565,
+   "unit": "x",
+   "display": "1.2565x",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "speedups_vs_baseline_524k.cold4_nb512_decode_x",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.q8_layer_mib",
+   "label": "Expert weights per Q8_0 coda layer",
+   "value": 1032.8,
+   "unit": "MiB",
+   "display": "1,032.8 MiB",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "mechanism.q8_layer_exps_mib",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "p3.iq4_layer_mib",
+   "label": "Expert weights per IQ4_NL layer",
+   "value": 546.8,
+   "unit": "MiB",
+   "display": "546.8 MiB",
+   "source": "results/phase3_q8first/summary.json",
+   "key": "mechanism.iq4_nl_layer_exps_mib",
+   "milestone": "Phase-3",
+   "conditions": "Phase-3 offload run: 1x RTX 3090 Ti 24 GB, Inkling-2-Mini-IQ4_NL.gguf, n_ctx 524,288 (786,432 for the 786k run), n_seq_max 5, one 3,038-token needle prompt, 64 generated tokens; cold MoE layers on the CPU as named per run. Shallow fill: the context is allocated, not filled.",
+   "status": "measured"
+  },
+  {
+   "id": "trap.nbatch_before_mib",
+   "label": "Peak VRAM at n_batch 512",
+   "value": 17390,
+   "unit": "MiB",
+   "display": "17,390 MiB",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[0].before",
+   "milestone": "traps_ab",
+   "conditions": "Live RTX 3090 Ti running kv_arena_cli.exe --n-ctx 524288 --n-seq-max 5 --cold-moe-layers 12 --ctk q4_0 --ctv q4_0 with n_batch=n_ubatch=512 (before) vs 128 (after) on a short calibration prompt, measured via 150ms nvidia-smi polling.",
+   "status": "measured"
+  },
+  {
+   "id": "trap.nbatch_after_mib",
+   "label": "Peak VRAM at n_batch 128",
+   "value": 17040,
+   "unit": "MiB",
+   "display": "17,040 MiB",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[0].after",
+   "milestone": "traps_ab",
+   "conditions": "Live RTX 3090 Ti running kv_arena_cli.exe --n-ctx 524288 --n-seq-max 5 --cold-moe-layers 12 --ctk q4_0 --ctv q4_0 with n_batch=n_ubatch=512 (before) vs 128 (after) on a short calibration prompt, measured via 150ms nvidia-smi polling.",
+   "status": "measured"
+  },
+  {
+   "id": "trap.wddm_before_mib",
+   "label": "Peak VRAM with pinned host pool",
+   "value": 22647,
+   "unit": "MiB",
+   "display": "22,647 MiB",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[1].before",
+   "milestone": "traps_ab",
+   "conditions": "Direct comparison of checked-in RTX 3090 Ti runs results/e55_ram_ikv/summary.json vs results/m9_staged_dram_ikv/summary.json.",
+   "status": "measured"
+  },
+  {
+   "id": "trap.wddm_after_mib",
+   "label": "Peak VRAM with pageable DRAM and 256 MiB pinned ring",
+   "value": 21852,
+   "unit": "MiB",
+   "display": "21,852 MiB",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[1].after",
+   "milestone": "traps_ab",
+   "conditions": "Direct comparison of checked-in RTX 3090 Ti runs results/e55_ram_ikv/summary.json vs results/m9_staged_dram_ikv/summary.json.",
+   "status": "measured"
+  },
+  {
+   "id": "trap.dma_before_ms",
+   "label": "32k restore, unpinned pageable",
+   "value": 27.94,
+   "unit": "ms",
+   "display": "27.94 ms",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[2].before",
+   "milestone": "traps_ab",
+   "conditions": "Live RTX 3090 Ti restoring 30000-token real prefilled Inkling-2-Mini KV state from pageable Tier-1 DRAM with --dma-staging-mib 0 (unpinned) vs --dma-staging-mib 256 (3-way overlapped SSE2 stream_memcpy + ggml_backend_tensor_set_async).",
+   "status": "measured"
+  },
+  {
+   "id": "trap.dma_after_ms",
+   "label": "32k restore, 3-way pinned DMA ring",
+   "value": 21.72,
+   "unit": "ms",
+   "display": "21.72 ms",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[2].after",
+   "milestone": "traps_ab",
+   "conditions": "Live RTX 3090 Ti restoring 30000-token real prefilled Inkling-2-Mini KV state from pageable Tier-1 DRAM with --dma-staging-mib 0 (unpinned) vs --dma-staging-mib 256 (3-way overlapped SSE2 stream_memcpy + ggml_backend_tensor_set_async).",
+   "status": "measured"
+  },
+  {
+   "id": "trap.precommit_before_ms",
+   "label": "First 32k DRAM infill, cold zero-page faults",
+   "value": 103.34,
+   "unit": "ms",
+   "display": "103.34 ms",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[6].before",
+   "milestone": "traps_ab",
+   "conditions": "Live RTX 3090 Ti M14 runs on identical 32,900-token cartridge: lazy partial_scratch.resize() on first inject (103.34 ms) vs 64 MiB startup pre-commit in init_engine() (70.25 ms, main @ f17cb6f).",
+   "status": "measured"
+  },
+  {
+   "id": "trap.precommit_after_ms",
+   "label": "First 32k DRAM infill, scratch pre-committed at startup",
+   "value": 70.25299999804702,
+   "unit": "ms",
+   "display": "70.25 ms",
+   "source": "results/traps_ab/summary.json",
+   "key": "traps[6].after",
+   "milestone": "traps_ab",
+   "conditions": "Live RTX 3090 Ti M14 runs on identical 32,900-token cartridge: lazy partial_scratch.resize() on first inject (103.34 ms) vs 64 MiB startup pre-commit in init_engine() (70.25 ms, main @ f17cb6f).",
+   "status": "measured"
+  },
+  {
+   "id": "kv.rad.kl",
+   "label": "Live SWA=f16 + Global=q4_0 + Rademacher WHT-128 (a3_rad) logit KL",
+   "value": 0.002347733192436189,
+   "unit": "nats",
+   "display": "2.35e-03",
+   "source": "results/rademacher_live_wht128/summary.json",
+   "key": "arms.a3_swa_f16_base_q4_0_wht_global_rad.kl_mean",
+   "status": "measured"
+  },
+  {
+   "id": "kv.rad.tok",
+   "label": "Live a3_rad exact greedy tokens",
+   "value": 160,
+   "unit": "tokens",
+   "display": "160/160",
+   "source": "results/rademacher_live_wht128/summary.json",
+   "key": "arms.a3_swa_f16_base_q4_0_wht_global_rad.tok_match",
+   "status": "measured"
+  },
+  {
+   "id": "kv.rad.seq",
+   "label": "Live a3_rad sequences with all 16 greedy tokens exact",
+   "value": 10,
+   "unit": "sequences",
+   "display": "10/10",
+   "source": "results/rademacher_live_wht128/summary.json",
+   "key": "arms.a3_swa_f16_base_q4_0_wht_global_rad.gen16_exact",
+   "status": "measured"
+  },
+  {
+   "id": "kv.rad_kl_ratio",
+   "label": "KL reduction of a3_rad vs all-q4_0",
+   "value": 6.535890318479435,
+   "display": "6.5×",
+   "status": "derived",
+   "formula": "kv.all_q4.kl / kv.rad.kl",
+   "inputs": [
+    "kv.all_q4.kl",
+    "kv.rad.kl"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "kv.rad_vs_plain_ratio",
+   "label": "KL reduction of a3_rad vs the unsigned live WHT (SWA=f16, Global=q4_0 row)",
+   "value": 1.914392307759748,
+   "display": "1.9×",
+   "status": "derived",
+   "formula": "kv.swa_f16.kl / kv.rad.kl",
+   "inputs": [
+    "kv.swa_f16.kl",
+    "kv.rad.kl"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "lc.m64.stock_tps",
+   "label": "1x64k B=1 decode, shipped IQ4_NL, exact AttnRes, stock fattn-vec in the 0001-0004 build",
+   "value": 43.8673,
+   "unit": "tok/s",
+   "display": "43.87 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m64_stock_vec.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m64.hs_tps",
+   "label": "1x64k B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 mask hoist and warp skip, GQA-3 off",
+   "value": 65.4818,
+   "unit": "tok/s",
+   "display": "65.48 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m64_opt_hoist_skip.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m64.gqa3_tps",
+   "label": "1x64k B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 with GQA-3 on",
+   "value": 67.7234,
+   "unit": "tok/s",
+   "display": "67.72 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m64_opt_gqa3.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m64.gqa3_vs_stock",
+   "label": "1x64k B=1 patched 0005 (GQA-3 on) vs stock fattn-vec speedup (per_stream_tps)",
+   "value": 1.5438242153038824,
+   "display": "1.54×",
+   "status": "derived",
+   "formula": "lc.m64.gqa3_tps / lc.m64.stock_tps",
+   "inputs": [
+    "lc.m64.gqa3_tps",
+    "lc.m64.stock_tps"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "lc.m64.depth",
+   "label": "1x64k filled depth (tokens)",
+   "value": 65760,
+   "unit": "tokens",
+   "display": "65,760",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m64_opt_gqa3.final_slot_depth[0]",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m124.stock_tps",
+   "label": "1x124k B=1 decode, shipped IQ4_NL, exact AttnRes, stock fattn-vec in the 0001-0004 build",
+   "value": 31.6059,
+   "unit": "tok/s",
+   "display": "31.61 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m124_stock_vec.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m124.hs_tps",
+   "label": "1x124k B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 mask hoist and warp skip, GQA-3 off",
+   "value": 56.9117,
+   "unit": "tok/s",
+   "display": "56.91 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m124_opt_hoist_skip.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m124.gqa3_tps",
+   "label": "1x124k B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 with GQA-3 on",
+   "value": 64.0027,
+   "unit": "tok/s",
+   "display": "64.00 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m124_opt_gqa3.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m124.gqa3_vs_stock",
+   "label": "1x124k B=1 patched 0005 (GQA-3 on) vs stock fattn-vec speedup (per_stream_tps)",
+   "value": 2.025023808845817,
+   "display": "2.03×",
+   "status": "derived",
+   "formula": "lc.m124.gqa3_tps / lc.m124.stock_tps",
+   "inputs": [
+    "lc.m124.gqa3_tps",
+    "lc.m124.stock_tps"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "lc.m124.depth",
+   "label": "1x124k filled depth (tokens)",
+   "value": 124742,
+   "unit": "tokens",
+   "display": "124,742",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m124_opt_gqa3.final_slot_depth[0]",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m4s.stock_tps",
+   "label": "4x32k at 90% B=1 decode, shipped IQ4_NL, exact AttnRes, stock fattn-vec in the 0001-0004 build",
+   "value": 31.2234,
+   "unit": "tok/s",
+   "display": "31.22 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m4s_stock_vec.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m4s.hs_tps",
+   "label": "4x32k at 90% B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 mask hoist and warp skip, GQA-3 off",
+   "value": 62.0001,
+   "unit": "tok/s",
+   "display": "62.00 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m4s_opt_hoist_skip.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m4s.gqa3_tps",
+   "label": "4x32k at 90% B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 with GQA-3 on",
+   "value": 64.6157,
+   "unit": "tok/s",
+   "display": "64.62 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m4s_opt_gqa3_maxb1.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m4s.gqa3_vs_stock",
+   "label": "4x32k at 90% B=1 patched 0005 (GQA-3 on) vs stock fattn-vec speedup (per_stream_tps)",
+   "value": 2.0694639276952542,
+   "display": "2.07×",
+   "status": "derived",
+   "formula": "lc.m4s.gqa3_tps / lc.m4s.stock_tps",
+   "inputs": [
+    "lc.m4s.gqa3_tps",
+    "lc.m4s.stock_tps"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "lc.parity.kl",
+   "label": "B=1 GQA-3 on vs 0004 build (stock fattn-vec), short-context logit KL",
+   "value": 0.0,
+   "unit": "nats",
+   "display": "0",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_b1.opt_a3_rad_gqa3__vs__build_rademacher_a3_rad.kl_mean",
+   "status": "measured"
+  },
+  {
+   "id": "lc.parity.tok",
+   "label": "B=1 GQA-3 on vs a3_rad, exact greedy tokens",
+   "value": 160,
+   "unit": "tokens",
+   "display": "160/160",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_b1.opt_a3_rad_gqa3__vs__build_rademacher_a3_rad.tok_match",
+   "status": "measured"
+  },
+  {
+   "id": "kv.rad_wht_gain",
+   "label": "Unsigned 128-point Sylvester WHT row-0 concentration of a channel mean",
+   "value": 11.313708498984761,
+   "display": "11.31×",
+   "status": "derived",
+   "formula": "sqrt(128)",
+   "inputs": [],
+   "unit": "x"
+  },
+  {
+   "id": "lc.m240.stock_tps",
+   "label": "1x240k (262,144 cells) B=1 decode, shipped IQ4_NL, exact AttnRes, stock fattn-vec in the 0001-0004 build",
+   "value": 20.4853,
+   "unit": "tok/s",
+   "display": "20.49 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m240_stock_vec.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m240.hs_tps",
+   "label": "1x240k (262,144 cells) B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 mask hoist and warp skip, GQA-3 off",
+   "value": 45.0865,
+   "unit": "tok/s",
+   "display": "45.09 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m240_opt_hoist_skip.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m240.gqa3_tps",
+   "label": "1x240k (262,144 cells) B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 with GQA-3 on",
+   "value": 53.3641,
+   "unit": "tok/s",
+   "display": "53.36 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m240_opt_gqa3.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m240.gqa3_vs_stock",
+   "label": "1x240k (262,144 cells) B=1 patched 0005 (GQA-3 on) vs stock fattn-vec speedup (per_stream_tps)",
+   "value": 2.604994801150093,
+   "display": "2.60×",
+   "status": "derived",
+   "formula": "lc.m240.gqa3_tps / lc.m240.stock_tps",
+   "inputs": [
+    "lc.m240.gqa3_tps",
+    "lc.m240.stock_tps"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "lc.m240.depth",
+   "label": "1x240k (262,144 cells) filled depth (tokens)",
+   "value": 241396,
+   "unit": "tokens",
+   "display": "241,396",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m240_opt_gqa3.final_slot_depth[0]",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.stock_tps",
+   "label": "1x largest all-GPU context (438,272 cells) B=1 decode, shipped IQ4_NL, exact AttnRes, stock fattn-vec in the 0001-0004 build",
+   "value": 13.2512,
+   "unit": "tok/s",
+   "display": "13.25 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.mmax_stock_vec.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.hs_tps",
+   "label": "1x largest all-GPU context (438,272 cells) B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 mask hoist and warp skip, GQA-3 off",
+   "value": 34.2858,
+   "unit": "tok/s",
+   "display": "34.29 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.mmax_opt_hoist_skip.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.gqa3_tps",
+   "label": "1x largest all-GPU context (438,272 cells) B=1 decode, shipped IQ4_NL, exact AttnRes, 0005 with GQA-3 on",
+   "value": 43.8707,
+   "unit": "tok/s",
+   "display": "43.87 t/s",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.mmax_opt_gqa3.per_stream_tps",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.gqa3_vs_stock",
+   "label": "1x largest all-GPU context (438,272 cells) B=1 patched 0005 (GQA-3 on) vs stock fattn-vec speedup (per_stream_tps)",
+   "value": 3.310696389760927,
+   "display": "3.31×",
+   "status": "derived",
+   "formula": "lc.mmax.gqa3_tps / lc.mmax.stock_tps",
+   "inputs": [
+    "lc.mmax.gqa3_tps",
+    "lc.mmax.stock_tps"
+   ],
+   "unit": "x"
+  },
+  {
+   "id": "lc.mmax.depth",
+   "label": "1x largest all-GPU context (438,272 cells) filled depth (tokens)",
+   "value": 416582,
+   "unit": "tokens",
+   "display": "416,582",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.mmax_opt_gqa3.final_slot_depth[0]",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m240.cells",
+   "label": "1x240k (262,144 cells) allocated cells",
+   "value": 262144,
+   "unit": "cells",
+   "display": "262,144",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m240_opt_gqa3.n_ctx",
+   "status": "measured"
+  },
+  {
+   "id": "lc.m240.free_mib",
+   "label": "1x240k (262,144 cells) free VRAM while serving, GQA-3 on",
+   "value": 2686,
+   "unit": "MiB",
+   "display": "2,686 MiB",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.m240_opt_gqa3.free_mib_after_fill",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.cells",
+   "label": "1x largest all-GPU context (438,272 cells) allocated cells",
+   "value": 438272,
+   "unit": "cells",
+   "display": "438,272",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.mmax_opt_gqa3.n_ctx",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.free_mib",
+   "label": "1x largest all-GPU context (438,272 cells) free VRAM while serving, GQA-3 on",
+   "value": 290,
+   "unit": "MiB",
+   "display": "290 MiB",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "decode_b1.mmax_opt_gqa3.free_mib_after_fill",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.cells_search",
+   "label": "Largest single-stream context fitting all-GPU, searched in steps of 4,096 cells",
+   "value": 438272,
+   "unit": "cells",
+   "display": "438,272",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "max_all_gpu_search.max_cells_exact",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.guard_mib",
+   "label": "Free-VRAM guard used by the all-GPU search",
+   "value": 256,
+   "unit": "MiB",
+   "display": "256 MiB",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "max_all_gpu_search.min_free_mib_guard",
+   "status": "measured"
+  },
+  {
+   "id": "lc.mmax.next_free_mib",
+   "label": "Free VRAM at the next size up (442,368 cells), which failed the guard",
+   "value": 228,
+   "unit": "MiB",
+   "display": "228 MiB",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "max_all_gpu_search.probes[4].free_mib",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m64.kl",
+   "label": "Long-depth B=1 parity, m64: GQA-3 on vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0,
+   "unit": "nats",
+   "display": "0",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m64.comparisons.opt_gqa3.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m64.tok",
+   "label": "Long-depth B=1 parity, m64: GQA-3 on vs 0004 stock fattn-vec, greedy tokens matched",
+   "value": 16,
+   "unit": "tokens",
+   "display": "16/16",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m64.comparisons.opt_gqa3.tok_match",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m64.hs_kl",
+   "label": "Long-depth B=1 parity, m64: hoist+skip (GQA-3 off) vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0,
+   "unit": "nats",
+   "display": "0",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m64.comparisons.opt_hoist_skip.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m64.depth",
+   "label": "Long-depth B=1 parity, m64: tokens loaded",
+   "value": 65648,
+   "unit": "tokens",
+   "display": "65,648",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m64.n_tok_loaded",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m124.kl",
+   "label": "Long-depth B=1 parity, m124: GQA-3 on vs 0004 stock fattn-vec, logit KL",
+   "value": 0.001052060753339839,
+   "unit": "nats",
+   "display": "1.05e-03",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m124.comparisons.opt_gqa3.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m124.tok",
+   "label": "Long-depth B=1 parity, m124: GQA-3 on vs 0004 stock fattn-vec, greedy tokens matched",
+   "value": 16,
+   "unit": "tokens",
+   "display": "16/16",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m124.comparisons.opt_gqa3.tok_match",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m124.hs_kl",
+   "label": "Long-depth B=1 parity, m124: hoist+skip (GQA-3 off) vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0,
+   "unit": "nats",
+   "display": "0",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m124.comparisons.opt_hoist_skip.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m124.depth",
+   "label": "Long-depth B=1 parity, m124: tokens loaded",
+   "value": 124630,
+   "unit": "tokens",
+   "display": "124,630",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m124.n_tok_loaded",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m240.kl",
+   "label": "Long-depth B=1 parity, m240: GQA-3 on vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0006085096277558318,
+   "unit": "nats",
+   "display": "6.09e-04",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m240.comparisons.opt_gqa3.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m240.tok",
+   "label": "Long-depth B=1 parity, m240: GQA-3 on vs 0004 stock fattn-vec, greedy tokens matched",
+   "value": 16,
+   "unit": "tokens",
+   "display": "16/16",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m240.comparisons.opt_gqa3.tok_match",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m240.hs_kl",
+   "label": "Long-depth B=1 parity, m240: hoist+skip (GQA-3 off) vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0,
+   "unit": "nats",
+   "display": "0",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m240.comparisons.opt_hoist_skip.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.m240.depth",
+   "label": "Long-depth B=1 parity, m240: tokens loaded",
+   "value": 241284,
+   "unit": "tokens",
+   "display": "241,284",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.m240.n_tok_loaded",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.mmax.kl",
+   "label": "Long-depth B=1 parity, mmax: GQA-3 on vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0002048692225879523,
+   "unit": "nats",
+   "display": "2.05e-04",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.mmax.comparisons.opt_gqa3.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.mmax.tok",
+   "label": "Long-depth B=1 parity, mmax: GQA-3 on vs 0004 stock fattn-vec, greedy tokens matched",
+   "value": 16,
+   "unit": "tokens",
+   "display": "16/16",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.mmax.comparisons.opt_gqa3.tok_match",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.mmax.hs_kl",
+   "label": "Long-depth B=1 parity, mmax: hoist+skip (GQA-3 off) vs 0004 stock fattn-vec, logit KL",
+   "value": 0.0,
+   "unit": "nats",
+   "display": "0",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.mmax.comparisons.opt_hoist_skip.kl",
+   "status": "measured"
+  },
+  {
+   "id": "lc.pd.mmax.depth",
+   "label": "Long-depth B=1 parity, mmax: tokens loaded",
+   "value": 416470,
+   "unit": "tokens",
+   "display": "416,470",
+   "source": "results/fattn_vec_gqa3_longctx/summary.json",
+   "key": "parity_longctx_b1.mmax.n_tok_loaded",
+   "status": "measured"
+  }
+ ]
+}

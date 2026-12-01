@@ -1,0 +1,89 @@
+Subject: [PATCH 2/3] ggml-cuda: batch-kernel parity opt-ins
+
+SPDX-License-Identifier: Apache-2.0
+Base: llama.cpp e4f5168 + 0001
+
+Three default-off environment switches used to A/B small-batch kernel choices:
+- GGML_CUDA_DISABLE_MMQ_FEW=1: never pick the few-column MMQ kernel.
+- GGML_CUDA_MMVF_UP_TO_8=1: F32 mmvf for every batch width up to MMVF_MAX_BATCH_SIZE.
+- GGML_CUDA_FORCE_MMVQ_MOE=1: the dedicated MoE mmvq kernel also for one column.
+
+diff --git a/ggml/src/ggml-cuda/mmq-few.cu b/ggml/src/ggml-cuda/mmq-few.cu
+index bc7cbc6..525efc1 100644
+--- a/ggml/src/ggml-cuda/mmq-few.cu
++++ b/ggml/src/ggml-cuda/mmq-few.cu
+@@ -6,6 +6,7 @@
+ #include "vecdotq.cuh"
+ 
+ #include <type_traits>
++#include <cstdlib>
+ 
+ // NVIDIA only: the kernel uses the NVIDIA int8 MMA fragment layout and cp.async.
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+@@ -907,6 +908,13 @@ static int ggml_cuda_mmq_few_min_ncols(const ggml_type type, const int cc, const
+ }
+ 
+ bool ggml_cuda_should_use_mmq_few(const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, const int cc) {
++    static const bool disable_mmq_few = []() {
++        const char * v = std::getenv("GGML_CUDA_DISABLE_MMQ_FEW");
++        return v && v[0] != '\0' && v[0] != '0';
++    }();
++    if (disable_mmq_few) {
++        return false;
++    }
+     const int64_t ncols     = ids ? ids->ne[1] : src1->ne[1];
+     const int     min_ncols = ggml_cuda_mmq_few_min_ncols(src0->type, cc, src0->ne[0], ids != nullptr);
+     if (min_ncols == 0 || ncols < min_ncols || ncols > MMQ_FEW_MAX_NCG*MMQ_FEW_NCOLS) {
+diff --git a/ggml/src/ggml-cuda/mmvf.cu b/ggml/src/ggml-cuda/mmvf.cu
+index 154a621..165419a 100644
+--- a/ggml/src/ggml-cuda/mmvf.cu
++++ b/ggml/src/ggml-cuda/mmvf.cu
+@@ -4,6 +4,7 @@
+ #include "mmvf.cuh"
+ #include "mmf.cuh"
+ #include "convert.cuh"
++#include <cstdlib>
+ 
+ static __device__ __forceinline__ float2 mmvf_load_fp8x2(const ggml_fp8_e4m3_t * x, const int col2) {
+ #if defined(FP8_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA) && defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
+@@ -886,6 +887,15 @@ bool ggml_cuda_should_use_mmvf(const ggml_tensor * src0, int cc, int warp_size,
+ 
+     switch (type) {
+         case GGML_TYPE_F32:
++            {
++                static const bool mmvf_up_to_8 = []() {
++                    const char * v = std::getenv("GGML_CUDA_MMVF_UP_TO_8");
++                    return v && v[0] != '\0' && v[0] != '0';
++                }();
++                if (mmvf_up_to_8) {
++                    return ne11 <= MMVF_MAX_BATCH_SIZE;
++                }
++            }
+             if (GGML_CUDA_CC_IS_NVIDIA(cc)) {
+                 if (ampere_mma_available(cc)) {
+                     return ne11 <= 3;
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index 6f10428..6e280e9 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -5,6 +5,7 @@
+ 
+ #include <cstdint>
+ #include <type_traits>
++#include <cstdlib>
+ 
+ // only enabled on DGX Spark, where it is a gain on every type below. On the higher-bandwidth parts the kernel
+ // has little exposed latency left to hide and the extra requests cost more than they save.
+@@ -1270,7 +1271,11 @@ static void mul_mat_vec_q_switch_ncols_dst(
+         return idle * 8 <= iters_wide * 2;
+     };
+ 
+-    if (has_ids && ncols_dst > 1) {
++    static const bool force_mmvq_moe = []() {
++        const char * v = std::getenv("GGML_CUDA_FORCE_MMVQ_MOE");
++        return v && v[0] != '\0' && v[0] != '0';
++    }();
++    if (has_ids && (ncols_dst > 1 || force_mmvq_moe)) {
+         // Multi-token MUL_MAT_ID path - dedicated MoE kernel
+         mul_mat_vec_q_moe_launch<type>(
+             vx, vy, ids, fusion, dst, ncols_x, nchannels_y_fd, nrows_x,

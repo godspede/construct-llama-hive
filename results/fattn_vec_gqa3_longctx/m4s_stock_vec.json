@@ -1,0 +1,108 @@
+{
+"graph_counters_available": 1,
+"n_ctx": 131072,
+"n_seq": 4,
+"seq_cells": [32768, 32768, 32768, 32768],
+"n_batch": 512,
+"threads": 8,
+"ctk": "q4_0",
+"ctv": "q4_0",
+"load_mode": "none",
+"fill_target": 0,
+"budget_s": 300,
+"cold_moe_count": 0,
+"cold_moe_layers_cpu": [],
+"model_load_s": 7.35736,
+"ctx_init_s": 0.260977,
+"n_ctx_actual": 131072,
+"filler_tokens": 177722,
+"gpu_mem_after_init": {
+"free_mib": 3986,
+"total_mib": 24563
+},
+"cartridge_load": {
+"load_s_total": 1.52992,
+"load_s_per_slot": [0.356975, 0.396956, 0.386807, 0.389061],
+"bytes_per_slot": [444915584, 444398592, 444398592, 444398592],
+"tokens_per_slot": [29603, 29547, 29547, 29547],
+"bytes_total": 1778111360,
+"load_gib_per_s": 1.0824
+},
+"fill": {
+"start_depth": [29603, 29547, 29547, 29547],
+"target_depth": [0, 0, 0, 0],
+"reached_depth": [29603, 29547, 29547, 29547],
+"slot_wall_s": [3.8e-06, 4e-07, 2e-07, 2e-07],
+"slot_prefill_tps": [0, 0, 0, 0],
+"tokens_fed": 0,
+"wall_s": 6.9e-06,
+"prefill_tps": 0,
+"budget_stop": 0,
+"cells_held_after": 118244,
+"fill_fraction_after": 0.90213
+},
+"gpu_mem_after_fill": {
+"free_mib": 3986,
+"total_mib": 24563
+},
+"final_slot_depth": [29715, 29603, 29603, 29603],
+"graph_counters_final": [112, 4, 4, 104, 2, 1],
+"phases": [{"phase": "decode_b4", "r": {
+"batch": 4,
+"warmup_steps": 8,
+"steps": 48,
+"wall_s": 1.6847,
+"ms_per_step_mean": 35.0979,
+"ms_per_step_median": 34.7227,
+"per_stream_tps": 28.4917,
+"aggregate_tps": 113.967,
+"slot_depth_after": [29659, 29603, 29603, 29603],
+"graph_warmup_delta": {
+"calls": 8,
+"eager": 2,
+"capture": 1,
+"replay": 5,
+"reset": 1,
+"updfail": 0
+},
+"graph_measured_delta": {
+"calls": 48,
+"eager": 0,
+"capture": 1,
+"replay": 47,
+"reset": 0,
+"updfail": 1
+},
+"step_ms": [55.1643, 34.7336, 34.7614, 34.9437, 35.2957, 35.4693, 35.0285, 34.5967, 35.0698, 34.8908, 34.9013, 34.9619, 34.7688, 34.4983, 34.2417, 34.484, 34.9856, 34.3409, 35.3636, 34.4046, 34.5313, 34.6354, 34.1384, 35.0676, 34.5004, 34.7843, 35.3711, 35.0207, 33.9448, 34.2233, 34.8799, 34.8331, 34.4229, 33.9004, 34.3334, 34.1645, 34.1679, 34.856, 35.5672, 34.7227, 34.6608, 34.1869, 34.5537, 34.6302, 34.2991, 34.613, 34.7919, 33.9406]
+}},
+{"phase": "decode_b1", "r": {
+"batch": 1,
+"warmup_steps": 8,
+"steps": 48,
+"wall_s": 1.53731,
+"ms_per_step_mean": 32.0273,
+"ms_per_step_median": 31.2751,
+"per_stream_tps": 31.2234,
+"aggregate_tps": 31.2234,
+"slot_depth_after": [29715],
+"graph_warmup_delta": {
+"calls": 8,
+"eager": 1,
+"capture": 1,
+"replay": 6,
+"reset": 0,
+"updfail": 0
+},
+"graph_measured_delta": {
+"calls": 48,
+"eager": 1,
+"capture": 1,
+"replay": 46,
+"reset": 1,
+"updfail": 0
+},
+"step_ms": [31.142, 31.5341, 31.4677, 31.2928, 31.1429, 31.5082, 31.9151, 31.5012, 31.2719, 31.1354, 31.2148, 31.4972, 31.571, 31.2875, 31.0632, 31.1983, 31.9173, 31.2183, 31.222, 31.27, 31.1175, 31.4603, 31.132, 31.7712, 53.5653, 41.1787, 31.2158, 31.2399, 31.5983, 31.1122, 31.0698, 31.8177, 31.2745, 31.2444, 31.3394, 31.5884, 31.2595, 31.4978, 31.4921, 31.8673, 31.3047, 31.1179, 31.2693, 31.2751, 31.2523, 31.2593, 31.0871, 31.4778]
+}}],
+"status": "ok",
+"process_wall_s": 14.0076
+}

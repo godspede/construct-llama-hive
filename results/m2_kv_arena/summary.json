@@ -1,0 +1,134 @@
+{
+  "schema": "m2_kv_arena/v1",
+  "model": "Inkling-2-Mini-IQ4_NL.gguf",
+  "exe": "kv_arena_cli.exe",
+  "config": {
+    "n_ctx": 524288,
+    "n_seq_max": 6,
+    "n_batch": 128,
+    "n_ubatch": 128,
+    "ctk": "q4_0",
+    "ctv": "q4_0",
+    "seam_r": 64,
+    "swa_window": 1024,
+    "swap_tokens": 100000
+  },
+  "n_queries": 58,
+  "matches": 58,
+  "parity": 1.0,
+  "parity_ci_low": 0.9378821442127971,
+  "parity_ci_high": 1.0,
+  "degradation_mean": 0.0,
+  "degradation_ci_low": 0.0,
+  "degradation_ci_high": 0.0,
+  "categories": [
+    "clone_3way",
+    "middle_turn_drop",
+    "multi_session_layout",
+    "splice_r64",
+    "system_prompt_swap",
+    "tool_schema_slide"
+  ],
+  "by_category": {
+    "system_prompt_swap": {
+      "n": 10,
+      "matches": 10,
+      "parity": 1.0
+    },
+    "tool_schema_slide": {
+      "n": 10,
+      "matches": 10,
+      "parity": 1.0
+    },
+    "middle_turn_drop": {
+      "n": 10,
+      "matches": 10,
+      "parity": 1.0
+    },
+    "splice_r64": {
+      "n": 12,
+      "matches": 12,
+      "parity": 1.0
+    },
+    "clone_3way": {
+      "n": 12,
+      "matches": 12,
+      "parity": 1.0
+    },
+    "multi_session_layout": {
+      "n": 4,
+      "matches": 4,
+      "parity": 1.0
+    }
+  },
+  "swap_tokens": 100000,
+  "swap_save_ms": 922.3706000047969,
+  "swap_load_ms": 608.3186999967438,
+  "swap_load_logits_restored": true,
+  "warm_ttft_ms": 608.3673999964958,
+  "swap_ok": true,
+  "layout_tokens": 510000,
+  "layout_slots": 4,
+  "layout_ok": true,
+  "layout_latencies_ms": [
+    257.7990999998292,
+    284.8470000026282,
+    259.4757999977446,
+    247.28609999874607
+  ],
+  "encode_leaks": 0,
+  "seam_r": 64,
+  "ops_failed": 0,
+  "engine": {
+    "main": {
+      "errors": [],
+      "failed": 0,
+      "flash_attn": "enabled",
+      "kv_unified": true,
+      "model": "Inkling-2-Mini-IQ4_NL.gguf",
+      "model_is_hybrid": true,
+      "n_batch": 128,
+      "n_ctx": 524288,
+      "n_ctx_opened": 524288,
+      "n_ctx_seq": 524288,
+      "n_rs_seq": 0,
+      "n_seq_max": 6,
+      "n_swa": 1024,
+      "n_ubatch": 128,
+      "ok": 252,
+      "ops": 252,
+      "schema": "m2_kv_arena/v1",
+      "scratch_seq": 5,
+      "swa_full": false,
+      "type_k": "q4_0",
+      "type_v": "q4_0",
+      "use_mmap": false,
+      "wall_s": 2038.4339029999974
+    },
+    "swap": {
+      "errors": [],
+      "failed": 0,
+      "flash_attn": "enabled",
+      "kv_unified": true,
+      "model": "Inkling-2-Mini-IQ4_NL.gguf",
+      "model_is_hybrid": true,
+      "n_batch": 512,
+      "n_ctx": 131072,
+      "n_ctx_opened": 131072,
+      "n_ctx_seq": 131072,
+      "n_rs_seq": 0,
+      "n_seq_max": 2,
+      "n_swa": 1024,
+      "n_ubatch": 512,
+      "ok": 4,
+      "ops": 4,
+      "schema": "m2_kv_arena/v1",
+      "scratch_seq": 1,
+      "swa_full": false,
+      "type_k": "q4_0",
+      "type_v": "q4_0",
+      "use_mmap": false,
+      "wall_s": 73.1312784000038
+    }
+  }
+}

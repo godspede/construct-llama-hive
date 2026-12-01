@@ -1,0 +1,32 @@
+{"dir":">","msg":{"jsonrpc":"2.0","id":1,"method":"hello","params":{"token":"test-token-orchestrator"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":1,"result":{"protocol":"hive-native/0","verbs":["hello","session.create","session.append","session.generate","session.turn","session.cancel","session.splice","session.slice","session.clone","session.drop","session.resize","session.load","arena.status","kv.swap","kv.pool","tool.yield","tool.resume","session.pin","implant.attach","implant.detach"],"phase":3,"engine":"fake","model":{"name":"inkling-2-mini","nCtx":262144,"nSeqMax":8,"window":1024,"cellAlign":32},"tier":"orchestrator","tokenId":"cdb8efcb8c03","quota":{"maxSessionCells":262144,"maxTotalCells":524288,"maxSessions":8,"allowPinned":true,"maxPinnedCells":131072}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":2,"method":"session.create","params":{"budget":4096,"channel":"public","visibleChannels":["public"],"blocks":[{"id":"system","role":"system","text":"You are a narrator.","template":true},{"id":"world","role":"system","text":"A harbor town at dusk."}]}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1","slot":0,"budget":4096,"used":9,"blocks":[{"id":"system","role":"system","span":[0,4],"channel":"public"},{"id":"world","role":"system","span":[4,9],"channel":"public"}]}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":3,"method":"session.clone","params":{"sessionId":"s1","channel":"ada","visibleChannels":["public","ada"]}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":3,"error":{"code":-32002,"message":"token_channel_escalation: child visibleChannels ['ada'] exceed the source view","data":{"reason":"quota_denied"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":4,"method":"session.append","params":{"sessionId":"s2","blocks":[{"id":"secret-1","text":"Ada hides a key.","channel":"ada"}]}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":4,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":5,"method":"session.turn","params":{"sessionId":"s2","user":"What does Ada do?","maxTokens":3,"sampling":{"fakeScript":[" alpha"," beta"," gamma"," delta"," epsilon"," zeta"]}}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":5,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"op":"run"}
+{"dir":">","msg":{"jsonrpc":"2.0","id":6,"method":"session.generate","params":{"sessionId":"s2","maxTokens":8,"stop":["delta"],"coalesceMs":2,"sampling":{"fakeScript":[" one"," two"," three"," delta"," five"]}}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":6,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"op":"run"}
+{"dir":">","msg":{"jsonrpc":"2.0","id":7,"method":"session.splice","params":{"sessionId":"s2","blockId":"world","text":"A mountain pass at dawn."}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":7,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":8,"method":"session.splice","params":{"sessionId":"s2","blockId":"world","text":"Gulls cry.","mode":"insert_after","newBlockId":"ambient"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":8,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":9,"method":"session.clone","params":{"sessionId":"s2","atBlock":"world","ephemeral":true}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":9,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":10,"method":"session.slice","params":{"sessionId":"s2","fromBlock":"secret-1"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":10,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":11,"method":"session.resize","params":{"sessionId":"s1","budget":8192}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":11,"result":{"sessionId":"s1","budget":8192,"used":9,"sliced":0}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":12,"method":"arena.status","params":{}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":12,"result":{"nCtx":262144,"nSeqMax":8,"freeCells":253952,"freeSlots":6,"sessions":{"s1":{"state":"idle","used":9,"budget":8192,"slot":0,"pinned":false,"blocks":2}}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":13,"method":"session.drop","params":{"sessionId":"s3"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":13,"error":{"code":-32005,"message":"no session 's3'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":14,"method":"session.drop","params":{"sessionId":"s2"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":14,"error":{"code":-32005,"message":"no session 's2'","data":{"reason":"not_found"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":15,"method":"session.drop","params":{"sessionId":"s1"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":15,"result":{"sessionId":"s1","freed":8192}}}

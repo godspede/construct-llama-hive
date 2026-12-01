@@ -1,0 +1,198 @@
+<h2 id="split" data-toc="The measured result">The measured result: what DRAM held, what NVMe held, and the RSS</h2>
+<p>One run of the page store held {{v:m10.pool.unique_tokens}} unique tokens. At {{v:m10.kv_kib_per_token}} ({{v:m10.kv_bytes_per_token}}, across {{v:m10.global_passes}} global passes) that is {{v:m10.pool.total_mib}} of payload, about twice the {{v:m10.cap.rss_mib}} host cap. It fit because the payload is split across two tiers and only one of them counts against host memory. The pages are synthetic, content-hashed and in WHT-KV4 size; the scope section below says what that does and does not show.</p>
+<table>
+  <caption><b>Where the {{v:m10.pool.unique_tokens|plain}} tokens sat</b>M10 (the 3M warm-pool run). Pages of {{v:m10.pool.page_tokens|plain}} tokens, {{v:m10.pool.sessions|plain}} simulated sessions.</caption>
+  <thead><tr><th scope="col">Tier</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Pages</th><th scope="col" class="num">Payload</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Tier 1, pageable DRAM</th><td class="num">{{v:m10.pool.tier1_tokens}}</td><td class="num">{{v:m10.pool.tier1_pages}}</td><td class="num">{{v:m10.pool.tier1_mib}} <small>({{v:m10.pool.tier1_gib|plain}})</small></td></tr>
+    <tr><th scope="row">Tier 2, NVMe, {{v:m10.pool.cartridges|plain}} unbuffered files of {{v:m10.pool.cartridge_mib|plain}}</th><td class="num">{{v:m10.pool.tier2_tokens}}</td><td class="num">{{v:m10.pool.tier2_pages}}</td><td class="num">{{v:m10.pool.tier2_mib}} <small>({{v:m10.pool.tier2_gib|plain}})</small></td></tr>
+    <tr class="hl"><th scope="row">Total</th><td class="num">{{v:m10.pool.unique_tokens}}</td><td class="num">{{v:m10.pool.unique_pages}}</td><td class="num">{{v:m10.pool.total_mib}}</td></tr>
+  </tbody>
+</table>
+<p>Read-back is host-side, with no GPU upload. From Tier 1, handing over a 240k-token session whose pages were already in DRAM took {{v:m10.pool.swap_240k_dram_ms}}. From Tier 2, reading back 100k tokens took {{v:m10.pool.swap_100k_nvme_ms}} and 240k tokens {{v:m10.pool.swap_240k_nvme_ms}}.</p>
+<table>
+  <caption><b>Host memory against the cap</b>M10. Process RSS as recorded in the result file; the NVMe tier is opened without OS buffering, so its payload is not counted here.</caption>
+  <thead><tr><th scope="col">Quantity</th><th scope="col" class="num">Size</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Tier 1 payload in DRAM</th><td class="num">{{v:m10.pool.tier1_mib}}</td></tr>
+    <tr><th scope="row">Everything else in the process <small>(result file does not break this down)</small></th><td class="num">{{v:m10.pool.rss_outside_tier1_mib}}</td></tr>
+    <tr class="hl"><th scope="row">Process RSS</th><td class="num win">{{v:m10.pool.rss_mib}}</td></tr>
+    <tr><th scope="row">Verifier cap on RSS</th><td class="num">{{v:m10.cap.rss_mib}}</td></tr>
+    <tr><th scope="row">Headroom under the cap</th><td class="num">{{v:m10.pool.rss_headroom_mib}}</td></tr>
+  </tbody>
+</table>
+<p>Tier 1 is {{v:m10.pool.tier1_tokens}} tokens of the {{v:m10.pool.unique_tokens}}; the other {{v:m10.pool.tier2_tokens}} sit on disk. DRAM is the hot set and NVMe is the bulk. The run did not use the whole cap: {{v:m10.pool.rss_headroom_mib|plain}} were left.</p>
+
+<h2 id="scaling" data-toc="Scaling with RAM and NVMe">Capacity scales with RAM and NVMe: the arithmetic</h2>
+<aside class="callout caveat"><span class="ct">Arithmetic, not a measurement</span>
+<p>Everything in this section is computed from the measured {{v:m10.kv_bytes_per_token}}. Only one size was run: the {{v:m10.pool.unique_tokens}} tokens above. No pool larger than that was built, filled or read back.</p></aside>
+<p>A warm token costs a fixed number of bytes: {{v:m10.kv_bytes_per_token}} of WHT-KV4 for all global passes. A page is {{v:m10.pool.page_tokens|plain}} tokens of those bytes, so a tier holds as many tokens as its payload budget divides into. The relation is a straight line through the origin:</p>
+<pre class="cmd"><code>warm tokens = payload bytes / 8,448
+            = {{v:m10.scale.tokens_per_gib|plain}} tokens per GiB of payload (rounded down)</code></pre>
+<p>Both measured tiers obey it: Tier 1's {{v:m10.pool.tier1_mib|plain}} and Tier 2's {{v:m10.pool.tier2_mib|plain}} divide into {{v:m10.pool.tier1_tokens|plain}} and {{v:m10.pool.tier2_tokens|plain}} tokens. Doubling a tier doubles its tokens; the two tiers add. The table applies the formula to other sizes.</p>
+<table>
+  <caption><b>Warm tokens by payload budget</b>Computed, not measured. Payload bytes only, rounded down to a whole token. A budget is the space given to pages, not the size of the machine.</caption>
+  <thead><tr><th scope="col">Tier and budget</th><th scope="col" class="num">Warm tokens</th></tr></thead>
+  <tbody>
+    <tr class="group"><th scope="rowgroup" colspan="2">Tier 1: DRAM payload budget</th></tr>
+    <tr><th scope="row">6 GiB</th><td class="num">{{v:m10.scale.dram_6gib}}</td></tr>
+    <tr><th scope="row">12 GiB</th><td class="num">{{v:m10.scale.dram_12gib}}</td></tr>
+    <tr><th scope="row">32 GiB</th><td class="num">{{v:m10.scale.dram_32gib}}</td></tr>
+    <tr class="group"><th scope="rowgroup" colspan="2">Tier 2: NVMe payload budget</th></tr>
+    <tr><th scope="row">100 GiB</th><td class="num">{{v:m10.scale.nvme_100gib}}</td></tr>
+    <tr><th scope="row">500 GiB</th><td class="num">{{v:m10.scale.nvme_500gib}}</td></tr>
+    <tr><th scope="row">1 TB <small>(10<sup>12</sup> bytes, not TiB)</small></th><td class="num">{{v:m10.scale.nvme_1tb}}</td></tr>
+  </tbody>
+</table>
+<p>A machine's warm capacity is the DRAM row plus the NVMe row it has, as in the measured run's {{v:m10.pool.tier1_tokens|plain}} plus {{v:m10.pool.tier2_tokens|plain}}. The {{v:m10.pool.unique_tokens|plain}} figure marks where this run stopped: its verifier required at least {{v:m10.cap.min_tokens|plain}} tokens and the run reached {{v:m10.pool.unique_tokens|plain}}. The run does not show where, if anywhere, the store would stop.</p>
+<h3>Where the line stops being a straight one</h3>
+<ul>
+  <li><strong>Payload is not the whole cost.</strong> In the run, process memory was {{v:m10.pool.rss_outside_tier1_mib}} above the Tier 1 payload. The result file does not say how much of that grows with the pool, so any per-page index is a cost this paper cannot size. The 12 GiB DRAM row cannot be filled with pages on a 12 GiB host: the rest of the process needs room too.</li>
+  <li><strong>Each parked session carries a fixed tail.</strong> The sliding-window tail is {{v:m10.swa.payload_mib}} per session for a {{v:m10.swa.window}}-token window, whatever the session's length. Across the run's {{v:m10.pool.sessions|plain}} sessions that is {{v:m10.pool.swa_tail_total_mib}}. It grows with the number of sessions, not with tokens. The result file does not record whether those bytes are inside the RSS figure.</li>
+  <li><strong>Read-back time was measured at two sizes.</strong> Pulling 100k and 240k tokens from NVMe took {{v:m10.pool.swap_100k_nvme_ms|plain}} and {{v:m10.pool.swap_240k_nvme_ms|plain}}. Nothing here says how a much larger pool, or another drive, would behave, and the table makes no claim about it.</li>
+  <li><strong>The page scan was tested separately.</strong> The sketch scan covered {{v:m10.scan.1m.pages|plain}} pages of {{v:m10.scan.1m.page_tokens|plain}} tokens in {{v:m10.scan.1m.ms|plain}}, on generated sketches and not on the pool. A larger scan was not run.</li>
+  <li><strong>These are stored tokens, not attended tokens.</strong> Nothing in the table is context a model has attended over. The GPU still attends over Q4_0, and the largest real session restored to it is {{v:m9.ram_240k_tokens|plain}} tokens.</li>
+  <li><strong>Real capacity is below raw capacity.</strong> A drive's free space is smaller than its label, and the table does not subtract file-system overhead.</li>
+</ul>
+
+<h2 id="scope" data-toc="What was measured">What was measured, and on what</h2>
+<p>Inkling 2 Mini keeps two kinds of attention cache. A small number of global passes attend over the whole context, so their cache grows with every token and dominates memory at long context. The other passes attend over a sliding local window. This paper is about making the global cache smaller, parking whole sessions outside the GPU, and getting them back quickly, on one 24 GB card with host memory held under {{v:m10.cap.rss_mib|plain}}.</p>
+<p>The model is Inkling 2 Mini, published by the <code>thinkingmachines</code> organization on Hugging Face (<a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">model card</a>, licence Apache-2.0 as stated on that card). The GGUF file is <code>Inkling-2-Mini-IQ4_NL</code> from <a href="https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF">ggml-org/Inkling-2-Mini-GGUF</a>, run on <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (MIT) with this repository's patches.</p>
+<p>Four results carry the paper. They rest on different kinds of evidence, and the table says which.</p>
+<table>
+  <caption><b>Scope of each result</b>What ran, on what input, and how many times.</caption>
+  <thead><tr><th scope="col">Result</th><th scope="col">Input</th><th scope="col">Evidence</th><th scope="col">Run</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Codec fidelity <small>WHT-KV4 against Q4_0</small></th><td>Real model activations, {{v:m10.capture_tokens}} captured tokens of one prompt</td><td>Measured on GPU. One prompt, one next-token comparison per variant.</td><td>M10</td></tr>
+    <tr><th scope="row">Session restore to GPU <small>DRAM and NVMe</small></th><td>Real sessions of {{v:m9.ram_32k_tokens}}, {{v:m9.ram_100k_tokens}} and {{v:m9.ram_240k_tokens}} tokens, Q4_0 cartridges</td><td>Measured on GPU. One timing per size; {{v:m9.parity}} continuations exact.</td><td>M9 (the session-restore run)</td></tr>
+    <tr><th scope="row">Page scan <small>WHT-2bit sketches</small></th><td>Generated page sketches with a planted needle page</td><td>Measured on GPU. Three needle depths per size.</td><td>M10</td></tr>
+    <tr><th scope="row">Page store capacity <small>{{v:m10.pool.unique_tokens}} tokens</small></th><td>Synthetic content-hashed pages in WHT-KV4 size, not prefilled model cache</td><td>Measured on the host: memory, dedup and read-back. No GPU restore.</td><td>M10</td></tr>
+  </tbody>
+</table>
+<aside class="callout caveat"><span class="ct">Read the headline with this in mind</span>
+<p>No run has prefilled {{v:m10.pool.unique_tokens}} real tokens, and none has restored a WHT-KV4 session into live attention. The largest real session restored to the GPU is {{v:m9.ram_240k_tokens}} tokens, in Q4_0. The {{v:m10.pool.unique_tokens|plain}} figure describes how much the store held and what that cost in host memory.</p></aside>
+
+<h2 id="codec" data-toc="The codec">The codec: rotate first, then spend four bits</h2>
+<p>A 4-bit quantizer has sixteen levels. Whatever range it is asked to cover, it cuts into sixteen steps. Attention vectors have a few dimensions far larger than the rest, so a quantizer that must reach the largest value takes coarse steps everywhere else. Q4_0 limits the damage by giving every block of 32 dimensions its own scale, at a cost of {{v:m10.q4_0.bytes_per_vec}} per 128-dimension vector.</p>
+<p>WHT-KV4, designed by Eris, removes the outliers instead of working around them. Each vector is multiplied by a fixed pattern of random signs and passed through a 128-point Walsh-Hadamard transform. The transform is an exact rotation: it loses nothing and can be undone, and it spreads any single large dimension evenly over all 128 outputs. The rotated vector has no outliers to speak of, so one scale serves the whole vector and the sixteen levels are spent where the values are. The stored vector is {{v:m10.wht_kv4.bytes_per_vec}}, which is {{v:m10.size_reduction_pct}} smaller than Q4_0. Across {{v:m10.global_passes}} global passes and {{v:m10.kv_heads}} key-value heads, keys and values together come to {{v:m10.kv_bytes_per_token}}, or {{v:m10.kv_kib_per_token}}. The quantizer in the measured implementation uses trained Lloyd-Max codebooks, not evenly spaced levels.</p>
+<p>The implementation is in {{repo:src/ikv_wht/wht_kernels.cu}} with a Python reference in {{repo:hive/ikv_wht.py}}.</p>
+<table>
+  <caption><b>Codec variants on real activations</b>M10. {{v:m10.capture_tokens}} captured tokens from one {{v:m10.n_prompt_tokens}}-token prompt. Cosine and MSE compare reconstructed vectors with FP16; KL compares the model's next-token distribution with the FP16 run.</caption>
+  <thead><tr><th scope="col">Variant</th><th scope="col" class="num">B / vector</th><th scope="col" class="num">KiB / token</th><th scope="col" class="num">Cosine</th><th scope="col" class="num">MSE</th><th scope="col" class="num">Logit KL</th><th scope="col" class="num">KL vs Q4_0</th><th scope="col">Top-1 kept</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Q4_0</th><td class="num">{{v:m10.q4_0.bytes_per_vec}}</td><td class="num">{{v:m10.q4_0.kib_per_tok}}</td><td class="num">{{v:m10.q4_0.cos}}</td><td class="num">{{v:m10.q4_0.mse}}</td><td class="num bad">{{v:m10.q4_0.kl}}</td><td class="num">baseline</td><td>yes</td></tr>
+    <tr><th scope="row">WHT-KV4</th><td class="num">{{v:m10.wht_kv4.bytes_per_vec}}</td><td class="num">{{v:m10.wht_kv4.kib_per_tok}}</td><td class="num">{{v:m10.wht_kv4.cos}}</td><td class="num">{{v:m10.wht_kv4.mse}}</td><td class="num win">{{v:m10.wht_kv4.kl}}</td><td class="num win">{{v:m10.wht_kv4.kl_ratio}} lower</td><td>yes</td></tr>
+    <tr><th scope="row">WHT-KV4 + DC_mean</th><td class="num">{{v:m10.wht_kv4_dc.bytes_per_vec}}</td><td class="num">{{v:m10.wht_kv4_dc.kib_per_tok}}</td><td class="num win">{{v:m10.wht_kv4_dc.cos}}</td><td class="num win">{{v:m10.wht_kv4_dc.mse}}</td><td class="num">{{v:m10.wht_kv4_dc.kl}}</td><td class="num">{{v:m10.wht_kv4_dc.kl_ratio}} lower</td><td>yes</td></tr>
+    <tr><th scope="row">WHT-KV4 + Tiered-SWA</th><td class="num">{{v:m10.wht_tiered_swa.bytes_per_vec}}</td><td class="num">{{v:m10.wht_tiered_swa.kib_per_tok}}</td><td class="num">{{v:m10.wht_tiered_swa.cos}}</td><td class="num">{{v:m10.wht_tiered_swa.mse}}</td><td class="num">{{v:m10.wht_tiered_swa.kl}}</td><td class="num">{{v:m10.wht_tiered_swa.kl_ratio}} lower</td><td>yes</td></tr>
+    <tr><th scope="row">Combined</th><td class="num">{{v:m10.wht_combined.bytes_per_vec}}</td><td class="num">{{v:m10.wht_combined.kib_per_tok}}</td><td class="num win">{{v:m10.wht_combined.cos}}</td><td class="num win">{{v:m10.wht_combined.mse}}</td><td class="num">{{v:m10.wht_combined.kl}}</td><td class="num">{{v:m10.wht_combined.kl_ratio}} lower</td><td>yes</td></tr>
+  </tbody>
+</table>
+<p>Uncompressed FP16 would be {{v:fp16.bytes_per_vec}} per vector and {{v:fp16.kib_per_tok}}.</p>
+<h3>DC_mean improved the vectors and not the logits</h3>
+<p>DC_mean sink folding, also Eris's design, subtracts each channel's mean before coding and stores it once in the attention-sink entry. The fold itself is exact to rounding: the largest reconstruction difference was {{v:m10.sink_err}}. It lowered vector error, from {{v:m10.wht_kv4.mse}} to {{v:m10.wht_kv4_dc.mse}} MSE. It did not lower output divergence: logit KL was {{v:m10.wht_kv4_dc.kl}} with the fold and {{v:m10.wht_kv4.kl}} without. On this one prompt, plain WHT-KV4 has the lowest KL in the table. The verifier's check that DC_mean beats plain WHT-KV4 passes on MSE.</p>
+
+<h2 id="swa" data-toc="The local-window tail">The local-window tail: {{v:m10.swa.payload_mib}} in place of {{v:m10.swa.q4_0_padded_mib}}</h2>
+<p>The {{v:m10.swa.passes}} sliding-window passes each keep the last {{v:m10.swa.window}} tokens. That cache does not grow with context, but every parked session carries one. Tiered-SWA stores the nearest {{v:m10.swa.inner}} tokens at 4 bits and the outer {{v:m10.swa.outer}} at 2 bits, for {{v:m10.swa.payload_mib}} per session against {{v:m10.swa.fp16_mib}} in FP16 and {{v:m10.swa.q4_0_padded_mib}} in padded Q4_0, a {{v:m10.swa.ratio_vs_q4}} reduction. With the tiered tail in the loop, logit KL was {{v:m10.wht_tiered_swa.kl}}, slightly above plain WHT-KV4 and still {{v:m10.wht_tiered_swa.kl_ratio}} below Q4_0.</p>
+
+<h2 id="scan" data-toc="Page scan">Finding the right pages: a 2-bit sketch scan</h2>
+<p>A parked context is cut into pages, and each page gets a 2-bit sketch in the rotated basis. To decide which far pages a step needs, the GPU scores every sketch against the current queries. The scan is what makes it practical to keep most of a long context out of live attention.</p>
+<table>
+  <caption><b>CUDA sketch scan</b>M10. A needle page was planted at 10%, 50% and 90% depth; rank is its worst position across the three.</caption>
+  <thead><tr><th scope="col">Context</th><th scope="col" class="num">Pages</th><th scope="col" class="num">Tokens / page</th><th scope="col" class="num">Scan time</th><th scope="col" class="num">Pages selected</th><th scope="col" class="num">Needle rank</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">256k tokens</th><td class="num">{{v:m10.scan.256k.pages}}</td><td class="num">{{v:m10.scan.256k.page_tokens}}</td><td class="num">{{v:m10.scan.256k.ms}}</td><td class="num">{{v:m10.scan.256k.selected}}</td><td class="num">{{v:m10.scan.256k.rank}}</td></tr>
+    <tr><th scope="row">1M tokens</th><td class="num">{{v:m10.scan.1m.pages}}</td><td class="num">{{v:m10.scan.1m.page_tokens}}</td><td class="num">{{v:m10.scan.1m.ms}}</td><td class="num">{{v:m10.scan.1m.selected}}</td><td class="num">{{v:m10.scan.1m.rank}}</td></tr>
+  </tbody>
+</table>
+<p>The two rows use different page sizes, so they are not one curve. This measures the scan kernel and whether a planted page ranks first. It does not measure answer quality on a task with sparse paging switched on.</p>
+
+<h2 id="restore" data-toc="Session restore">Parking a session in ordinary RAM and getting it back</h2>
+<p>On a discrete GPU every restored byte crosses PCIe. The fast path for that is page-locked host memory, and on Windows a large page-locked buffer is mapped into the GPU's address space and shows up as used VRAM. Handing CUDA ordinary pageable memory avoids that and makes the driver lock pages on every call.</p>
+<p>The engine separates storage from transport. Parked sessions live in ordinary pageable DRAM, capped at {{v:m9.ram_cache_mib}}. Transfers go through one small page-locked ring of {{v:m9.dma_ring_mib}}, split into 16 slots, which worker threads fill while earlier slots upload. The ring and its slot count are in {{repo:src/kv_arena/kv_arena_cli.cpp}}.</p>
+<table>
+  <caption><b>Restore to the GPU</b>M9. Real sessions in Q4_0 cartridges. One timing per row.</caption>
+  <thead><tr><th scope="col">Session</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Cartridge</th><th scope="col" class="num">From DRAM</th><th scope="col" class="num">From NVMe</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">32k</th><td class="num">{{v:m9.ram_32k_tokens}}</td><td class="num">{{v:m9.ram_32k_mib}}</td><td class="num win">{{v:m9.ram_32k_load_ms}}</td><td class="num unmeasured">not measured</td></tr>
+    <tr><th scope="row">100k</th><td class="num">{{v:m9.ram_100k_tokens}}</td><td class="num">{{v:m9.ram_100k_mib}}</td><td class="num win">{{v:m9.ram_100k_load_ms}}</td><td class="num">{{v:m9.nvme_100k_load_ms}}</td></tr>
+    <tr><th scope="row">241k</th><td class="num">{{v:m9.ram_240k_tokens}}</td><td class="num">{{v:m9.ram_240k_mib}}</td><td class="num win">{{v:m9.ram_240k_load_ms}}</td><td class="num unmeasured">not measured</td></tr>
+  </tbody>
+</table>
+<p>At 100k tokens the DRAM path was {{v:m9.ram_100k_speedup_vs_nvme}} faster than the NVMe cartridge. Saving the 32k session took {{v:m9.ram_32k_save_ms}}. After each restore the model continued generation, and the continuation matched the uninterrupted run in {{v:m9.parity}} cases. Cartridges drop the {{v:m9.bos_strip_tokens}}-token throwaway prefix that Eris's sink trick prepends.</p>
+<p>The run peaked at {{v:m9.peak_vram_mib}} of VRAM with {{v:m9.vram_free_mib}} free and {{v:m9.process_rss_mib}} of process memory. It passed {{v:m9.checks}} verifier checks.</p>
+<h3>Three numbers that are easy to confuse</h3>
+<p>Three different "100k from NVMe" timings exist in the result files. They measure different things.</p>
+<table>
+  <caption><b>NVMe timings at 100k tokens</b></caption>
+  <thead><tr><th scope="col">Figure</th><th scope="col">What it times</th><th scope="col">Run</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">{{v:m9.nvme_100k_load_ms}}</th><td>Real Q4_0 session read from an NVMe cartridge and restored into GPU attention.</td><td>M9</td></tr>
+    <tr><th scope="row">{{v:m10.pool.swap_100k_nvme_ms}}</th><td>Synthetic WHT-KV4 pages read from NVMe and reassembled in host memory. No GPU upload.</td><td>M10</td></tr>
+    <tr><th scope="row">{{v:e55.nvme_100k_load_ms}}</th><td>An earlier run of the M9 path that failed its checks. Shown for completeness.</td><td>E55 (an earlier, failed run of the M9 path)</td></tr>
+  </tbody>
+</table>
+<h3>Where the cold experts sit</h3>
+<p>The same run changed which layers' mixture-of-experts weights sit on the CPU: layers 0 to 5 and 18 to 23, in place of layers 0 to 11. The model runs its core layers, 6 to 17, three times per token (see {{repo:hive/arena.py}}), so the new placement keeps the experts that are used most on the GPU and moves the once-per-token prelude and coda to the CPU. Decode went from {{v:m9.legacy_decode_tps}} to {{v:m9.prelude_coda_decode_tps}}, {{v:m9.prelude_coda_speedup}}. The earlier E55 run measured the cost on the other side: prefill ran at {{v:e55.prefill_speedup}} of the old placement's speed. In both of those runs the old placement was timed with no host cache and the new one with a cache of several GiB, so they compare two configurations. A later benchmark ran the two placements with identical flags and no host cache. Decode went from {{v:traps.t4.legacy_tps}} to {{v:traps.t4.pc_tps}}, {{v:traps.t4.speedup}}, and prefill ran at {{v:traps.t4.prefill_ratio}} of the old placement's speed. That is one run of each arm. Part 2, the systems paper (coming), gives the detail.</p>
+
+<h2 id="pool" data-toc="The 3.12M page store">The page store: {{v:m10.pool.unique_tokens}} tokens of pages under {{v:m10.pool.rss_mib}}</h2>
+<p>This is the storage test, and its pages are synthetic. The verifier generates content-hashed pages of {{v:m10.pool.page_tokens}} tokens in WHT-KV4 size for {{v:m10.pool.sessions}} simulated multi-turn sessions and pushes them through the store in {{repo:hive/wht_pool.py}}. No model produced them. The test answers one question: if sessions were stored this way, what would it cost?</p>
+<p>At {{v:m10.kv_kib_per_token}}, {{v:m10.pool.unique_tokens}} tokens come to {{v:m10.pool.total_mib}}, about {{v:m10.pool.total_gib}}. That is about twice the host memory budget. The store keeps a least-recently-used set in pageable DRAM and writes the rest to NVMe in {{v:m10.pool.cartridge_mib}} files opened without OS buffering, so cold pages do not sit in the file cache and count against memory a second time.</p>
+<p>The tier split is in the table at the top of this paper.</p>
+<p>Peak process memory was {{v:m10.pool.rss_mib}} against a verifier cap of {{v:m10.cap.rss_mib}}, with Tier 1 under its own cap of {{v:m10.cap.tier1_mib}}. Identical pages shared between sessions were stored once; the store recorded {{v:m10.pool.dedup_hits}} deduplication hits. The verifier then read back 200 pages sampled at an even stride across all {{v:m10.pool.unique_pages}}, plus one planted page that had been evicted to NVMe: {{v:m10.pool.needle_sample}} were byte-identical. The GPU phase of the run peaked at {{v:m10.vram_peak_mib}} of VRAM.</p>
+<p>The store's read-back timings are host-side: {{v:m10.pool.swap_240k_dram_ms}} to hand over a 240k session whose pages are already in Tier 1, {{v:m10.pool.swap_100k_nvme_ms}} to pull a 100k session from Tier 2 and {{v:m10.pool.swap_240k_nvme_ms}} for 240k. None includes a GPU upload, so they are not comparable with the restore table above. The run passed {{v:m10.gates}} verifier checks.</p>
+
+<h2 id="failed" data-toc="What failed first">What failed first</h2>
+<p>Both halves of this work failed their verifiers before they passed. The failed result files are in the repository.</p>
+<ul>
+  <li><strong>The first codec run was worse than Q4_0.</strong> In E56 (the first codec run), on a {{v:e56.n_prompt_tokens}}-token prompt, WHT-KV4 logit KL was {{v:e56.wht_kv4.kl}} against {{v:e56.q4_0.kl}} for Q4_0, and both WHT-KV4 variants changed the top-1 token. DC_mean made it worse where it mattered: attention MSE fell from {{v:e56.wht_kv4.mse}} to {{v:e56.wht_kv4_dc.mse}} while logit KL rose to {{v:e56.wht_kv4_dc.kl}}. The author's account of the cause, which the result files do not record, is that E56 left out the 1/&radic;d<sub>k</sub> scaling and applied DC_mean outside the {{v:m10.global_passes}} global passes. M10 adds the scaling and applies DC_mean to the global passes only. The two runs also used different prompts ({{v:e56.n_prompt_tokens}} tokens in E56, {{v:m10.n_prompt_tokens}} in M10), so this is not a single-variable comparison, and both runs' code and result files entered the repository in one commit, so its history cannot show the change either. In M10 plain WHT-KV4 reached {{v:m10.wht_kv4.kl}} and the DC_mean variant {{v:m10.wht_kv4_dc.kl}}, both with the top-1 token kept.</li>
+  <li><strong>The first DRAM cache broke the VRAM budget and parity.</strong> E55 peaked at {{v:e55.peak_vram_mib}} of VRAM, and its restored continuations did not match. Its raw load times were faster ({{v:e55.ram_32k_load_ms}} at 32k and {{v:e55.ram_100k_load_ms}} at 100k) because it used page-locked memory for everything. M9's staged ring is slower per restore and stays inside the envelope.</li>
+</ul>
+
+<h2 id="caveats" data-toc="Caveats">Caveats and limits</h2>
+<ul>
+  <li><strong>Live attention still stores Q4_0.</strong> WHT-KV4 is measured on captured activations and used as a storage format. The GPU attention path holds {{v:m10.q4_0.kib_per_tok}} today. A fused WHT-KV4 attention kernel is not built.</li>
+  <li><strong>The fidelity result is one prompt.</strong> {{v:m10.capture_tokens}} captured tokens, one next-token distribution per variant. "Top-1 kept" is one token. It is a single comparison, not a benchmark.</li>
+  <li><strong>The page store was not filled by a model.</strong> Its pages are synthetic. Real sessions may deduplicate more or less than {{v:m10.pool.dedup_hits}} hits suggests.</li>
+  <li><strong>The scaling table is arithmetic.</strong> It divides a byte budget by {{v:m10.kv_bytes_per_token|plain}} and nothing larger than {{v:m10.pool.unique_tokens|plain}} tokens was run. Page-index memory, drive behaviour and read-back time at larger sizes are unmeasured.</li>
+  <li><strong>No end-to-end run at a million tokens.</strong> Codec, scan, restore and store were each measured alone. Nothing here shows a task solved over a multi-million-token context.</li>
+  <li><strong>Cold re-prefill was never timed.</strong> The comparison in the figure divides token counts by {{v:m1.prefill_tps}}, a prefill rate from a different and much shorter run. It gives {{v:m1.cold_prefill_32k_s}}, {{v:m1.cold_prefill_100k_s}} and {{v:m1.cold_prefill_240k_s}}; real long-context prefill may differ.</li>
+  <li><strong>One machine, one operating system.</strong> Every number is from a single RTX 3090 Ti on Windows. Timings are single runs with no variance reported.</li>
+</ul>
+
+<h2 id="replicate" data-toc="Replicate">Replicate on your GPU</h2>
+<p>Everything is in {{repo}}. The fast checks need no GPU and no model weights.</p>
+<ol class="steps">
+  <li>Run the CPU-only checks for both verifiers.
+<pre class="cmd"><code>python bench/verify_m9_staged_dram_ikv.py --unit-only
+python bench/verify_m10_wht_3m_pool.py --unit-only</code></pre></li>
+  <li>Point the repository at your model file and llama.cpp build, as its README describes, then build the two CUDA targets. The build scripts are Windows batch files.
+<pre class="cmd"><code>src\kv_arena\build.cmd cuda
+src\ikv_wht\build.cmd cuda</code></pre></li>
+  <li>Run the full verifiers on a 24 GB card. Each prints its checks and writes a <code>summary.json</code>; expect {{v:m9.checks}} and {{v:m10.gates}}.
+<pre class="cmd"><code>python bench/verify_m9_staged_dram_ikv.py
+python bench/verify_m10_wht_3m_pool.py</code></pre></li>
+  <li>Compare your output with {{repo:results/m9_staged_dram_ikv/summary.json}} and {{repo:results/m10_wht_3m_pool/summary.json}}. Every number on this page names the key it was read from.</li>
+</ol>
+<p>The page store needs about {{v:m10.pool.tier2_mib}} of free NVMe space for Tier 2. Timings depend on your drive, your PCIe link and your driver's memory model.</p>
+
+<h2 id="eris" data-toc="Compared with Eris's work">Compared with Eris's Inkling-IKV</h2>
+<p>The codec ideas here are Eris's. They published WHT-KV4, DC_mean sink folding, the 8-token BOS strip and 2-bit page sketches for this model, with results on a 48 GB unified-memory Apple laptop: <a href="https://eriskii.net/research/inkling-ikv">their report</a> and <a href="https://github.com/Eriskii/erisinky">their code</a>. This work asks whether the same designs hold on a discrete 24 GB card, where the cache has to cross PCIe and host memory is a separate, smaller budget.</p>
+<p>The implementation measured here is a reimplementation under Apache-2.0, written from Eris's published report rather than their code. Eris's code is GPL-3.0, and none of it was copied. The two machines have different memory layouts, so the table sets results side by side without ranking them. Eris's column quotes their report as published; this project has not re-run their experiments.</p>
+<table>
+  <caption><b>Side by side</b>Different hardware. Cells this project did not measure say so.</caption>
+  <thead><tr><th scope="col">Dimension</th><th scope="col">This work</th><th scope="col">Eris, as published</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Hardware</th><td>One RTX 3090 Ti, 24 GB, over PCIe; host memory capped at {{v:m10.cap.rss_mib}}; NVMe</td><td>Apple M5 Pro, 48 GB unified memory</td></tr>
+    <tr><th scope="row">WHT-KV4 size</th><td>{{v:m10.wht_kv4.kib_per_tok}}</td><td>8.25 KiB/tok; also a 3-bit key, 2-bit value variant at 5.25 KiB/tok</td></tr>
+    <tr><th scope="row">WHT-KV4 fidelity</th><td>Logit KL {{v:m10.q4_0.kl}} with Q4_0, {{v:m10.wht_kv4.kl}} with WHT-KV4, one prompt</td><td class="unmeasured">measured differently; not compared here</td></tr>
+    <tr><th scope="row">DC_mean sink fold</th><td>Fold exact to {{v:m10.sink_err}}; lower MSE, no KL gain on one prompt</td><td>Quantization KL 0.0319 down to 0.0181</td></tr>
+    <tr><th scope="row">BOS strip</th><td>{{v:m9.bos_strip_tokens}} tokens; {{v:m9.parity}} exact continuations</td><td>8-token prefix stripped before saving</td></tr>
+    <tr><th scope="row">Page sketch scan</th><td>{{v:m10.scan.256k.ms}} at 256k, {{v:m10.scan.1m.ms}} at 1M, CUDA</td><td>about 1.6 ms at 256k, Metal</td></tr>
+    <tr><th scope="row">3-bit / 2-bit codec</th><td class="unmeasured">not implemented</td><td>5.25 KiB/tok</td></tr>
+    <tr><th scope="row">Multi-file synthesis task</th><td class="unmeasured">not run</td><td>89/100 on 20 stitched files</td></tr>
+    <tr><th scope="row">25-task suite with sparse paging</th><td class="unmeasured">not run</td><td>25/25</td></tr>
+    <tr><th scope="row">10M-token needle</th><td class="unmeasured">not run</td><td>needle page ranked #1 of 81,918 at three depths</td></tr>
+    <tr><th scope="row">Two-tier page store</th><td>{{v:m10.pool.unique_tokens}} tokens of synthetic pages, {{v:m10.pool.rss_mib}} RSS</td><td class="unmeasured">not in their report</td></tr>
+  </tbody>
+</table>
+<p>The task-level rows matter most and are the ones this project has not run. Eris has shown these codecs holding up on real long-context tasks. This paper shows the storage and transport pieces working on a discrete GPU.</p>

@@ -1,0 +1,139 @@
+{
+  "schema": "systems_traps_ab/v1",
+  "model": "Inkling-2-Mini-IQ4_NL.gguf",
+  "traps": [
+    {
+      "id": "trap_1_nbatch_kq_mask_vram",
+      "title": "Compute-graph kq_mask VRAM scaling at n_ctx=524,288 (n_batch=512 vs 128)",
+      "before": 17390,
+      "after": 17040,
+      "delta": 350,
+      "unit": "MiB peak VRAM",
+      "conditions": "Live RTX 3090 Ti running kv_arena_cli.exe --n-ctx 524288 --n-seq-max 5 --cold-moe-layers 12 --ctk q4_0 --ctv q4_0 with n_batch=n_ubatch=512 (before) vs 128 (after) on a short calibration prompt, measured via 150ms nvidia-smi polling.",
+      "source": "live_gpu_measured"
+    },
+    {
+      "id": "trap_2_wddm_pinned_uva_vs_pageable_dma",
+      "title": "Windows WDDM cudaHostAlloc UVA VRAM inflation vs pageable DRAM + 256 MiB pinned ring",
+      "before": 22647,
+      "after": 21852,
+      "delta": 795,
+      "unit": "MiB peak VRAM",
+      "tradeoff": {
+        "before_32k_load_ms": 16.84,
+        "after_32k_load_ms": 21.62,
+        "note": "Switching Tier-1 DRAM from pinned cudaHostAlloc (E55) to pageable DRAM + 256 MiB pinned DMA ring (M9) trades +4.78 ms at 32k (16.84 -> 21.62 ms) to reclaim 795 MiB of WDDM GPU UVA and clear the 22,500 MiB desktop VRAM ceiling."
+      },
+      "conditions": "Direct comparison of checked-in RTX 3090 Ti runs results/e55_ram_ikv/summary.json vs results/m9_staged_dram_ikv/summary.json.",
+      "source": "checked_in_results_e55_vs_m9"
+    },
+    {
+      "id": "trap_3_unpinned_vs_pinned_dma_ring",
+      "title": "Unpinned pageable restore (cudaHostRegister stall) vs 256 MiB 3-way pinned DMA ring",
+      "before": 27.94,
+      "after": 21.72,
+      "speedup": 1.29,
+      "unit": "ms (32k DRAM->VRAM swap_load mean of 3)",
+      "tokens": 30000,
+      "before_detail": {
+        "tokens": 30000,
+        "first_ms": 27.62,
+        "mean_ms": 27.94,
+        "min_ms": 24.65
+      },
+      "after_detail": {
+        "tokens": 30000,
+        "first_ms": 21.81,
+        "mean_ms": 21.72,
+        "min_ms": 21.0
+      },
+      "conditions": "Live RTX 3090 Ti restoring 30000-token real prefilled Inkling-2-Mini KV state from pageable Tier-1 DRAM with --dma-staging-mib 0 (unpinned) vs --dma-staging-mib 256 (3-way overlapped SSE2 stream_memcpy + ggml_backend_tensor_set_async).",
+      "source": "live_gpu_measured"
+    },
+    {
+      "id": "trap_4_prelude_coda_moe_placement",
+      "title": "Prelude+Coda [0..5,18..23] vs Legacy [0..11] cold CPU MoE placement (matched flags)",
+      "before": 27.27,
+      "after": 32.06,
+      "speedup": 1.1757,
+      "unit": "tok/s (524k decode, matched --ram-cache-mib 0 --dma-staging-mib 0)",
+      "matched_ab": {
+        "legacy": {
+          "prompt_tokens": 5198,
+          "n_generated": 64,
+          "prefill_ms": 15958.11,
+          "prefill_tps": 325.73,
+          "decode_ms": 2346.95,
+          "decode_tps": 27.27,
+          "needle_ok": true,
+          "peak_vram_mib": 22352,
+          "cuda0_model_mib": 9769.65,
+          "cuda0_compute_mib": 5654.27
+        },
+        "prelude_coda": {
+          "prompt_tokens": 5198,
+          "n_generated": 64,
+          "prefill_ms": 19271.73,
+          "prefill_tps": 269.72,
+          "decode_ms": 1996.23,
+          "decode_tps": 32.06,
+          "needle_ok": true,
+          "peak_vram_mib": 17132,
+          "cuda0_model_mib": 7825.64,
+          "cuda0_compute_mib": 2373.76
+        },
+        "prefill_ratio": 0.828,
+        "vram_delta_mib": 5220,
+        "root_cause": "Two distinct effects combine: (1) Coda blk.20..23 MoE experts in Inkling-2-Mini-IQ4_NL.gguf are Q8_0 (1,032.8 MiB/layer) vs IQ4_NL (546.8 MiB/layer) on blk.0..19, freeing +1,944 MiB more model weights while increasing CPU prefill weight bytes (~0.85x prefill); (2) ggml_backend_sched stages every offloaded 3x-looped Core layer (blk.6..11) back into the CUDA0 compute buffer (+3,280.5 MiB = exact size of blk.6..11), wiping out 100% of Core-layer VRAM savings while still incurring 3x-per-token PCIe/CPU decode overhead."
+      },
+      "historical_confounded_runs": {
+        "m9_decode_before_tps": 24.879,
+        "m9_decode_after_tps": 29.865,
+        "m9_decode_speedup": 1.2004,
+        "e55_decode_before_tps": 25.94,
+        "e55_decode_after_tps": 32.04,
+        "e55_decode_speedup": 1.2349,
+        "e55_prefill_before_tps": 557.16,
+        "e55_prefill_after_tps": 475.0,
+        "e55_prefill_ratio": 0.8525,
+        "confound_note": "Both earlier M9 and E55 scripts passed --ram-cache-mib 0 on the legacy arm vs 6144/5120 MiB on the Prelude+Coda arm; matched_ab above fixes that confound with identical flags on both arms."
+      },
+      "conditions": "Live RTX 3090 Ti matched-flags A/B (--n-ctx 524288 --n-seq-max 5 --n-batch 128 --n-ubatch 128 --cold-moe-layers 12 --ram-cache-mib 0 --dma-staging-mib 0) comparing --legacy-cold-moe [0..11] vs Prelude+Coda [0..5,18..23] on identical 5,198-token prompt + 64-token greedy decode.",
+      "source": "live_gpu_measured"
+    },
+    {
+      "id": "trap_5_warm_store_lru_eviction",
+      "title": "O(N^2) per-victim WarmContextStore._evict_one() vs O(N log N) _evict_to_cap() on 48,878 pages",
+      "before": 84836.39,
+      "after": 10.71,
+      "speedup": 7924.0,
+      "unit": "ms (exact full 25,047-page eviction)",
+      "pages_total": 48878,
+      "pages_evicted": 25047,
+      "conditions": "Exact M12 WarmContextStore geometry (48,878 pages x 540,672 B -> 12 GiB Tier-1 cap, 25,047 evictions) calling production hive.scheduler.WarmContextStore._evict_one() vs _evict_to_cap() in Python 3.14 on host CPU without extrapolation.",
+      "source": "live_cpu_measured"
+    },
+    {
+      "id": "trap_6_cb_eval_disarmed_fast_path",
+      "title": "ggml_backend_sched cb_eval disarmed fast path (returning !ask)",
+      "before": null,
+      "after": 0,
+      "unit": "idle GPU tensor reads per forward pass",
+      "post_detach_logit_diff": 0.0,
+      "peak_vram_mib": 18488,
+      "conditions": "Checked-in RTX 3090 Ti verification in results/m3_implants/summary.json (after-state only; before-state stall is an architectural observation from ggml_backend_sched, not a timed A/B).",
+      "source": "checked_in_results_m3_after_only"
+    },
+    {
+      "id": "trap_7_m14_partial_scratch_precommit",
+      "title": "Cold OS zero-page faults on first 47 MiB PARTIAL_ONLY save vs startup pre-commit",
+      "before": 103.34,
+      "after": 70.25299999804702,
+      "delta_ms": 33.09,
+      "unit": "ms (first 32k_dram inject_global_kv total latency)",
+      "conditions": "Live RTX 3090 Ti M14 runs on identical 32,900-token cartridge: lazy partial_scratch.resize() on first inject (103.34 ms) vs 64 MiB startup pre-commit in init_engine() (70.25 ms, main @ f17cb6f).",
+      "source": "pre_merge_dev_run_vs_main_f17cb6f",
+      "before_archived_in_repo": false
+    }
+  ]
+}

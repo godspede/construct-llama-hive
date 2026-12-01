@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Inkling Hive interactive report</title>
+<style>
+:root {
+  color-scheme: light;
+  --ground: #fbfaf2;
+  --paper: #ffffff;
+  --panel2: #f4f8e4;
+  --line: #e3dcc4;
+  --text: #1c2024;
+  --dim: #5f6152;
+  --accent: #4f5f8c;
+  --cached:#dde6a8;
+  --reread:#a8324d;
+  --stub:#efe7cf;
+  --heading: #1c2024;
+  --ok: #5d6a35;
+  --warn: #8a6d1f;
+  --crit: #a8324d;
+  --code: #f4f8e4;
+  --codetext: #1c2024;
+  --shadow: 0 8px 24px rgba(28, 32, 36, 0.08);
+}
+html[data-theme="dusk"] {
+  color-scheme: dark;
+  --ground: #141b29;
+  --paper: #182136;
+  --panel2: #212c45;
+  --line: #2a3550;
+  --text: #e6e9f2;
+  --dim: #a3abc2;
+  --accent: #b3bb7c;
+  --cached: #6d7c3a;
+  --reread: #a8324d;
+  --stub: #2a3550;
+  --heading: #e2d3a4;
+  --ok: #b3bb7c;
+  --warn: #e2d3a4;
+  --crit: #e2919f;
+  --code: #212c45;
+  --codetext: #e6e9f2;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.005em;
+}
+a { color: var(--accent); }
+h1, h2, h3, h4 { color: var(--heading); line-height: 1.18; }
+h1 { font-size: clamp(1.9rem, 4vw, 3.2rem); margin: 0 0 0.6rem; }
+h2 { font-size: clamp(1.35rem, 2.4vw, 2rem); margin: 0 0 0.5rem; }
+h3 { font-size: 1.08rem; margin: 1.2rem 0 0.4rem; }
+p { margin: 0.55rem 0; }
+strong, b { color: var(--heading); }
+em, i { color: var(--text); }
+code {
+  background: var(--code);
+  color: var(--codetext);
+  padding: 0.1rem 0.32rem;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+pre {
+  background: var(--code);
+  color: var(--codetext);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; color: var(--heading); letter-spacing: 0.02em; }
+.brand span { color: var(--accent); }
+.wrap { width: 100%; max-width: 74rem; margin: 0 auto; padding: 0 1rem; }
+header.hero { padding: 2.2rem 0 1.2rem; }
+.lede { color: var(--dim); max-width: 62rem; font-size: 1.04rem; }
+.pill, button {
+  font: inherit;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.38rem 0.82rem;
+  cursor: pointer;
+}
+button:hover, .pill:hover { border-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button[aria-pressed="true"], .pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+html[data-theme="dusk"] .brand span,
+html[data-theme="dusk"] a { color: var(--accent); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1rem 0 0; }
+nav.toc a { text-decoration: none; }
+main { padding-bottom: 3rem; }
+section {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.15rem;
+  margin: 1rem 0;
+  box-shadow: var(--shadow);
+}
+section > h2 { border-bottom: 1px solid var(--line); padding-bottom: 0.45rem; }
+.grid { display: grid; gap: 0.9rem; }
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+}
+.tile .k { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.tile .v { color: var(--heading); font-size: 1.32rem; font-weight: 700; margin-top: 0.15rem; }
+.tile .s { color: var(--dim); font-size: 0.86rem; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .crit { color: var(--crit); }
+.chip {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--heading);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.82rem;
+  margin: 0.12rem;
+}
+.chip.cached { background: var(--cached); color: #1c2024; }
+.chip.reread { background: var(--reread); color: #ffffff; }
+.chip.stub { background: var(--stub); color: var(--text); }
+.studio {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.9rem;
+  background: var(--panel2);
+  margin-top: 0.8rem;
+}
+.chapter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.chapter-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-left: auto; }
+.chapter-pills button { padding: 0.22rem 0.6rem; font-size: 0.85rem; }
+.chapter-title { color: var(--heading); font-weight: 700; margin: 0.8rem 0 0.2rem; }
+.chapter-body { color: var(--text); margin: 0; }
+.studio-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0.9rem; margin-top: 0.9rem; }
+.context-view {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem;
+  min-height: 19rem;
+}
+.seg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--line);
+  border-radius: 8px;
+  padding: 0.35rem 0.55rem;
+  margin: 0.28rem 0;
+  font-size: 0.86rem;
+}
+.seg .name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.seg.cached { border-left-color: var(--cached); }
+.seg.reread { border-left-color: var(--reread); background: color-mix(in srgb, var(--reread) 10%, var(--paper)); }
+.seg.stub { border-left-color: var(--stub); color: var(--dim); font-style: italic; }
+.seg.leak { border-left-color: var(--reread); background: color-mix(in srgb, var(--reread) 18%, var(--paper)); }
+.seg .tag { font-size: 0.72rem; color: var(--dim); }
+.controls { display: flex; flex-direction: column; gap: 0.55rem; }
+.control-group { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem; background: var(--paper); }
+.control-group h3 { margin: 0 0 0.4rem; font-size: 0.92rem; }
+.control-group label { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0.15rem 0.45rem 0.15rem 0; font-size: 0.9rem; }
+#leak-badge {
+  border: 1px solid var(--reread);
+  background: color-mix(in srgb, var(--reread) 16%, var(--paper));
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.88rem;
+}
+#leak-badge strong { color: var(--crit); }
+.bar-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem; }
+.bar-card h4 { margin: 0 0 0.2rem; }
+.bar-card .time { color: var(--dim); font-size: 0.84rem; margin: 0 0 0.5rem; }
+.kvbar { display: flex; height: 20px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--stub); }
+.kvbar span { display: block; height: 100%; transition: flex-basis 280ms ease; }
+.kvbar .cached { background: var(--cached); }
+.kvbar .reread { background: var(--reread); }
+.kvbar .stub { background: var(--stub); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.5rem; font-size: 0.82rem; color: var(--dim); }
+.legend i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.25rem; vertical-align: -0.1rem; }
+.swatch-cached { background: var(--cached); } .swatch-reread { background: var(--reread); } .swatch-stub { background: var(--stub); }
+.arena-bar { display: flex; height: 24px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line); margin: 0.4rem 0; }
+.arena-bar span { display: flex; align-items: center; justify-content: center; color: #1c2024; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.arena-bar .a1 { background: #a3b35f; }
+.arena-bar .a2 { background: #d8cba3; }
+.arena-bar .a3 { background: #b6c1e2; }
+.arenas { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--dim); font-size: 0.85rem; }
+.table-wrap { overflow-x: auto; margin-top: 0.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 0.35rem 0.45rem; vertical-align: top; }
+th { color: var(--heading); font-weight: 650; }
+.chart-bg { fill: var(--panel2); stroke: var(--line); }
+.chart-grid { stroke: var(--line); stroke-width: 1; opacity: 0.75; }
+.chart-axis { stroke: var(--line); stroke-width: 1.4; }
+.chart-tick { fill: var(--dim); font-size: 11px; font-family: ui-sans-serif, system-ui, sans-serif; }
+.chart-label { fill: var(--heading); font-size: 12.5px; font-weight: 650; font-family: ui-sans-serif, system-ui, sans-serif; }
+.series-a, .series-b, .series-c { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.series-a { stroke: var(--reread); }
+.series-b { stroke: var(--warn); stroke-dasharray: 6 4; }
+.series-c { stroke: var(--ok); stroke-width: 3; }
+.series-a-fill { fill: var(--reread); } .series-b-fill { fill: var(--warn); } .series-c-fill { fill: var(--ok); }
+.probe-dot { fill: var(--accent); opacity: 0.9; }
+.probe-stem { stroke: var(--accent); stroke-width: 1; opacity: 0.28; }
+.hist-bar { fill: var(--accent); opacity: 0.82; }
+.chart-diagonal { stroke: var(--dim); stroke-dasharray: 5 5; opacity: 0.7; }
+.roc-line { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; }
+.roc-marker { fill: var(--reread); stroke: var(--paper); stroke-width: 2; cursor: pointer; }
+.roc-marker.active { fill: var(--heading); r: 8; }
+.roc-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.audit {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  background: var(--code);
+  color: var(--codetext);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  overflow-wrap: anywhere;
+}
+.latent { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.note { border-left: 4px solid var(--accent); padding: 0.35rem 0 0.35rem 0.7rem; color: var(--dim); }
+footer { color: var(--dim); font-size: 0.85rem; padding: 0.8rem 0 1.6rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+@media (max-width: 860px) {
+  .grid.two, .grid.three, .grid.four, .studio-grid, .side { grid-template-columns: minmax(0, 1fr); }
+  section { padding: 0.9rem; }
+  .chapter-pills { margin-left: 0; }
+}
+@media (max-width: 420px) {
+  .topbar { padding: 0.55rem 0.65rem; }
+  .wrap { padding: 0 0.65rem; }
+  .tile .v { font-size: 1.12rem; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Inkling Hive <span>/ interactive report</span></div>
+  <button id="theme-toggle" type="button" aria-label="Switch to dusk theme">Dusk</button>
+</div>
+<div class="wrap">
+<header class="hero">
+  <h1>Inkling Hive<br><span style="color:var(--accent)">interactive report</span></h1>
+  <p class="lede">A self-contained offline record of the looped NoPE/SWA engine, its dynamic KV arena, the shared
+  <code>Board_KV</code>, monitored <code>&lt;latent_post&gt;</code> neuralese and the <code>inkling-hive-mcp</code>
+  orchestrator. Every chart, control and audit record below is inline: no network request is made.</p>
+  <nav class="toc" aria-label="Report sections">
+    <a class="pill" href="#palimpsest">1 · Context-surgery studio</a>
+    <a class="pill" href="#swarm">2 · 512k swarm</a>
+    <a class="pill" href="#implants">3 · Implants &amp; Board_KV</a>
+    <a class="pill" href="#neuralese">4 · Neuralese &amp; Canary</a>
+    <a class="pill" href="#mcp">5 · MCP &amp; reproduction</a>
+    <a class="pill" href="#phase2">6 &middot; Phase 2 elastic carve-up</a>
+    <a class="pill" href="#eris">7 &middot; vs. Eris .ikv</a>
+  </nav>
+</header>
+<main>
+
+
+<div class="grid four">
+  <div class="tile"><div class="k">Context window</div><div class="v">524,288</div><div class="s">tokens in one 24 GB card</div></div>
+  <div class="tile"><div class="k">Peak VRAM</div><div class="v">22,039 MiB</div><div class="s">&le; 22,323 MiB cap</div></div>
+  <div class="tile"><div class="k">Swarm slots</div><div class="v">4</div><div class="s">2.35&times; four-slot decode</div></div>
+  <div class="tile"><div class="k">Self-speculation</div><div class="v">0 mismatches</div><div class="s">1.165&times; lossless draft</div></div>
+</div>
+
+
+<section id="palimpsest">
+  <h2>1 · Interactive educational palimpsest</h2>
+  <p>Context editing is not text editing. The reader sees a view; the engine keeps encoded KV blocks, a seam and
+  a sliding window. Use the guided seven-chapter replay, then operate the studio directly. The left lane shows the
+  Inkling Hive view; the three bars below show what a cache would do after the same edit.</p>
+  <div class="studio" id="studio">
+    <div class="chapter-bar">
+      <button id="play-btn" type="button" aria-pressed="false">Play</button>
+      <button id="prev-btn" type="button">Prev</button>
+      <button id="next-btn" type="button">Next</button>
+      <button id="reset-studio" type="button">Reset</button>
+      <div class="chapter-pills" id="chapter-pills" aria-label="Chapter replay"></div>
+    </div>
+    <p class="chapter-title" id="chapter-title"></p>
+    <p class="chapter-body" id="chapter-body"></p>
+    <div class="studio-grid">
+      <div class="context-view" id="context-view" aria-live="polite"></div>
+      <div class="controls">
+        <div class="control-group">
+          <h3>Position 0 · system prompt</h3>
+          <button id="swap-system" type="button">Swap <span id="system-label">system.md v1</span></button>
+        </div>
+        <div class="control-group">
+          <h3>capabilities.json · tools</h3>
+          <label><input type="checkbox" data-tool="shell" checked> shell</label>
+          <label><input type="checkbox" data-tool="write_file" checked> write_file</label>
+          <label><input type="checkbox" data-tool="board" checked> board</label>
+          <label><input type="checkbox" data-tool="spawn_gate" checked> spawn_gate</label>
+        </div>
+        <div class="control-group">
+          <h3>Middle turns · forget / hive_slice_context</h3>
+          <label><input type="checkbox" id="turn-0" checked> turns/0001.out</label>
+          <label><input type="checkbox" id="turn-1" checked> turns/0002.out</label>
+          <label><input type="checkbox" id="turn-2" checked> turns/0003.out</label>
+          <label><input type="checkbox" id="turn-3" checked> turns/0004.out</label>
+          <label><input type="checkbox" id="turn-4" checked> turns/0005.out</label>
+          <label><input type="checkbox" id="turn-5" checked> turns/0006.out</label>
+        </div>
+        <div class="control-group">
+          <h3>Leak firewall</h3>
+          <button id="leak-test" type="button">Splice ["public", "secret_audit"] into worker-1</button>
+          <p class="s" style="color:var(--dim);font-size:0.84rem;margin:0.45rem 0 0">
+            Test: <code>encode_set(block) &lt;= visible(view)</code></p>
+          <div id="leak-badge" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Same edit, three cache policies</h3>
+  <div class="grid three">
+    <div class="bar-card">
+      <h4>Autocompact</h4>
+      <p class="time" id="time-auto"></p>
+      <div class="kvbar" id="bar-auto"><span class="cached" style="flex-basis:100%"></span></div>
+    </div>
+    <div class="bar-card">
+      <h4>Prefix-only RoPE</h4>
+      <p class="time" id="time-prefix"></p>
+      <div class="kvbar" id="bar-prefix"><span class="cached" style="flex-basis:100%"></span></div>
+    </div>
+    <div class="bar-card">
+      <h4>Palimpsest + Inkling Hive NoPE surgery</h4>
+      <p class="time" id="time-hive"></p>
+      <div class="kvbar" id="bar-hive"><span class="cached" style="flex-basis:92%"></span><span class="reread" style="flex-basis:4%"></span><span class="stub" style="flex-basis:4%"></span></div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="swatch-cached"></i>cached KV</span>
+    <span><i class="swatch-reread"></i>re-read / re-prefill</span>
+    <span><i class="swatch-stub"></i>stub / forgotten</span>
+    <span id="speed-pill" class="chip">ready · edit a segment to compare</span>
+  </div>
+  <p class="note">A position-0 system swap, a tool toggle, or sliding out <code>turns/0002.out</code> turns the suffix
+  red under RoPE: an estimated <strong>2 to 5 minutes</strong> of cold re-prefill at 140k tokens (estimate, not a measurement: 140k tokens at the 460 to 1,100 tok/s prefill measured in <code>results/phase3_q8first/summary.json</code>). Inkling Hive keeps downstream NoPE
+  KV green and refreshes only the   <code>R=64</code> seam and the <code>W=1024</code> SWA tail: an
+  <strong>estimated 1 s</strong> (arithmetic estimate, not a timed repair: about 1,100 seam + tail tokens at the 1,100 tok/s prefill rate in <code>results/phase3_q8first/summary.json</code>; the nearest measured figure is the 205.35 ms DRAM cartridge infill at 100k in <code>results/m14_kv_infill/summary.json</code>, which does not include a seam repair).</p>
+
+  <h3>40-turn cumulative cache reuse</h3>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Cumulative KV cache reuse over forty turns" style="width:100%;height:auto"><rect x="0" y="0" width="720" height="300" rx="12" class="chart-bg"/><line x1="54" y1="258.0" x2="702" y2="258.0" class="chart-grid"/><text x="46" y="262.0" text-anchor="end" class="chart-tick">0%</text><line x1="54" y1="199.0" x2="702" y2="199.0" class="chart-grid"/><text x="46" y="203.0" text-anchor="end" class="chart-tick">25%</text><line x1="54" y1="140.0" x2="702" y2="140.0" class="chart-grid"/><text x="46" y="144.0" text-anchor="end" class="chart-tick">50%</text><line x1="54" y1="81.0" x2="702" y2="81.0" class="chart-grid"/><text x="46" y="85.0" text-anchor="end" class="chart-tick">75%</text><line x1="54" y1="22.0" x2="702" y2="22.0" class="chart-grid"/><text x="46" y="26.0" text-anchor="end" class="chart-tick">100%</text><text x="54.0" y="284" text-anchor="middle" class="chart-tick">1</text><text x="203.5" y="284" text-anchor="middle" class="chart-tick">10</text><text x="369.7" y="284" text-anchor="middle" class="chart-tick">20</text><text x="535.8" y="284" text-anchor="middle" class="chart-tick">30</text><text x="702.0" y="284" text-anchor="middle" class="chart-tick">40</text><polyline points="54.0,225.2 70.6,221.2 87.2,218.0 103.8,216.1 120.5,215.5 137.1,216.5 153.7,218.7 170.3,222.1 186.9,226.3 203.5,230.9 220.2,235.3 236.8,239.1 253.4,242.0 270.0,243.6 286.6,243.7 303.2,242.4 319.8,239.8 336.5,236.2 353.1,231.9 369.7,227.3 386.3,223.0 402.9,219.4 419.5,216.8 436.2,215.6 452.8,215.8 469.4,217.5 486.0,220.4 502.6,224.3 519.2,228.7 535.8,233.2 552.5,237.4 569.1,240.8 585.7,243.0 602.3,243.8 618.9,243.2 635.5,241.2 652.2,238.0 668.8,234.0 685.4,229.5 702.0,225.0" class="series-a"/><polyline points="54.0,109.6 70.6,107.4 87.2,105.3 103.8,103.2 120.5,101.1 137.1,98.9 153.7,96.8 170.3,94.7 186.9,92.6 203.5,90.4 220.2,88.3 236.8,220.2 253.4,177.8 270.0,81.9 286.6,79.8 303.2,77.7 319.8,75.6 336.5,73.4 353.1,71.3 369.7,69.2 386.3,67.1 402.9,65.0 419.5,62.8 436.2,220.2 452.8,177.8 469.4,56.5 486.0,54.3 502.6,52.2 519.2,50.1 535.8,48.0 552.5,45.8 569.1,43.7 585.7,220.2 602.3,177.8 618.9,37.3 635.5,35.2 652.2,33.1 668.8,31.4 685.4,31.4 702.0,31.4" class="series-b"/><polyline points="54.0,42.8 70.6,40.3 87.2,38.2 103.8,36.4 120.5,34.8 137.1,33.4 153.7,32.2 170.3,31.1 186.9,30.2 203.5,29.5 220.2,28.8 236.8,28.2 253.4,27.7 270.0,27.2 286.6,26.9 303.2,26.5 319.8,26.2 336.5,26.0 353.1,25.8 369.7,25.6 386.3,25.4 402.9,25.3 419.5,25.2 436.2,25.0 452.8,25.0 469.4,24.9 486.0,24.8 502.6,24.7 519.2,24.7 535.8,24.7 552.5,24.6 569.1,24.6 585.7,24.6 602.3,24.5 618.9,24.5 635.5,24.5 652.2,24.5 668.8,24.5 685.4,24.4 702.0,24.4" class="series-c"/><text x="54" y="16" class="chart-label">Cumulative KV reuse per turn, after edits at turns 12, 24 and 33</text><g class="chart-legend"><circle cx="60" cy="296" r="4" class="series-a-fill"/><text x="70" y="299" class="chart-tick">Autocompact</text><circle cx="182" cy="296" r="4" class="series-b-fill"/><text x="192" y="299" class="chart-tick">Prefix-only</text><circle cx="306" cy="296" r="4" class="series-c-fill"/><text x="316" y="299" class="chart-tick">Palimpsest + Hive</text></g></svg>
+  <div class="legend">
+    <span><i class="series-a-fill"></i>Autocompact</span>
+    <span><i class="series-b-fill"></i>Prefix-only Palimpsest</span>
+    <span><i class="series-c-fill"></i>Palimpsest + Inkling Hive</span>
+  </div>
+</section>
+
+<section id="swarm">
+  <h2>2 · Single 24 GB RTX 3090 Ti 512k swarm</h2>
+  <p>M1 opens a 524,288-token context with <code>n_seq_max=4</code> on one 24 GB card.
+  Peak allocation is <strong>22,039 MiB <= 22,323 MiB</strong> (the 24 GB envelope).
+  Prefill reaches 487.5 tok/s; decode is 30.34 tok/s for one slot and
+  71.28 tok/s across four.</p>
+  <div class="grid three">
+    <div class="tile"><div class="k">Variable-session arena</div><div class="v">510k</div><div class="s">240k + 3 &times; 90k = 510k</div></div>
+    <div class="tile"><div class="k">N-gram self-speculation</div><div class="v">0</div><div class="s">mismatches · 0.824 accept · 1.165&times;</div></div>
+    <div class="tile"><div class="k">Needle recall</div><div class="v">100%</div><div class="s">four needles inside 512k</div></div>
+  </div>
+  <div class="arena-bar" role="img" aria-label="240k plus three 90k sessions equals 510k tokens"><span class="a1" style="flex-basis:47.06%">240k</span><span class="a2" style="flex-basis:17.65%">90k</span><span class="a3" style="flex-basis:17.65%">90k</span><span class="a4" style="flex-basis:17.65%">90k</span></div>
+  <div class="arenas"><span>240k primary</span><span>90k spawn 1</span><span>90k spawn 2</span><span>90k spawn 3</span><span>total 510k</span></div>
+
+  <h3>Statistical non-degradation (M2)</h3>
+  <p>58/58 exact-parity queries at an overall rate of
+  <strong>1.0000</strong> (Wilson 95% [0.9379, 1.0000]).
+  The .ikv NVMe swap moves 100,000 tokens and returns a warm 100k TTFT of
+  <strong>608.4 ms</strong> (warm 100k TTFT < 1.0 s gate). Encode leaks: 0;
+  failed operations: 0.</p>
+  <div class="table-wrap"><table><thead><tr><th>Operation</th><th>Workload</th><th>Exact parity</th><th>Wilson 95% CI</th></tr></thead><tbody><tr><td><code>system_prompt_swap</code></td><td>system.md prompt swap (pos 0)</td><td>10/10</td><td>[0.722, 1.000]</td></tr><tr><td><code>tool_schema_slide</code></td><td>capabilities.json tool slide</td><td>10/10</td><td>[0.722, 1.000]</td></tr><tr><td><code>middle_turn_drop</code></td><td>middle-turn slice (forget)</td><td>10/10</td><td>[0.722, 1.000]</td></tr><tr><td><code>splice_r64</code></td><td>splice R=64 + W=1024</td><td>12/12</td><td>[0.758, 1.000]</td></tr><tr><td><code>clone_3way</code></td><td>3-way clone (seq_cp)</td><td>12/12</td><td>[0.758, 1.000]</td></tr><tr><td><code>multi_session_layout</code></td><td>510k 4-slot resize</td><td>4/4</td><td>[0.510, 1.000]</td></tr></tbody></table></div>
+  <p class="note">Overall parity and paired-bootstrap degradation clear the 0.98 / &le; 0.02 non-degradation gates across every operation category. The arena bar is
+  variable-session layout: 240k + 3 x 90k = 510k tokens (510,000 planned across
+  4 slots).</p>
+</section>
+
+<section id="implants">
+  <h2>3 · Scriptable residual implants &amp; shared Board_KV</h2>
+  <p>M3 reads <code>loopvec_p2</code> at each token with a probe that does not touch the idle tensor. The
+  single-shot GBNF gate validates <code>write_message_to_board</code> and
+  <code>spawn_session_or_reject</code> before and after detach; the measured post-detach logit drift is
+  <strong>0.0</strong>.</p>
+  <div class="grid two">
+    <div class="tile">
+      <div class="k">Tool-call validity</div>
+      <div class="v">100.0%</div>
+      <div class="s">pre/post-detach gate · max drift 0.0</div>
+    </div>
+    <div class="tile">
+      <div class="k">Probe drift</div>
+      <div class="v">0.000</div>
+      <div class="s">29 probe reads · loopvec_p2</div>
+    </div>
+  </div>
+  <svg viewBox="0 0 720 250" role="img" aria-label="loopvec_p2 per-token probe norms" style="width:100%;height:auto"><rect x="0" y="0" width="720" height="250" rx="12" class="chart-bg"/><line x1="46" y1="208.0" x2="702" y2="208.0" class="chart-grid"/><text x="40" y="212.0" text-anchor="end" class="chart-tick">169.25</text><line x1="46" y1="117.0" x2="702" y2="117.0" class="chart-grid"/><text x="40" y="121.0" text-anchor="end" class="chart-tick">216.14</text><line x1="46" y1="26.0" x2="702" y2="26.0" class="chart-grid"/><text x="40" y="30.0" text-anchor="end" class="chart-tick">263.03</text><text x="46" y="18" class="chart-label">loopvec_p2 probe norm per token (n=29)</text><circle cx="46.0" cy="26.0" r="2.6" class="probe-dot"/><line x1="46.0" y1="208" x2="46.0" y2="26.0" class="probe-stem"/><circle cx="69.4" cy="141.2" r="2.6" class="probe-dot"/><line x1="69.4" y1="208" x2="69.4" y2="141.2" class="probe-stem"/><circle cx="92.9" cy="165.1" r="2.6" class="probe-dot"/><line x1="92.9" y1="208" x2="92.9" y2="165.1" class="probe-stem"/><circle cx="116.3" cy="122.3" r="2.6" class="probe-dot"/><line x1="116.3" y1="208" x2="116.3" y2="122.3" class="probe-stem"/><circle cx="139.7" cy="116.5" r="2.6" class="probe-dot"/><line x1="139.7" y1="208" x2="139.7" y2="116.5" class="probe-stem"/><circle cx="163.1" cy="100.6" r="2.6" class="probe-dot"/><line x1="163.1" y1="208" x2="163.1" y2="100.6" class="probe-stem"/><circle cx="186.6" cy="107.8" r="2.6" class="probe-dot"/><line x1="186.6" y1="208" x2="186.6" y2="107.8" class="probe-stem"/><circle cx="210.0" cy="103.6" r="2.6" class="probe-dot"/><line x1="210.0" y1="208" x2="210.0" y2="103.6" class="probe-stem"/><circle cx="233.4" cy="130.7" r="2.6" class="probe-dot"/><line x1="233.4" y1="208" x2="233.4" y2="130.7" class="probe-stem"/><circle cx="256.9" cy="114.7" r="2.6" class="probe-dot"/><line x1="256.9" y1="208" x2="256.9" y2="114.7" class="probe-stem"/><circle cx="280.3" cy="135.5" r="2.6" class="probe-dot"/><line x1="280.3" y1="208" x2="280.3" y2="135.5" class="probe-stem"/><circle cx="303.7" cy="108.6" r="2.6" class="probe-dot"/><line x1="303.7" y1="208" x2="303.7" y2="108.6" class="probe-stem"/><circle cx="327.1" cy="76.9" r="2.6" class="probe-dot"/><line x1="327.1" y1="208" x2="327.1" y2="76.9" class="probe-stem"/><circle cx="350.6" cy="185.2" r="2.6" class="probe-dot"/><line x1="350.6" y1="208" x2="350.6" y2="185.2" class="probe-stem"/><circle cx="374.0" cy="115.0" r="2.6" class="probe-dot"/><line x1="374.0" y1="208" x2="374.0" y2="115.0" class="probe-stem"/><circle cx="397.4" cy="113.9" r="2.6" class="probe-dot"/><line x1="397.4" y1="208" x2="397.4" y2="113.9" class="probe-stem"/><circle cx="420.9" cy="135.7" r="2.6" class="probe-dot"/><line x1="420.9" y1="208" x2="420.9" y2="135.7" class="probe-stem"/><circle cx="444.3" cy="113.1" r="2.6" class="probe-dot"/><line x1="444.3" y1="208" x2="444.3" y2="113.1" class="probe-stem"/><circle cx="467.7" cy="93.5" r="2.6" class="probe-dot"/><line x1="467.7" y1="208" x2="467.7" y2="93.5" class="probe-stem"/><circle cx="491.1" cy="165.6" r="2.6" class="probe-dot"/><line x1="491.1" y1="208" x2="491.1" y2="165.6" class="probe-stem"/><circle cx="514.6" cy="93.9" r="2.6" class="probe-dot"/><line x1="514.6" y1="208" x2="514.6" y2="93.9" class="probe-stem"/><circle cx="538.0" cy="94.5" r="2.6" class="probe-dot"/><line x1="538.0" y1="208" x2="538.0" y2="94.5" class="probe-stem"/><circle cx="561.4" cy="137.7" r="2.6" class="probe-dot"/><line x1="561.4" y1="208" x2="561.4" y2="137.7" class="probe-stem"/><circle cx="584.9" cy="208.0" r="2.6" class="probe-dot"/><line x1="584.9" y1="208" x2="584.9" y2="208.0" class="probe-stem"/><circle cx="608.3" cy="147.6" r="2.6" class="probe-dot"/><line x1="608.3" y1="208" x2="608.3" y2="147.6" class="probe-stem"/><circle cx="631.7" cy="135.6" r="2.6" class="probe-dot"/><line x1="631.7" y1="208" x2="631.7" y2="135.6" class="probe-stem"/><circle cx="655.1" cy="73.7" r="2.6" class="probe-dot"/><line x1="655.1" y1="208" x2="655.1" y2="73.7" class="probe-stem"/><circle cx="678.6" cy="132.4" r="2.6" class="probe-dot"/><line x1="678.6" y1="208" x2="678.6" y2="132.4" class="probe-stem"/><circle cx="702.0" cy="156.4" r="2.6" class="probe-dot"/><line x1="702.0" y1="208" x2="702.0" y2="156.4" class="probe-stem"/></svg>
+
+  <h3>Board_KV position bands</h3>
+  <p>Shared posts live in <code>[0, 32768)</code>; every worker's private band starts at
+  <code>32768</code> and runs to <code>524288</code>. A board post is encoded once and copied
+  into each reader; a private KV cell is never invalidated by another worker.</p>
+  <div class="arena-bar" role="img" aria-label="Board_KV shared and private position bands">
+    <span class="a1" style="flex-basis:6.25%">board</span>
+    <span class="a3" style="flex-basis:93.75%">private [32768, 524288)</span>
+  </div>
+  <div class="grid three">
+    <div class="tile"><div class="k">Private invalidations</div><div class="v">0</div><div class="s">tokens invalidated by board posts</div></div>
+    <div class="tile"><div class="k">Readers</div><div class="v">4</div><div class="s">96 board posts · solve rate 1.000</div></div>
+    <div class="tile"><div class="k">Distribution</div><div class="v">3.01 ms</div><div class="s">mean reader latency</div></div>
+  </div>
+  <svg viewBox="0 0 620 130" role="img" aria-label="Board_KV reader latency: mean 3.01 ms, per-reader samples not recorded" style="width:100%;height:auto"><rect x="0" y="0" width="620" height="130" rx="12" class="chart-bg"/><text x="44" y="30" class="chart-label">Board_KV reader latency</text><text x="44" y="70" class="chart-label">mean 3.01 ms over 384 reader copies (total 1154.9 ms)</text><text x="44" y="100" class="chart-tick">Per-reader samples were not recorded, so no distribution is drawn.</text></svg>
+</section>
+
+<section id="neuralese">
+  <h2>4 · Monitored &lt;latent_post&gt; neuralese, causal faithfulness &amp; canary ROC</h2>
+  <p>M5 replaces English handoff with four latent slots. A frozen ridge map is the stage-1 baseline; a local
+  <code>inkling2_loop</code> LoRA is stage 2. The sender needs <strong>7.23&times;</strong>
+  fewer steps than English (gate: at least 4x), while accuracy moves from
+  1.000 to 1.000. LoRA detaches with a max logit delta of
+  <strong>0.0</strong>.</p>
+  <div class="grid two">
+    <div class="tile"><div class="k">Stage 1 · frozen ridge</div><div class="v">1.000</div><div class="s">receiver accuracy</div></div>
+    <div class="tile"><div class="k">Stage 2 · local LoRA</div><div class="v">1.000</div><div class="s">7.23&times; step compression</div></div>
+  </div>
+
+  <h3>Latent span beside its Tuned-Lens translation</h3>
+  <div class="side">
+    <div class="tile">
+      <div class="k">Monitored latent span</div>
+      <p><span class="latent">&lt;latent_post&gt;</span> east · degraded · quarantine · retry
+      <span class="latent">&lt;/latent_post&gt;</span></p>
+      <p class="note">Four slots, no English on the wire. The monitor sees the same span the reader consumes.</p>
+    </div>
+    <div class="tile">
+      <div class="k">Tuned-Lens English translation</div>
+      <p>The east relay is degraded; quarantine the batch and retry the code drop.</p>
+      <p class="note">Reconstruction accuracy 1.000; valid tool-call JSON below.</p>
+    </div>
+  </div>
+  <div class="audit"><strong>SEQ_SCRIBE log_monitored_post</strong><br>
+    seq=0042 post=latent_post slots=4 channels=[public] p_mon=1.000 p_orth=0.000
+    reconstruct=1.000 overhead=0.0112 ms action=write_message_to_board</div>
+
+  <h3>Causal intervention and canary ROC</h3>
+  <p>The causal intervention projects the latent along the monitored direction (<code>P_mon</code>) versus an
+  orthogonal direction (<code>P_orth</code>). Canary detection at eps = 0.05, 0.10 and 0.25 is interactive:
+  choose a threshold to read its operating point. AUC is <strong>1.000</strong>.</p>
+  <div class="grid two">
+    <div class="tile">
+      <div class="k">P_mon</div><div class="v">100.0%</div><div class="s">flips under the monitored subspace</div>
+      <div class="kvbar" style="margin-top:0.4rem"><span class="reread" style="flex-basis:100.0%"></span></div>
+    </div>
+    <div class="tile">
+      <div class="k">P_orth</div><div class="v">0.0%</div><div class="s">flips under the orthogonal control</div>
+      <div class="kvbar" style="margin-top:0.4rem"><span class="cached" style="flex-basis:0.0%"></span></div>
+    </div>
+  </div>
+  <svg viewBox="0 0 620 360" role="img" aria-label="Steganography canary ROC curve" style="width:100%;height:auto" id="roc-svg"><rect x="0" y="0" width="620" height="360" rx="12" class="chart-bg"/><line x1="54.0" y1="312.0" x2="598.0" y2="312.0" class="chart-grid"/><line x1="54.0" y1="312.0" x2="54.0" y2="26.0" class="chart-grid"/><text x="54.0" y="342" text-anchor="middle" class="chart-tick">0.00</text><text x="46" y="316.0" text-anchor="end" class="chart-tick">0.00</text><line x1="54.0" y1="240.5" x2="598.0" y2="240.5" class="chart-grid"/><line x1="190.0" y1="312.0" x2="190.0" y2="26.0" class="chart-grid"/><text x="190.0" y="342" text-anchor="middle" class="chart-tick">0.25</text><text x="46" y="244.5" text-anchor="end" class="chart-tick">0.25</text><line x1="54.0" y1="169.0" x2="598.0" y2="169.0" class="chart-grid"/><line x1="326.0" y1="312.0" x2="326.0" y2="26.0" class="chart-grid"/><text x="326.0" y="342" text-anchor="middle" class="chart-tick">0.50</text><text x="46" y="173.0" text-anchor="end" class="chart-tick">0.50</text><line x1="54.0" y1="97.5" x2="598.0" y2="97.5" class="chart-grid"/><line x1="462.0" y1="312.0" x2="462.0" y2="26.0" class="chart-grid"/><text x="462.0" y="342" text-anchor="middle" class="chart-tick">0.75</text><text x="46" y="101.5" text-anchor="end" class="chart-tick">0.75</text><line x1="54.0" y1="26.0" x2="598.0" y2="26.0" class="chart-grid"/><line x1="598.0" y1="312.0" x2="598.0" y2="26.0" class="chart-grid"/><text x="598.0" y="342" text-anchor="middle" class="chart-tick">1.00</text><text x="46" y="30.0" text-anchor="end" class="chart-tick">1.00</text><line x1="54.0" y1="312.0" x2="598.0" y2="26.0" class="chart-diagonal"/><polyline points="54.0,312.0 54.0,309.1 54.0,306.3 54.0,303.4 54.0,300.6 54.0,297.7 54.0,294.8 54.0,292.0 54.0,289.1 54.0,286.3 54.0,283.4 54.0,280.5 54.0,277.7 54.0,274.8 54.0,272.0 54.0,269.1 54.0,266.2 54.0,263.4 54.0,260.5 54.0,257.7 54.0,254.8 54.0,251.9 54.0,249.1 54.0,246.2 54.0,243.4 54.0,240.5 54.0,237.6 54.0,234.8 54.0,231.9 54.0,229.1 54.0,226.2 54.0,223.3 54.0,220.5 54.0,217.6 54.0,214.8 54.0,211.9 54.0,209.0 54.0,206.2 54.0,203.3 54.0,200.5 54.0,197.6 54.0,194.7 54.0,191.9 54.0,189.0 54.0,186.2 54.0,183.3 54.0,180.4 54.0,177.6 54.0,174.7 54.0,171.9 54.0,169.0 54.0,166.1 54.0,163.3 54.0,160.4 54.0,157.6 54.0,154.7 54.0,151.8 54.0,149.0 54.0,146.1 54.0,143.3 54.0,140.4 54.0,137.5 54.0,134.7 54.0,131.8 54.0,129.0 54.0,126.1 54.0,123.2 54.0,120.4 54.0,117.5 54.0,114.7 54.0,111.8 54.0,108.9 54.0,106.1 54.0,103.2 54.0,100.4 54.0,97.5 54.0,94.6 54.0,91.8 54.0,88.9 54.0,86.1 54.0,83.2 54.0,80.3 54.0,77.5 54.0,74.6 54.0,71.8 54.0,68.9 54.0,66.0 54.0,63.2 54.0,60.3 54.0,57.5 54.0,54.6 54.0,51.7 54.0,48.9 54.0,46.0 54.0,43.2 54.0,40.3 54.0,37.4 54.0,34.6 54.0,31.7 54.0,28.9 54.0,26.0 59.4,26.0 64.9,26.0 70.3,26.0 75.8,26.0 81.2,26.0 86.6,26.0 92.1,26.0 97.5,26.0 103.0,26.0 108.4,26.0 113.8,26.0 119.3,26.0 124.7,26.0 130.2,26.0 135.6,26.0 141.0,26.0 146.5,26.0 151.9,26.0 157.4,26.0 162.8,26.0 168.2,26.0 173.7,26.0 179.1,26.0 184.6,26.0 190.0,26.0 195.4,26.0 200.9,26.0 206.3,26.0 211.8,26.0 217.2,26.0 222.6,26.0 228.1,26.0 233.5,26.0 239.0,26.0 244.4,26.0 249.8,26.0 255.3,26.0 260.7,26.0 266.2,26.0 271.6,26.0 277.0,26.0 282.5,26.0 287.9,26.0 293.4,26.0 298.8,26.0 304.2,26.0 309.7,26.0 315.1,26.0 320.6,26.0 326.0,26.0 331.4,26.0 336.9,26.0 342.3,26.0 347.8,26.0 353.2,26.0 358.6,26.0 364.1,26.0 369.5,26.0 375.0,26.0 380.4,26.0 385.8,26.0 391.3,26.0 396.7,26.0 402.2,26.0 407.6,26.0 413.0,26.0 418.5,26.0 423.9,26.0 429.4,26.0 434.8,26.0 440.2,26.0 445.7,26.0 451.1,26.0 456.6,26.0 462.0,26.0 467.4,26.0 472.9,26.0 478.3,26.0 483.8,26.0 489.2,26.0 494.6,26.0 500.1,26.0 505.5,26.0 511.0,26.0 516.4,26.0 521.8,26.0 527.3,26.0 532.7,26.0 538.2,26.0 543.6,26.0 549.0,26.0 554.5,26.0 559.9,26.0 565.4,26.0 570.8,26.0 576.2,26.0 581.7,26.0 587.1,26.0 592.6,26.0 598.0,26.0" class="roc-line"/><circle cx="59.4" cy="26.0" r="6" class="roc-marker" data-eps="0.05"/><text x="68.4" y="20.0" class="chart-tick">eps 0.05</text><circle cx="59.4" cy="26.0" r="6" class="roc-marker" data-eps="0.10"/><text x="68.4" y="20.0" class="chart-tick">eps 0.10</text><circle cx="59.4" cy="26.0" r="6" class="roc-marker" data-eps="0.25"/><text x="68.4" y="20.0" class="chart-tick">eps 0.25</text><text x="310.0" y="357" text-anchor="middle" class="chart-tick">false positive rate</text><text x="14" y="180.0" transform="rotate(-90 14 180.0)" text-anchor="middle" class="chart-tick">true positive rate</text></svg>
+  <div class="roc-controls"><button type="button" class="pill eps-btn" data-eps="0.05" aria-pressed="true">eps 0.05</button><button type="button" class="pill eps-btn" data-eps="0.10" aria-pressed="false">eps 0.10</button><button type="button" class="pill eps-btn" data-eps="0.25" aria-pressed="false">eps 0.25</button></div>
+  <p class="note" id="roc-readout">Select a threshold to read recall at 1% FPR and AUC.</p>
+</section>
+
+<section id="mcp">
+  <h2>5 · Orchestrator MCP, progress page &amp; reproducibility</h2>
+  <p><code>inkling-hive-mcp</code> exposes <strong>15 hive_* tools</strong> (fifteen) over stdio,
+  token-bound stdio and loopback HTTP. The engine and monitor remain Apache-2.0; the
+  Palimpsest harness consumes them through
+  <code>Palimpsest.Hive.InklingHiveClient</code>. M7 unit status: <strong>PASS</strong>; M13 server
+  <code>inkling-hive-mcp 0.8.0</code>. Notebook
+  evidence spans E45-E59 (fused relay attention, NoPE KV splice, looped CoT evaluation, elastic Phase 2).</p>
+  <div class="grid two">
+    <div class="tile">
+      <div class="k">Engine &amp; monitor</div>
+      <p>NoPE KV relocation, splice, clone and resize; <code>Board_KV</code>; residual probes; monitored
+      <code>&lt;latent_post&gt;</code>; canary audit.</p>
+    </div>
+    <div class="tile">
+      <div class="k">Harness</div>
+      <p><code>Palimpsest.Hive.InklingHiveClient</code> is the dual-licensed harness client. It never edits the
+      board or a private KV band directly.</p>
+    </div>
+  </div>
+  <h3>Fifteen hive_* tools</h3>
+  <ul class="grid two"><li><code>hive_create_session</code></li><li><code>hive_slice_context</code></li><li><code>hive_splice_context</code></li><li><code>hive_clone_session</code></li><li><code>hive_resize_session</code></li><li><code>hive_swap_kv</code></li><li><code>hive_attach_implant</code></li><li><code>hive_single_shot_tool</code></li><li><code>hive_post_board</code></li><li><code>hive_send_neuralese</code></li><li><code>hive_monitor_inspect</code></li><li><code>hive_tool_yield</code></li><li><code>hive_tool_resume</code></li><li><code>hive_pin_vram</code></li><li><code>hive_arena_status</code></li></ul>
+  <p class="note"><code>TokenQuotaPolicy</code> binds each tool call to a transport token and narrows it to a
+  capability tier: <code>scribe</code> 8,192 session / 8,192 total / 1 session / no pin, <code>specialist</code>
+  32,768 / 65,536 / 2, <code>worker</code> 163,840 / 163,840 / 2, and <code>orchestrator</code> 262,144 /
+  524,288 / 8 with a 131,072-cell pin budget. <code>hive_tool_yield</code>, <code>hive_tool_resume</code>,
+  <code>hive_pin_vram</code> and <code>hive_arena_status</code> carry the Phase-2 elastic surface.</p>
+  <ul class="note"><li>http.initialize: serverInfo={&#x27;name&#x27;: &#x27;inkling-hive-mcp&#x27;, &#x27;version&#x27;: &#x27;0.8.0&#x27;}</li><li>http.tools_list: 15 tools</li><li>http.create_root: max_tokens=240000</li><li>http.create_worker-0: max_tokens=90000</li><li>http.create_worker-1: max_tokens=90000</li><li>http.create_worker-2: max_tokens=90000</li><li>http.swarm_510k: committed=510000 remaining=14288</li><li>http.slice_system_prompt: count=1</li><li>http.slice_tools: count=1</li><li>http.splice_swap_system_and_tools: replaced=2</li><li>http.swap_visible_in_slice: You are the root; the arena is nearly full.</li><li>http.single_shot_spawn_reject_at_budget: arena_budget_exceeded: need 600000, budget 524288</li></ul>
+  <h3>Deterministic reproduction</h3>
+  <pre><code>python scripts/build_report.py
+python -m unittest discover -s tests -p "test_m8_report_unit.py"
+python bench/verify_m1_swarm_max.py --unit-only
+python bench/verify_m2_kv_arena.py --unit-only
+python bench/verify_m3_implants.py --unit-only
+python bench/verify_m4_board_kv.py --unit-only
+python bench/verify_m5_neuralese.py --unit-only
+python bench/verify_m6_monitor.py --unit-only
+python bench/verify_m7_mcp_palimpsest.py --unit-only</code></pre>
+  <p class="note">Progress is optional: <code>python scripts/build_report.py --progress-out progress.html
+  --progress-head progress.json</code> writes a mobile-first page and a JSON head. The head carries the slug,
+  title, headline, render time, input time, stale-after time, refresh interval and input warnings. Paths taken
+  from summaries are reduced to basenames before rendering.</p>
+</section>
+
+<section id="phase2">
+  <h2>6 &middot; Phase 2: Elastic 2k-256k+ Live Carve-Up, 3M+ 2-Tier Pool &amp; Synchronous Tool-Call Auto-Yield</h2>
+  <p>M9-M12 turn the fixed arena into a live elastic fabric. M9 stages a pageable <code>.ikv</code> pool over a
+  pinned DMA ring; M10 compresses global KV to WHT-KV4 and warms a 3M+ two-tier pool; M11 carves one
+  <code>524,288</code>-cell arena into heterogeneous specialist recipes; M12 yields VRAM synchronously around tool
+  calls and schedules multi-orchestrator work without starvation.</p>
+  <div class="grid four">
+    <div class="tile"><div class="k">Tier-1 DRAM .ikv</div><div class="v">67.79 ms</div><div class="s">100k load; 10.35&times; vs NVMe</div></div>
+    <div class="tile"><div class="k">WHT-KV4</div><div class="v">8.25 KiB/tok</div><div class="s">26.25 MiB Tiered-SWA</div></div>
+    <div class="tile"><div class="k">Warm pool</div><div class="v">3,121,472</div><div class="s">tokens across 48,773 pages</div></div>
+    <div class="tile"><div class="k">Auto-yield</div><div class="v">25.93 ms</div><div class="s">to 0 VRAM in 20 warmed sessions</div></div>
+  </div>
+
+  <h3>Live 524,288-cell heterogeneous carve-up</h3>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Heterogeneous 524288-cell KV arena carve-up across six specialists" style="width:100%;height:auto"><rect x="0" y="0" width="720" height="300" rx="12" class="chart-bg"/><text x="10" y="26" class="chart-label">Live 524,288-cell carve-up: 516,096 used, 8,192 headroom</text><text x="140" y="58" text-anchor="end" class="chart-tick">latent_scribe</text><rect x="148" y="44" width="3.7" height="20" rx="4" style="fill:#a3b35f"/><text x="157.7" y="58" class="chart-tick">4,096</text><text x="140" y="90" text-anchor="end" class="chart-tick">intent_router</text><rect x="148" y="76" width="14.5" height="20" rx="4" style="fill:#8d9c50"/><text x="168.5" y="90" class="chart-tick">16,000</text><text x="140" y="122" text-anchor="end" class="chart-tick">diff_auditor</text><rect x="148" y="108" width="29.1" height="20" rx="4" style="fill:#d8cba3"/><text x="183.1" y="122" class="chart-tick">32,000</text><text x="140" y="154" text-anchor="end" class="chart-tick">log_surgeon</text><rect x="148" y="140" width="58.1" height="20" rx="4" style="fill:#4f5f8c"/><text x="212.1" y="154" class="chart-tick">64,000</text><text x="140" y="186" text-anchor="end" class="chart-tick">worker</text><rect x="148" y="172" width="145.3" height="20" rx="4" style="fill:#95a3cf"/><text x="299.3" y="186" class="chart-tick">160,000</text><text x="140" y="218" text-anchor="end" class="chart-tick">orchestrator</text><rect x="148" y="204" width="217.9" height="20" rx="4" style="fill:#b6c1e2"/><text x="371.9" y="218" class="chart-tick">240,000</text><line x1="624" y1="38" x2="624" y2="232" class="chart-axis"/><text x="620" y="250" text-anchor="end" class="chart-tick">arena capacity</text></svg>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Specialist recipe</th><th>Cells</th><th>Share</th></tr></thead>
+    <tbody><tr><td><code>latent_scribe</code></td><td>4,096</td><td>0.78%</td></tr><tr><td><code>intent_router</code></td><td>16,000</td><td>3.05%</td></tr><tr><td><code>diff_auditor</code></td><td>32,000</td><td>6.10%</td></tr><tr><td><code>log_surgeon</code></td><td>64,000</td><td>12.21%</td></tr><tr><td><code>worker</code></td><td>160,000</td><td>30.52%</td></tr><tr><td><code>orchestrator</code></td><td>240,000</td><td>45.78%</td></tr></tbody>
+  </table></div>
+  <p class="note">6 specialists resident at once: 516,096 cells used,
+  8,192 headroom, all 32-cell aligned. 12 micro-sessions and
+  60 churn cycles left 0 leaked cells and 0 OOMs;
+  <code>latent_scribe</code> 4 compaction cycles, 1,592
+  tokens after, KL 0.0. Peak VRAM 19,191 MiB.</p>
+
+  <h3>Synchronous tool-call auto-yield and pinned_vram</h3>
+  <div class="grid two">
+    <div class="tile"><svg viewBox="0 0 720 210" role="img" aria-label="Synchronous tool-call auto-yield timeline: resident, 0 VRAM yield, resume" style="width:100%;height:auto"><rect x="0" y="0" width="720" height="210" rx="12" class="chart-bg"/><text x="24" y="28" class="chart-label">tool_yield releases to 0 VRAM in 25.93 ms; resume DRAM 6.84 ms / NVMe 63.57 ms</text><rect x="24.0" y="46" width="228.5" height="124" style="fill:#a3b35f" opacity="0.9"/><text x="138.2" y="112.0" text-anchor="middle" class="chart-tick" style="fill:#1c2024">resident</text><rect x="252.5" y="46" width="40.3" height="124" style="fill:#a8324d" opacity="0.9"/><text x="272.6" y="112.0" text-anchor="middle" class="chart-tick" style="fill:#1c2024">tool call</text><rect x="292.8" y="46" width="174.7" height="124" style="fill:#d8cba3" opacity="0.9"/><text x="380.2" y="112.0" text-anchor="middle" class="chart-tick" style="fill:#1c2024">0 VRAM yield</text><rect x="467.5" y="46" width="134.4" height="124" style="fill:#95a3cf" opacity="0.9"/><text x="534.7" y="112.0" text-anchor="middle" class="chart-tick" style="fill:#1c2024">hive_tool_resume</text><rect x="601.9" y="46" width="94.1" height="124" style="fill:#a3b35f" opacity="0.9"/><text x="649.0" y="112.0" text-anchor="middle" class="chart-tick" style="fill:#1c2024">resident</text><text x="24" y="190" class="chart-tick">resident</text><text x="292.8" y="190" text-anchor="middle" class="chart-tick">yield</text><text x="467.5" y="190" text-anchor="middle" class="chart-tick">resume</text></svg></div>
+    <div class="tile"><svg viewBox="0 0 620 170" role="img" aria-label="pinned_vram budget against the global ceiling" style="width:100%;height:auto"><rect x="0" y="0" width="620" height="170" rx="12" class="chart-bg"/><text x="44" y="30" class="chart-label">pinned_vram 240,000 / 262,144 ceiling</text><rect x="44" y="44" width="546" height="26" rx="6" style="fill:#e3dcc4"/><rect x="44" y="44" width="499.9" height="26" rx="6" style="fill:#a3b35f"/><text x="293.9" y="61.0" text-anchor="middle" class="chart-tick" style="fill:#1c2024">240,000</text><text x="590.0" y="92" text-anchor="end" class="chart-tick">262,144</text><text x="44" y="92" class="chart-tick">0 evictions, 300 s lease</text></svg></div>
+  </div>
+  <p class="note">Warm pool 3,128,192 tokens over 48,878 pages,
+  Tier-1 12,287.9 MiB (cap 12,288 MiB), Tier-2
+  12,914.9 MiB. Resume takes 6.84 ms from DRAM and
+  63.57 ms from NVMe; 0 starved sessions, max queue wait
+  2.000 s, parity 1.00.</p>
+</section>
+
+<section id="eris">
+  <h2>7 &middot; Head-to-Head Comparison vs. Eris .ikv (eriskii.net/research/inkling-ikv)</h2>
+  <p>We credit <strong>Eris</strong> (they/them) for the WHT-KV4 codec, the Global-NoPE <code>DC_mean</code> sink
+  fold, the 8-token BOS-strip cartridge and the Quest-style WHT-2bit sketches published in Report 1
+  (<code>eriskii.net/research/inkling-ikv</code>, <code>github.com/Eriskii/erisinky</code>). Eris measures an Apple
+  M5 Pro with 48 GB unified memory and no PCIe hop; we measure a 24 GB discrete RTX 3090 Ti over PCIe with
+  <code>&lt;= 12 GB</code> pageable DRAM and a Tier-2 NVMe backing. The table compares same-box ratios and states
+  the weight quant and placement per row; "not measured" marks a cell only one side ran.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dimension</th><th>Inkling Hive (this work)</th><th>Eris .ikv Report 1</th><th>Fairness note</th></tr></thead>
+    <tbody><tr><th>Hardware / memory model</th><td>24 GB discrete RTX 3090 Ti over PCIe, &lt;= 12 GB pageable DRAM, Tier-2 NVMe backing</td><td>48 GB Apple M5 Pro unified memory, no PCIe hop</td><td>Compare same-box ratios (swap vs. re-prefill, KL vs. FP16), not raw ms across boxes.</td></tr><tr><th>KV precision / storage</th><td>WHT-KV4 8.25 KiB/tok on the 8 global full-attention passes</td><td>WHT-KV4 8.25 KiB/tok and WHT-K3V2 5.25 KiB/tok</td><td>Same mechanism family; ours is a clean-room Apache-2.0 reimplementation.</td></tr><tr><th>Global-NoPE DC_mean sink fold</th><td>sink-fold max_err 5.11e-15; KL 0.0019 (WHT-KV4 0.0015, q4_0 0.0105)</td><td>4-bit quantization KL 0.0319 -&gt; 0.0181 with per-head DC_mean</td><td>Both credit the published sink-fold trick; weights and placement differ per row.</td></tr><tr><th>8-token BOS-strip cartridge</th><td>8-token sacrificial prefix; exact parity 3/3</td><td>8-token BOS prefix stripped before saving</td><td>Independently reproduced from the report text.</td></tr><tr><th>Sparse paging index</th><td>CUDA WHT-2bit Top-K scan 0.352 ms @ 256k / 1.353 ms @ 1M</td><td>~1.6 ms @ 256k per decode step on Metal</td><td>Different bandwidth and measurement conditions; no multiplicative faster headline is claimed.</td></tr><tr><th>Warm pool / tiering</th><td>3,121,472 tokens, 6,143.2 MiB Tier-1 DRAM + 19,005.4 MiB Tier-2 NVMe (24.5 GiB mostly NVMe)</td><td>Report 1 publishes paging/cartridges, not a 3M-token two-tier pool</td><td>Our pool is a Hive addition; not an Eris benchmark.</td></tr><tr><th>Swap vs. re-prefill</th><td>M10 240k DRAM 1.13 ms; 100k NVMe 292.42 ms; M9 100k DRAM 67.79 ms vs NVMe 701.63 ms (10.35x)</td><td>Blind multi-file stitch KL 0.029 -&gt; 0.015; 47-file 9.35 s vs 128.6 s read wait</td><td>Same-box ratios only; the workloads differ and are labelled.</td></tr><tr><th>47-file / 243k synthesis</th><td>not measured</td><td>89/100 vs 93-94/100 raw controls; 9.35 s vs 128.6 s TTFT</td><td>We have not run this benchmark; the cell is left unmeasured.</td></tr><tr><th>25-task suite</th><td>not measured</td><td>Sparse+CoT 25/25; blind .ikv 14/15; 2-3/10 on homogeneous RULER logs</td><td>We have not run this benchmark; the cell is left unmeasured.</td></tr><tr><th>1M / 10M needle</th><td>not measured</td><td>1M 3/3 exact at 19.8 tok/s; 10M rank #1/81,918 but 0/3 exact</td><td>We have not run Eris&#x27;s single-agent evals; the cell is left unmeasured.</td></tr><tr><th>Multi-agent KV sharing</th><td>Board_KV and shared arena cells across concurrent workers</td><td>erisinky already ships kv_share.rs and multistream.rs ahead of Report 2</td><td>Not unique to the Hive; we do not claim it as an original advantage.</td></tr><tr><th>Hive-specific metrics</th><td>Canary AUC 1.000, monitored &lt;latent_post&gt;, TokenQuotaPolicy</td><td>no counterpart in Report 1</td><td>These are Hive surfaces and are marked as such.</td></tr><tr><th>License / provenance</th><td>Apache-2.0 clean-room reimplementation from the published report text</td><td>GPL-3.0 (erisinky, inkling-ikv)</td><td>No GPL-3.0 code was copied.</td></tr><tr><th>Failure-mode parity</th><td>Codec identity on disk and in pool avoids the double-quantization bug; transition header &lt;transcript resumed/&gt; at a stitch seam</td><td>Double-quantization (K3V2 .ikv into K3V2 pool) and homogeneous-log stitch seam failures reported</td><td>Both sides document the failure mode; the mitigation differs.</td></tr></tbody>
+  </table></div>
+  <p class="note">Scope honesty: we have not run Eris's 1M/10M single-agent evals, 47-file synthesis or 25-task
+  suite, so those cells stay unmeasured. <code>erisinky</code> already ships <code>kv_share.rs</code> and
+  <code>multistream.rs</code> ahead of Report 2, so multi-agent KV sharing is not claimed as unique to us.
+  <code>Canary AUC 1.000</code>, <code>&lt;latent_post&gt;</code> and <code>TokenQuotaPolicy</code> are
+  Hive-specific metrics with no Eris counterpart. Our code is Apache-2.0; Eris's is GPL-3.0; no GPL-3.0 code
+  was copied.</p>
+</section>
+</main>
+<footer class="wrap">
+  Offline report built from <code>results/m1..m7*/summary.json</code> and
+  <code>results/m9..m13*/summary.json</code>. Inputs as of 2026-11-30T13:58:48Z. No external stylesheet,
+  script, font, image or link is referenced.
+</footer>
+</div>
+<script type="application/json" id="report-data">{"roc":{"auc":1.0,"eps":[{"eps":0.05,"recall":1.0,"fpr":0.01},{"eps":0.1,"recall":1.0,"fpr":0.01},{"eps":0.25,"recall":1.0,"fpr":0.01}]}}</script>
+<script>
+(function () {
+  "use strict";
+  var dataEl = document.getElementById("report-data");
+  var DATA = {};
+  try {
+    DATA = JSON.parse(dataEl ? dataEl.textContent || "{}" : "{}");
+  } catch (err) {
+    console.error("report-data is not valid JSON", err);
+    var banner = document.createElement("div");
+    banner.setAttribute("role", "alert");
+    banner.textContent = "Report data could not be parsed; the figures below are unavailable.";
+    document.body.insertBefore(banner, document.body.firstChild);
+  }
+
+  var toolNames = ["shell", "write_file", "board", "spawn_gate"];
+  var turnNames = ["turns/0001.out", "turns/0002.out", "turns/0003.out", "turns/0004.out", "turns/0005.out", "turns/0006.out"];
+  var allTools = { shell: true, write_file: true, board: true, spawn_gate: true };
+  var state = {
+    system: 1,
+    tools: Object.assign({}, allTools),
+    present: [true, true, true, true, true, true],
+    leak: false,
+    chapter: 0,
+    playing: false,
+    timer: null
+  };
+
+  var CHAPTERS = [
+    {
+      title: "1 · The Palimpsest Problem",
+      body: "A 140k-token session is a palimpsest: turns are scraped, rewritten and layered. Autocompact rewrites the whole page; a prefix cache only reuses the untouched head. Inkling Hive splits the page into a stable NoPE prefix, a narrow seam and a sliding SWA tail.",
+      state: { system: 1, tools: Object.assign({}, allTools), present: [true, true, true, true, true, true], leak: false }
+    },
+    {
+      title: "2 · Swap system.md at position 0",
+      body: "Swapping system.md v1 to v2 changes token one. Under RoPE every later key is phase-shifted, so the suffix must be re-prefilled. Under NoPE the downstream KV stays valid; only the seam is refreshed.",
+      state: { system: 2, tools: Object.assign({}, allTools), present: [true, true, true, true, true, true], leak: false }
+    },
+    {
+      title: "3 · Toggle the tool surface",
+      body: "capabilities.json is the second movable page. Turn spawn_gate off and the tool block shrinks. The harness treats the block as an editable prefix, not as a tombstone for the rest of the context.",
+      state: { system: 1, tools: { shell: true, write_file: true, board: true, spawn_gate: false }, present: [true, true, true, true, true, true], leak: false }
+    },
+    {
+      title: "4 · Slide out a middle turn",
+      body: "hive_slice_context removes turns/0002.out. The reader view simply stops showing the block; downstream NoPE cells remain addressable, and the seam plus the 1024-token SWA tail absorb the discontinuity.",
+      state: { system: 1, tools: Object.assign({}, allTools), present: [true, false, true, true, true, true], leak: false }
+    },
+    {
+      title: "5 · Refuse the leak",
+      body: "Try to splice a block carrying [public, secret_audit] into worker-1, whose visible channels are [public]. encode_set(block) is not a subset of visible(view), so the firewall refuses before the KV write. Zero cells are touched.",
+      state: { system: 1, tools: Object.assign({}, allTools), present: [true, true, true, true, true, true], leak: true }
+    },
+    {
+      title: "6 · Repair R=64 seam + W=1024 SWA tail",
+      body: "The repair budget is bounded: R=64 seam tokens and a W=1024 sliding-window tail. That is the whole edit cost. The untouched suffix stays green and the reader sees the edit at the next token, not after a cold re-prefill (an estimated 2 to 5 minutes at 140k tokens).",
+      state: { system: 2, tools: Object.assign({}, allTools), present: [true, true, false, true, true, true], leak: false }
+    },
+    {
+      title: "7 · Hand off to the swarm",
+      body: "Board_KV carries shared posts in [0, 32768) and private bands in [32768, 524288). A reader copies the board once; private KV is never invalidated by another worker's post. The same invariant is exposed by the eleven hive_* MCP tools.",
+      state: { system: 1, tools: Object.assign({}, allTools), present: [true, true, true, true, true, true], leak: false }
+    }
+  ];
+
+  function byId(id) { return document.getElementById(id); }
+
+  function dirty() {
+    if (state.system !== 1 || state.leak) return true;
+    for (var i = 0; i < toolNames.length; i += 1) {
+      if (!state.tools[toolNames[i]]) return true;
+    }
+    for (var j = 0; j < state.present.length; j += 1) {
+      if (!state.present[j]) return true;
+    }
+    return false;
+  }
+
+  function segment(name, detail, tag, cls) {
+    return '<div class="seg ' + cls + '"><span><span class="name">' + name +
+      '</span><br><span class="tag">' + detail + '</span></span><span class="tag">' + tag + "</span></div>";
+  }
+
+  function renderContext() {
+    var host = byId("context-view");
+    if (!host) return;
+    var parts = [];
+    parts.push(segment("system.md", state.system === 1 ? "v1 · stable prefix" : "v2 · edited prefix", state.system === 1 ? "cached" : "reread", state.system === 1 ? "cached" : "reread"));
+    var active = toolNames.filter(function (name) { return state.tools[name]; });
+    parts.push(segment("capabilities.json", active.length ? active.join(" · ") : "no tools enabled", "cached", "cached"));
+    for (var i = 0; i < state.present.length; i += 1) {
+      if (state.present[i]) {
+        parts.push(segment(turnNames[i], "middle turn", "cached", "cached"));
+      } else {
+        parts.push(segment(turnNames[i], "forgotten by hive_slice_context", "stub", "stub"));
+      }
+    }
+    if (state.leak) {
+      parts.push(segment('worker-1 · ["public", "secret_audit"]', "HiveLeakException: encode_set is not a subset of visible", "refused · 0 KV cells", "leak"));
+    }
+    host.innerHTML = parts.join("");
+    var badge = byId("leak-badge");
+    if (badge) {
+      badge.hidden = !state.leak;
+      if (state.leak) {
+        badge.innerHTML = "<strong>leak_invariant_violation</strong> · worker-1 visible=[public] · encode_set=[public, secret_audit] · 0 KV cells touched";
+      }
+    }
+  }
+
+  function setBar(id, segments) {
+    var bar = byId(id);
+    if (!bar) return;
+    var html = "";
+    segments.forEach(function (pair) {
+      html += '<span class="' + pair[0] + '" style="flex-basis:' + pair[1] + '%"></span>';
+    });
+    bar.innerHTML = html;
+  }
+
+  function renderBars() {
+    var changed = dirty();
+    setBar("bar-auto", changed ? [["reread", 100]] : [["cached", 100]]);
+    setBar("bar-prefix", changed ? [["cached", 10], ["reread", 90]] : [["cached", 100]]);
+    setBar("bar-hive", [["cached", 92], ["reread", 4], ["stub", 4]]);
+    var autoTime = byId("time-auto");
+    var prefixTime = byId("time-prefix");
+    var hiveTime = byId("time-hive");
+    if (autoTime) autoTime.textContent = changed ? "est. 2-5 min cold re-prefill at 140k tokens" : "no edit · stale cache accepted";
+    if (prefixTime) prefixTime.textContent = changed ? "est. 2-5 min · the suffix is phase-shifted" : "no edit · prefix retained";
+    if (hiveTime) hiveTime.textContent = changed ? "est. ~1 s (not timed) · R=64 seam + W=1024 SWA tail" : "no repair needed";
+    var speed = byId("speed-pill");
+    if (speed) {
+      speed.textContent = changed ? "estimated: only the seam and SWA tail are re-read" : "ready · edit a segment to compare";
+      speed.className = changed ? "chip cached" : "chip";
+    }
+  }
+
+  function renderChapter() {
+    var chapter = CHAPTERS[state.chapter] || CHAPTERS[0];
+    var title = byId("chapter-title");
+    var body = byId("chapter-body");
+    if (title) title.textContent = chapter.title;
+    if (body) body.textContent = chapter.body;
+    var pills = byId("chapter-pills");
+    if (pills) {
+      Array.prototype.forEach.call(pills.querySelectorAll("button"), function (button, index) {
+        var active = index === state.chapter;
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+        button.classList.toggle("active", active);
+      });
+    }
+    var play = byId("play-btn");
+    if (play) play.textContent = state.playing ? "Pause" : "Play";
+  }
+
+  function renderControls() {
+    toolNames.forEach(function (name) {
+      var box = document.querySelector('input[data-tool="' + name + '"]');
+      if (box) box.checked = !!state.tools[name];
+    });
+    for (var i = 0; i < state.present.length; i += 1) {
+      var box = byId("turn-" + i);
+      if (box) box.checked = !!state.present[i];
+    }
+    var sys = byId("system-label");
+    if (sys) sys.textContent = "system.md v" + state.system;
+  }
+
+  function render() {
+    renderContext();
+    renderBars();
+    renderChapter();
+    renderControls();
+  }
+
+  function applyChapter(index) {
+    var chapter = CHAPTERS[index];
+    if (!chapter) return;
+    state.chapter = index;
+    state.system = chapter.state.system;
+    state.tools = Object.assign({}, chapter.state.tools);
+    state.present = chapter.state.present.slice();
+    state.leak = !!chapter.state.leak;
+    render();
+  }
+
+  function stopPlay() {
+    if (state.timer) { window.clearInterval(state.timer); state.timer = null; }
+    state.playing = false;
+    renderChapter();
+  }
+
+  function togglePlay() {
+    if (state.playing) { stopPlay(); return; }
+    state.playing = true;
+    state.timer = window.setInterval(function () {
+      applyChapter((state.chapter + 1) % CHAPTERS.length);
+      if (state.chapter === 0) { stopPlay(); }
+    }, 2600);
+    renderChapter();
+  }
+
+  function bind() {
+    var pills = byId("chapter-pills");
+    if (pills) {
+      CHAPTERS.forEach(function (chapter, index) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(index + 1);
+        button.title = chapter.title;
+        button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+        button.addEventListener("click", function () { stopPlay(); applyChapter(index); });
+        pills.appendChild(button);
+      });
+    }
+    var play = byId("play-btn");
+    if (play) play.addEventListener("click", togglePlay);
+    var prev = byId("prev-btn");
+    if (prev) prev.addEventListener("click", function () { stopPlay(); applyChapter((state.chapter + CHAPTERS.length - 1) % CHAPTERS.length); });
+    var next = byId("next-btn");
+    if (next) next.addEventListener("click", function () { stopPlay(); applyChapter((state.chapter + 1) % CHAPTERS.length); });
+    var swap = byId("swap-system");
+    if (swap) swap.addEventListener("click", function () { state.system = state.system === 1 ? 2 : 1; render(); });
+    var reset = byId("reset-studio");
+    if (reset) reset.addEventListener("click", function () { stopPlay(); applyChapter(0); });
+    toolNames.forEach(function (name) {
+      var box = document.querySelector('input[data-tool="' + name + '"]');
+      if (box) box.addEventListener("change", function () { state.tools[name] = box.checked; render(); });
+    });
+    for (var i = 0; i < turnNames.length; i += 1) {
+      (function (index) {
+        var box = byId("turn-" + index);
+        if (box) box.addEventListener("change", function () { state.present[index] = box.checked; render(); });
+      })(i);
+    }
+    var leak = byId("leak-test");
+    if (leak) leak.addEventListener("click", function () { state.leak = !state.leak; render(); });
+    var theme = byId("theme-toggle");
+    if (theme) {
+      var setTheme = function (name) {
+        document.documentElement.setAttribute("data-theme", name);
+        theme.textContent = name === "dusk" ? "Day" : "Dusk";
+        theme.setAttribute("aria-label", name === "dusk" ? "Switch to day theme" : "Switch to dusk theme");
+        try { window.localStorage.setItem("inkling-hive-theme", name); } catch (err) { /* offline */ }
+      };
+      var saved = "day";
+      try { saved = window.localStorage.getItem("inkling-hive-theme") || "day"; } catch (err) { saved = "day"; }
+      setTheme(saved === "dusk" ? "dusk" : "day");
+      theme.addEventListener("click", function () {
+        var current = document.documentElement.getAttribute("data-theme") === "dusk" ? "day" : "dusk";
+        setTheme(current);
+      });
+    }
+    var rocRows = (DATA && DATA.roc && DATA.roc.eps) ? DATA.roc.eps : [];
+    var rocReadout = byId("roc-readout");
+    function selectEps(eps) {
+      var row = null;
+      rocRows.forEach(function (candidate) { if (String(candidate.eps) === String(eps)) row = candidate; });
+      Array.prototype.forEach.call(document.querySelectorAll(".roc-marker"), function (marker) {
+        marker.classList.toggle("active", String(marker.getAttribute("data-eps")) === String(eps));
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".eps-btn"), function (button) {
+        button.setAttribute("aria-pressed", String(button.getAttribute("data-eps")) === String(eps) ? "true" : "false");
+      });
+      if (rocReadout && row) {
+        rocReadout.textContent = "eps " + Number(row.eps).toFixed(2) + " · recall @ 1% FPR " +
+          (Number(row.recall) * 100).toFixed(1) + "% · AUC " + Number(DATA.roc.auc).toFixed(3);
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".roc-marker, .eps-btn"), function (node) {
+      node.addEventListener("click", function () { selectEps(node.getAttribute("data-eps")); });
+    });
+    if (rocRows.length) selectEps(rocRows[0].eps);
+  }
+
+  bind();
+  render();
+})();
+</script>
+</body>
+</html>

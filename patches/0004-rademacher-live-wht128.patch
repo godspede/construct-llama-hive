@@ -1,0 +1,150 @@
+Subject: [PATCH 4/5] inkling2: Rademacher-signed live 128-point WHT (D H D)
+
+SPDX-License-Identifier: Apache-2.0
+Base: llama.cpp e4f5168 + 0001 + 0002 + 0003.
+
+ggml-cuda (inkling-wht.cuh):
+- Adds opt-in compile-time SplitMix64 Rademacher signing (INKLING_LIVE_WHT_RADEMACHER=1):
+  T(x) = D H D x, with D = diag(s), s in {-1, +1}^128 (T = T^T = T^-1).
+- Fixes the unsigned Sylvester row-0 DC spike (sqrt(128) = 11.31x concentration into
+  Q4_0 block 0) with zero extra VRAM or memory bandwidth (register-only sign flips).
+- Default off (0) to preserve unsigned behavior unless INKLING_LIVE_WHT_RADEMACHER=1 is set.
+
+diff --git a/ggml/src/ggml-cuda/inkling-wht.cuh b/ggml/src/ggml-cuda/inkling-wht.cuh
+--- a/ggml/src/ggml-cuda/inkling-wht.cuh
++++ b/ggml/src/ggml-cuda/inkling-wht.cuh
+@@ -1,16 +1,11 @@
+ #pragma once
+ // SPDX-License-Identifier: Apache-2.0
+-// Clean-room 128-point Walsh-Hadamard transform for Inkling-2-Mini live KV rotation.
+-//
+-// The llama graph marks a node for this kernel with an identity GGML_OP_SCALE (scale 1, bias 0) named
+-// "__inkling_wht128__" whose src[0] is F32 with ne[0] == 128.  Each 128-float row r (any strides
+-// nb[1..3]; nb[0] must be 4) becomes  dst = H r  with H the orthonormal Sylvester Hadamard matrix
+-// (H = H^T = H^-1, entries +-1/sqrt(128)), so applying it twice gives back the input.
+-//
+-// One warp per row, four warps per block.  Lane l holds elements 4l..4l+3: two in-register butterfly
+-// stages (strides 1 and 2), then five __shfl_xor_sync stages (strides 4..64 = lane xor 1..16).
++// Clean-room 128-point Walsh-Hadamard transform for Inkling-2-Mini live KV rotation,
++// with opt-in SplitMix64 Rademacher signing (INKLING_LIVE_WHT_RADEMACHER=1):
++//   T(x) = D H D x,  D = diag(s),  s in {-1, +1}^128,  T = T^T = T^-1.
+ 
+ #include "common.cuh"
++#include <cstdlib>
+ #include <cstring>
+ 
+ #define INKLING_WHT128_NAME "__inkling_wht128__"
+@@ -22,8 +17,6 @@
+            strncmp(t->name, INKLING_WHT128_NAME, INKLING_WHT128_NAME_LEN) == 0;
+ }
+ 
+-// Inkling fusion matchers call this instead of ggml_can_fuse_subgraph so that no fused window ever
+-// absorbs a WHT marker (it is a SCALE by op but not an identity by meaning).
+ static bool ggml_cuda_inkling_window_has_wht128(const ggml_cgraph * cgraph, int i, int n) {
+     for (int k = 0; k < n && i + k < cgraph->n_nodes; ++k) {
+         if (ggml_cuda_inkling_is_wht128(cgraph->nodes[i + k])) {
+@@ -33,10 +26,19 @@
+     return false;
+ }
+ 
+-template <bool VEC>
++static int ggml_cuda_inkling_wht_rademacher() {
++    static int mode = -1;
++    if (mode < 0) {
++        const char * e = getenv("INKLING_LIVE_WHT_RADEMACHER");
++        mode = (e && atoi(e) != 0) ? 1 : 0;
++    }
++    return mode;
++}
++
++template <bool VEC, bool RADEMACHER>
+ __launch_bounds__(32 * INKLING_WHT128_WARPS, 1)
+ static __global__ void inkling_wht128_f32_kernel(
+-        const char * src, char * dst, const int64_t n_rows, // may alias (in-place): a warp loads its row first
++        const char * src, char * dst, const int64_t n_rows,
+         const int64_t ne1, const int64_t ne2,
+         const int64_t snb1, const int64_t snb2, const int64_t snb3,
+         const int64_t dnb1, const int64_t dnb2, const int64_t dnb3) {
+@@ -60,11 +62,21 @@
+         x0 = s[0]; x1 = s[1]; x2 = s[2]; x3 = s[3];
+     }
+ 
+-    // stride 1, then stride 2 (in-register)
++    unsigned int sm = 0u;
++    if constexpr (RADEMACHER) {
++        constexpr uint64_t SIGN_LO = 0xd53a14921020e1cdull;
++        constexpr uint64_t SIGN_HI = 0x9327923f37b82f9bull;
++        const uint64_t word = (lane < 16) ? SIGN_LO : SIGN_HI;
++        sm = (unsigned int) ((word >> (4 * (lane & 15))) & 0xFu);
++        if (sm & 1u) x0 = -x0;
++        if (sm & 2u) x1 = -x1;
++        if (sm & 4u) x2 = -x2;
++        if (sm & 8u) x3 = -x3;
++    }
++
+     const float a = x0 + x1, b = x0 - x1, c = x2 + x3, e = x2 - x3;
+     x0 = a + c; x1 = b + e; x2 = a - c; x3 = b - e;
+ 
+-    // strides 4, 8, 16, 32, 64 across lanes
+ #pragma unroll
+     for (int off = 1; off < 32; off <<= 1) {
+         const bool lo = (lane & off) == 0;
+@@ -79,10 +91,18 @@
+     }
+ 
+     const float k = 0.08838834764831845f; // 1/sqrt(128)
++    x0 *= k; x1 *= k; x2 *= k; x3 *= k;
++    if constexpr (RADEMACHER) {
++        if (sm & 1u) x0 = -x0;
++        if (sm & 2u) x1 = -x1;
++        if (sm & 4u) x2 = -x2;
++        if (sm & 8u) x3 = -x3;
++    }
++
+     if constexpr (VEC) {
+-        *(float4 *) d = make_float4(x0 * k, x1 * k, x2 * k, x3 * k);
++        *(float4 *) d = make_float4(x0, x1, x2, x3);
+     } else {
+-        d[0] = x0 * k; d[1] = x1 * k; d[2] = x2 * k; d[3] = x3 * k;
++        d[0] = x0; d[1] = x1; d[2] = x2; d[3] = x3;
+     }
+ }
+ 
+@@ -100,17 +120,30 @@
+     const bool vec = ((uintptr_t) src->data % 16 == 0) && ((uintptr_t) dst->data % 16 == 0) &&
+                      src->nb[1] % 16 == 0 && src->nb[2] % 16 == 0 && src->nb[3] % 16 == 0 &&
+                      dst->nb[1] % 16 == 0 && dst->nb[2] % 16 == 0 && dst->nb[3] % 16 == 0;
++    const bool rad = ggml_cuda_inkling_wht_rademacher() != 0;
+     const dim3 block(32, INKLING_WHT128_WARPS, 1);
+     const dim3 grid((unsigned) ((n_rows + INKLING_WHT128_WARPS - 1) / INKLING_WHT128_WARPS), 1, 1);
+     cudaStream_t stream = ctx.stream();
+-    if (vec) {
+-        inkling_wht128_f32_kernel<true><<<grid, block, 0, stream>>>(
+-            (const char *) src->data, (char *) dst->data, n_rows, src->ne[1], src->ne[2],
+-            src->nb[1], src->nb[2], src->nb[3], dst->nb[1], dst->nb[2], dst->nb[3]);
++    if (rad) {
++        if (vec) {
++            inkling_wht128_f32_kernel<true, true><<<grid, block, 0, stream>>>(
++                (const char *) src->data, (char *) dst->data, n_rows, src->ne[1], src->ne[2],
++                src->nb[1], src->nb[2], src->nb[3], dst->nb[1], dst->nb[2], dst->nb[3]);
++        } else {
++            inkling_wht128_f32_kernel<false, true><<<grid, block, 0, stream>>>(
++                (const char *) src->data, (char *) dst->data, n_rows, src->ne[1], src->ne[2],
++                src->nb[1], src->nb[2], src->nb[3], dst->nb[1], dst->nb[2], dst->nb[3]);
++        }
+     } else {
+-        inkling_wht128_f32_kernel<false><<<grid, block, 0, stream>>>(
+-            (const char *) src->data, (char *) dst->data, n_rows, src->ne[1], src->ne[2],
+-            src->nb[1], src->nb[2], src->nb[3], dst->nb[1], dst->nb[2], dst->nb[3]);
++        if (vec) {
++            inkling_wht128_f32_kernel<true, false><<<grid, block, 0, stream>>>(
++                (const char *) src->data, (char *) dst->data, n_rows, src->ne[1], src->ne[2],
++                src->nb[1], src->nb[2], src->nb[3], dst->nb[1], dst->nb[2], dst->nb[3]);
++        } else {
++            inkling_wht128_f32_kernel<false, false><<<grid, block, 0, stream>>>(
++                (const char *) src->data, (char *) dst->data, n_rows, src->ne[1], src->ne[2],
++                src->nb[1], src->nb[2], src->nb[3], dst->nb[1], dst->nb[2], dst->nb[3]);
++        }
+     }
+     CUDA_CHECK(cudaGetLastError());
+ }

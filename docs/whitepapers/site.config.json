@@ -1,0 +1,25 @@
+{
+  "series": "Inkling Hive",
+  "author": "Zack Frank",
+  "series_tagline": "Measured notes from one RTX 3090 Ti",
+  "github_repo_url": "https://github.com/godspede/construct-llama-hive",
+  "home_index_url": "../index.html#index",
+  "site_base_url": "https://famelos.com",
+  "series_path": "/inkling-hive/",
+  "og_image_path": "/og-image.1e15dbde.jpg",
+  "github_ref": "main",
+  "palimpsest_article_url": null,
+  "palimpsest_article_title": "Palimpsest: live context surgery",
+  "hardware": "1x RTX 3090 Ti 24 GB",
+  "papers": [
+    {
+      "slug": "inkling-hive-complete",
+      "headline": "Inkling 2 Mini: 92.6 tok/s, 448k Live, 3.12M Warm on an RTX 3090 Ti",
+      "short": "92.6 tok/s, 448k Live & 3.12M Warm",
+      "teaser": "Every optimization measured on Inkling 2 Mini on one 24 GB RTX 3090 Ti: CUDA kernel fusions (92.6 tok/s), streaming GGUF re-quantization, 448k all-GPU and 786k offloaded context, sub-100 ms hot-swap, WHT-KV4 compression, a 3.12M-token warm pool, and multi-agent KV primitives.",
+      "mark": "khaki"
+    }
+  ],
+  "default_theme": "day",
+  "standalone": true
+}

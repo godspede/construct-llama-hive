@@ -1,0 +1,149 @@
+{
+  "schema": "e56_wht_sparse_proof/v1",
+  "passed": false,
+  "synthetic": false,
+  "model": "Inkling-2-Mini-IQ4_NL.gguf",
+  "n_prompt_tokens": 1993,
+  "global_passes": {
+    "kv_bytes_per_token": 8448,
+    "kv_kib_per_token": 8.25,
+    "passes": 8
+  },
+  "tiered_swa": {
+    "fp16_bytes": 167772160,
+    "inner": 256,
+    "outer": 768,
+    "passes": 40,
+    "payload_bytes": 27525120,
+    "payload_mib": 26.25,
+    "q4_0_padded_bytes": 197132288,
+    "window": 1024
+  },
+  "page_scan": {
+    "1m": {
+      "cpu_scaled": false,
+      "cuda": true,
+      "ms": 1.3598719835281372,
+      "needle_rank": {
+        "10": 1,
+        "50": 1,
+        "90": 1
+      },
+      "page_tokens": 128,
+      "pages": 8192,
+      "pages_requested": 8192,
+      "selected_pages": 18
+    },
+    "256k": {
+      "cpu_scaled": false,
+      "cuda": true,
+      "ms": 0.35123199224472046,
+      "needle_rank": {
+        "10": 1,
+        "50": 1,
+        "90": 1
+      },
+      "page_tokens": 64,
+      "pages": 4096,
+      "pages_requested": 4096,
+      "selected_pages": 26
+    },
+    "q_dim": 128,
+    "q_heads": 24
+  },
+  "capture": {
+    "have_sink": true,
+    "kv_heads": 8,
+    "n_tokens": 1993,
+    "q_heads": 24
+  },
+  "variants": [
+    {
+      "attention_cosine": 0.9992850977286794,
+      "attention_mse": 0.0009601019008292985,
+      "bytes_per_vec": 72,
+      "logits_measured": true,
+      "name": "q4_0",
+      "output_logit_kl": 0.07852478722368625,
+      "top1_match": true,
+      "top1_token": 198
+    },
+    {
+      "attention_cosine": 0.9997127663383223,
+      "attention_mse": 0.00038799245028457626,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_kv4",
+      "output_logit_kl": 0.1445752426823727,
+      "top1_match": false,
+      "top1_token": 198287
+    },
+    {
+      "attention_cosine": 0.9997283378003701,
+      "attention_mse": 0.0003614910835862098,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_kv4_dc",
+      "output_logit_kl": 0.3146552944240493,
+      "top1_match": false,
+      "top1_token": 198287
+    },
+    {
+      "attention_cosine": 0.9935145614703177,
+      "attention_mse": 0.008979441423380174,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_tiered_swa",
+      "output_logit_kl": 0.14097116016888234,
+      "top1_match": true,
+      "top1_token": 198
+    }
+  ],
+  "gates": [
+    {
+      "name": "global_wht_kv4_8_25_kib",
+      "ok": true,
+      "detail": "8448 B/tok (8.25 KiB/tok vs 9.00 KiB Q4_0 / 32.00 KiB FP16)"
+    },
+    {
+      "name": "tiered_swa_26_25_mib",
+      "ok": true,
+      "detail": "26.25 MiB vs 160.0 MiB FP16 (6.10x) / 188.0 MiB padded Q4_0 (7.16x)"
+    },
+    {
+      "name": "page_scan_256k_rank1_fast",
+      "ok": true,
+      "detail": "cuda=True 0.351 ms ranks={'10': 1, '50': 1, '90': 1}"
+    },
+    {
+      "name": "page_scan_1m_rank1_fast",
+      "ok": true,
+      "detail": "cuda=True 1.360 ms ranks={'10': 1, '50': 1, '90': 1}"
+    },
+    {
+      "name": "capture_sink_and_tokens",
+      "ok": true,
+      "detail": "n_tokens=1993 have_sink=True"
+    },
+    {
+      "name": "dc_mean_improves_over_plain_wht_kv4",
+      "ok": false,
+      "detail": "attn_mse 0.000388->0.000361, logit_kl 0.14458->0.31466"
+    },
+    {
+      "name": "wht_kv4_dc_high_fidelity",
+      "ok": false,
+      "detail": "cos=0.99973 mse=0.000361<q4_0(0.000960) logit_kl=0.31466 (q4_0=0.07852) top1_match=False"
+    },
+    {
+      "name": "tiered_swa_high_fidelity",
+      "ok": true,
+      "detail": "cos=0.99351 logit_kl=0.14097 top1_match=True"
+    },
+    {
+      "name": "vram_within_cap",
+      "ok": true,
+      "detail": "post_run_vram_mib=1923 <= 22323"
+    }
+  ]
+}

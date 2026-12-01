@@ -1,0 +1,137 @@
+{
+  "schema": "e55_ram_ikv/v1",
+  "peak_vram_mib": 22647,
+  "cold_moe_layers_cpu": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "legacy_cold_moe_layers_cpu": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "ab_tokens": 8638,
+  "legacy_prefill_tps": 557.16,
+  "prelude_coda_prefill_tps": 475.0,
+  "prelude_coda_prefill_speedup": 0.8525,
+  "legacy_decode_tps": 25.94,
+  "prelude_coda_decode_tps": 32.04,
+  "prelude_coda_decode_speedup": 1.2349,
+  "ram_pinned_supported": true,
+  "ram_32k_tokens": 32417,
+  "ram_32k_bytes": 350178520,
+  "ram_32k_save_ms": 22.32,
+  "ram_32k_load_ms": 16.84,
+  "ram_32k_warm_ttft_ms": 16.96,
+  "ram_100k_tokens": 100056,
+  "ram_100k_bytes": 974351212,
+  "nvme_100k_save_ms": 853.79,
+  "nvme_100k_load_ms": 582.18,
+  "ram_100k_save_ms": 64.69,
+  "ram_100k_load_ms": 48.24,
+  "ram_100k_warm_ttft_ms": 48.41,
+  "ram_100k_speedup_vs_nvme": 12.07,
+  "swap_parity": 0.0,
+  "ctrl_32k_exact_match": false,
+  "needle_32k_text": "COBALT\nThe primary calibration codeword for station",
+  "needle_100k_text": "VERMILION\nThe user is asking a factual question",
+  "bos_strip_tokens_removed": 8,
+  "bos_strip_cartridge_tokens": 5327,
+  "bos_strip_needle_hit": true,
+  "bos_strip_needle_text": "OBSIDIAN\nQuestion: What is the primary calibration code",
+  "ram_stats": {
+    "cap_bytes": 5368709120,
+    "entries": 3,
+    "evictions": 0,
+    "hits": 3,
+    "misses": 0,
+    "ok": true,
+    "op": "ram_stats",
+    "pinned_supported": true,
+    "used_bytes": 1424721732
+  },
+  "lru_stats": {
+    "cap_bytes": 838860800,
+    "entries": 2,
+    "evictions": 1,
+    "hits": 0,
+    "misses": 0,
+    "ok": true,
+    "op": "ram_stats",
+    "pinned_supported": true,
+    "used_bytes": 700357040
+  },
+  "lru_cap_respected": true,
+  "checks": [
+    {
+      "name": "peak_vram_mib",
+      "ok": false,
+      "detail": "22647 <= 22323"
+    },
+    {
+      "name": "prelude_coda_only",
+      "ok": true,
+      "detail": "cold_layers=[0, 1, 2, 3, 4, 5, 18, 19, 20, 21, 22, 23]"
+    },
+    {
+      "name": "prelude_coda_decode_speedup",
+      "ok": true,
+      "detail": "1.235x >= 1.05x"
+    },
+    {
+      "name": "ram_pinned_supported",
+      "ok": true,
+      "detail": "pinned=True"
+    },
+    {
+      "name": "ram_32k_load_ms",
+      "ok": true,
+      "detail": "16.84 ms <= 120.0 ms"
+    },
+    {
+      "name": "ram_100k_load_ms",
+      "ok": true,
+      "detail": "48.24 ms <= 250.0 ms"
+    },
+    {
+      "name": "ram_100k_speedup_vs_nvme",
+      "ok": true,
+      "detail": "12.07x >= 2.0x"
+    },
+    {
+      "name": "swap_parity",
+      "ok": false,
+      "detail": "0.0000 == 1.0"
+    },
+    {
+      "name": "bos_strip_cartridge",
+      "ok": true,
+      "detail": "bos_strip_needle_hit=True"
+    },
+    {
+      "name": "lru_cap_respected",
+      "ok": true,
+      "detail": "lru_cap_respected=True"
+    }
+  ],
+  "passed": false
+}

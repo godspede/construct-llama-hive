@@ -1,0 +1,199 @@
+diff --git a/a/src/llama-graph.h b/b/src/llama-graph.h
+index 116b713..e1dce7e 100644
+--- a/a/src/llama-graph.h
++++ b/b/src/llama-graph.h
+@@ -1094,6 +1094,9 @@ struct llm_graph_context {
+ 
+     const llama_prec_policy & prec_policy;
+ 
++    // relay: while true, build_lora_mm and build_lora_mm_id skip every loaded LoRA (set per pass by inkling2-loop.cpp, RELAY_LORA=1)
++    mutable bool lora_off = false;
++
+     const int64_t n_embd;
+     const int64_t n_layer;
+     const int64_t n_layer_nextn;
+diff --git a/a/src/llama-graph.cpp b/b/src/llama-graph.cpp
+index 1bd3f8d..90e22b1 100644
+--- a/a/src/llama-graph.cpp
++++ b/b/src/llama-graph.cpp
+@@ -1829,6 +1829,10 @@ ggml_tensor * llm_graph_context::build_lora_mm(
+         res = ggml_mul(ctx0, res, w_s);
+     }
+ 
++    if (lora_off) {
++        return res;   // relay: the adapter is off on this pass
++    }
++
+     for (const auto & lora : *loras) {
+         llama_adapter_lora_weight * lw = lora.first->get_weight(w);
+         if (lw == nullptr) {
+@@ -1917,6 +1921,10 @@ ggml_tensor * llm_graph_context::build_lora_mm_id(
+         s = ggml_get_rows(ctx0, s, ids);
+         res = ggml_mul(ctx0, res, s);
+     }
++    if (lora_off) {
++        return res;   // relay: the adapter is off on this pass
++    }
++
+     for (const auto & lora : *loras) {
+         llama_adapter_lora_weight * lw = lora.first->get_weight(w);
+         if (lw == nullptr) {
+diff --git a/a/src/models/models.h b/b/src/models/models.h
+index a95ab2a..56400a8 100644
+--- a/a/src/models/models.h
++++ b/b/src/models/models.h
+@@ -2534,6 +2534,7 @@ struct llama_model_inkling2 : public llama_model_base {
+         // loopmsg: MSG_ABLATE (msg_kind 0 stock, 1 off, 2 scale, 3 swap; msg_scale for scale) and MSGSTAT (msg_stat).
+         // mix() leaves its softmax in msg_last_scores; control() appends 4 [1, n_tokens] statistics (forget mean, gain mean,
+         // share of |gain| > 0.5, |gain*message| / |h|) to msg_gate_stats when msg_stat is set. Stock: no op is added.
++        // relay: msg_kind 4 = MSG_ABLATE=relay:t (msg_scale holds t), 5 = MSG_ABLATE=flag (FLAG_FILE); both act on the middle passes only
+         int   msg_kind  = 0;
+         float msg_scale = 1.0f;
+         bool  msg_stat  = false;
+diff --git a/a/src/models/inkling2-loop.cpp b/b/src/models/inkling2-loop.cpp
+index 2688658..e270616 100644
+--- a/a/src/models/inkling2-loop.cpp
++++ b/b/src/models/inkling2-loop.cpp
+@@ -1,5 +1,6 @@
+ #include "models.h"
+ 
++#include <algorithm>
+ #include <cstdlib>
+ #include <cstdio>
+ #include <climits>
+@@ -34,6 +35,18 @@ struct edge_input : public llm_graph_input_i {
+     bool can_reuse(const llm_graph_params &) override { return false; }
+ };
+ 
++// relay: FLAG_FILE=<file.f32>, the pass flag [n_core][LOOP_CTRL_COUNT][n_embd] little-endian f32, layer-major, then input (q, k, v, ffn),
++// then hidden. One graph input holds all of it; each middle pass subtracts its layer's [LOOP_CTRL_COUNT, n_embd] slice from the message.
++struct relay_flag_input : public llm_graph_input_i {
++    ggml_tensor * vec = nullptr;   // ggml [n_embd, LOOP_CTRL_COUNT, n_core]
++    std::vector<float> data;
++
++    void set_input(const llama_ubatch *) override {
++        ggml_backend_tensor_set(vec, data.data(), 0, data.size()*sizeof(float));
++    }
++    bool can_reuse(const llm_graph_params &) override { return false; }
++};
++
+ int llama_model_inkling2_loop::layer_phys(int il) const {
+     return il < n_phys ? il : core_start + (il - n_phys) % (core_end - core_start);
+ }
+@@ -59,12 +72,33 @@ void llama_model_inkling2_loop::load_arch_hparams(llama_model_loader & ml) {
+     // Unset, or equal to the trained count, is a no-op. Fewer passes need fewer cache slots.
+     if (const char * lp = getenv("LOOP_PASSES")) {
+         const long k = atol(lp);
+-        // one pass past the trained count is allowed: it needs one more set of cache slots and reuses the per-layer loop weights
+-        if (k < 1 || k > (long) n_passes + 1) {
+-            throw std::runtime_error(format("inkling2_loop: LOOP_PASSES=%s outside 1..%u", lp, n_passes + 1));
++        // passes past the trained count are allowed (relay: up to 6): each needs one more set of cache slots and reuses the per-layer loop weights
++        const long k_max = std::max((long) n_passes + 1, 6L);
++        if (k < 1 || k > k_max) {
++            throw std::runtime_error(format("inkling2_loop: LOOP_PASSES=%s outside 1..%ld", lp, k_max));
+         }
+         n_passes = (uint32_t) k;
+     }
++    // relay: log each mode once, at load. A middle pass is 2 <= pass < n_passes - 1 (0-based), so at 3 passes there is none and
++    // RELAY_LORA, MSG_ABLATE=flag and MSG_ABLATE=relay:t add nothing to the graph.
++    {
++        const char * rl = getenv("RELAY_LORA");
++        const char * ma = getenv("MSG_ABLATE");
++        const bool   mid = n_passes >= 4;
++        if (rl && atoi(rl) == 1) {
++            LLAMA_LOG_INFO("relay_lora: on (adapter only on passes 2..%d of %u; %s)\n", (int) n_passes - 2, n_passes,
++                    mid ? "active" : "no middle pass at this loop count: the adapter is off everywhere");
++        }
++        if (ma && strcmp(ma, "flag") == 0) {
++            const char * ff = getenv("FLAG_FILE");
++            LLAMA_LOG_INFO("relay_flag: on (FLAG_FILE=%s; subtracted from the message of passes 2..%d of %u; %s)\n", ff ? ff : "(unset)",
++                    (int) n_passes - 2, n_passes, mid ? "active" : "no-op at this loop count");
++        } else if (ma && strncmp(ma, "relay:", 6) == 0) {
++            LLAMA_LOG_INFO("relay_blend: on (t=%g; message = cache + t*(message - cache) on passes 2..%d of %u; %s)\n", atof(ma + 6),
++                    (int) n_passes - 2, n_passes, mid ? "active" : "no-op at this loop count");
++        }
++        LLAMA_LOG_INFO("relay_passes: %u\n", n_passes);
++    }
+     const size_t n_slot = n_phys + (size_t) (n_passes - 1)*(core_end - core_start);
+     if (n_slot > LLAMA_MAX_LAYERS) {
+         throw std::runtime_error(format("inkling2_loop: %zu cache slots exceed the maximum of %d", n_slot, LLAMA_MAX_LAYERS));
+@@ -122,6 +156,8 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+     const int start = m.core_start;
+     const int end   = m.core_end;
+ 
++    // relay: with RELAY_LORA=1 a loaded LoRA is off here (prelude), on the middle passes only, and off again for the last pass and the coda
++    lora_off = getenv("RELAY_LORA") && atoi(getenv("RELAY_LORA")) == 1;
+     auto * cur = build_inputs();
+     std::vector<ggml_tensor *> blocks;
+     for (int il = 0; il < start; ++il) {
+@@ -204,9 +240,37 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+         } else if (s.rfind("scale:", 0) == 0 && s.size() > 6) {
+             msg_kind  = 2;
+             msg_scale = (float) atof(s.c_str() + 6);
++        } else if (s == "flag") {
++            msg_kind = 5;
++        } else if (s.rfind("relay:", 0) == 0 && s.size() > 6) {
++            msg_kind  = 4;
++            msg_scale = (float) atof(s.c_str() + 6);
+         } else if (!s.empty()) {
+-            throw std::runtime_error(format("inkling2_loop: MSG_ABLATE=%s must be off, scale:<s> or swap", ma));
++            throw std::runtime_error(format("inkling2_loop: MSG_ABLATE=%s must be off, scale:<s>, swap, flag or relay:<t>", ma));
++        }
++    }
++    // relay: RELAY_LORA=1 turns a loaded LoRA on only for the middle passes; flag/blend edit only the message those passes read
++    const bool relay_lora = getenv("RELAY_LORA") && atoi(getenv("RELAY_LORA")) == 1;
++    const int  n_core     = end - start;
++    relay_flag_input * relay_flag = nullptr;
++    if (msg_kind == 5 && m.n_passes >= 4) {
++        const char * ff = getenv("FLAG_FILE");
++        if (!ff) {
++            throw std::runtime_error("inkling2_loop: MSG_ABLATE=flag needs FLAG_FILE=<file.f32>");
++        }
++        auto inp = std::make_unique<relay_flag_input>();
++        const size_t n = (size_t) n_core*LOOP_CTRL_COUNT*n_embd;
++        inp->data.resize(n);
++        FILE * fh = fopen(ff, "rb");
++        if (!fh || fread(inp->data.data(), sizeof(float), n, fh) != n) {
++            if (fh) { fclose(fh); }
++            throw std::runtime_error(format("inkling2_loop: FLAG_FILE %s must hold %d x %d x %d floats", ff, n_core, (int) LOOP_CTRL_COUNT, (int) n_embd));
+         }
++        fclose(fh);
++        inp->vec = ggml_new_tensor_3d(ctx0, GGML_TYPE_F32, n_embd, LOOP_CTRL_COUNT, n_core);
++        ggml_set_input(inp->vec);
++        relay_flag = inp.get();
++        res->add_input(std::move(inp));
+     }
+     msg_stat = getenv("MSGSTAT") != nullptr;
+     // MSGLENS=1 (with STATEDUMP): also dump the q,k,v,mlp messages of layers 6, 11, 17 on passes 2, 3 and the would-be pass 4 at the selected positions
+@@ -215,6 +279,10 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+     std::vector<std::pair<ggml_tensor *, ggml_tensor *>> msg_cache;   // per looped layer: (message, softmax) of pass 2, for swap
+     std::vector<ggml_tensor *> msg_rows;                              // MSGSTAT: one [W, n_tokens] row block per (pass, layer)
+     for (uint32_t pass = 0; pass < m.n_passes; ++pass) {
++        const bool relay_mid = pass >= 2 && pass + 1 < m.n_passes;   // a middle pass, counting from 0; none at 3 passes
++        if (relay_lora) {
++            lora_off = !relay_mid;
++        }
+         if (pass == 1 && loopcd_w != 0.0f) {
+             h1      = cur;
+             blocks1 = blocks;
+@@ -243,9 +311,19 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+             } else {
+                 msgs = mix(bank, bank_out, loop.msg_query);
+                 scs  = msg_last_scores;
+-                if (msg_kind == 3 && pass == 1) {
++                if ((msg_kind == 3 || msg_kind == 4) && pass == 1) {
+                     msg_cache.emplace_back(msgs, scs);
+                 }
++                if (relay_mid && msg_kind == 4 && (size_t) (ip - start) < msg_cache.size()) {
++                    // blend: the message pass 1 built (what pass 2 read) + t*(this pass's fresh message - that one); t = 0 is the wire
++                    ggml_tensor * base = msg_cache[ip - start].first;
++                    msgs = ggml_add(ctx0, base, ggml_scale(ctx0, ggml_sub(ctx0, msgs, base), msg_scale));
++                } else if (relay_mid && msg_kind == 5 && relay_flag) {
++                    // flag: the message minus the pass flag of this layer ([n_embd, LOOP_CTRL_COUNT, 1], broadcast over the tokens)
++                    ggml_tensor * f = ggml_view_3d(ctx0, relay_flag->vec, n_embd, LOOP_CTRL_COUNT, 1, relay_flag->vec->nb[1],
++                            relay_flag->vec->nb[2], (size_t) (ip - start)*relay_flag->vec->nb[2]);
++                    msgs = ggml_sub(ctx0, msgs, f);
++                }
+             }
+             if ((msg_stat || msg_lens) && pass >= 1 && pass <= 3) {
+                 msg_by_pass[pass - 1].push_back(msgs);

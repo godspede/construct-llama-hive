@@ -1,0 +1,93 @@
+{
+  "model": "Inkling-2-Mini-IQ4_NL.gguf (shipped)",
+  "gpu": "RTX 3090 Ti (24 GB, sm_86)",
+  "patch": "patches/0004-rademacher-live-wht128.patch (atop 0001-0003)",
+  "mode": "bit-exact (GGML_CUDA_INKLING_EXACT_ATTNRES=1, INKLING_LIVE_WHT_RADEMACHER=1)",
+  "reference": "stock FP16 KV (kl_stock_f16, 10 fixed prompts x 16 greedy steps)",
+  "arms": {
+    "a3_swa_f16_base_q4_0_wht_global_rad": {
+      "swa_kv": "f16",
+      "global_kv": "q4_0",
+      "live_wht_kv": "global",
+      "rademacher": true,
+      "raw_json": "a3_swa_f16_base_q4_0_wht_global_rad.json",
+      "n_prompts": 10,
+      "top1_match": 10,
+      "gen16_exact": 10,
+      "tok_match": 160,
+      "tok_total": 160,
+      "kl_mean": 0.002347733192436189,
+      "kl_max": 0.00801516181984583,
+      "kl_max_prompt_idx": 6,
+      "max_abs_dl": 2.118863582611084,
+      "per_prompt_kl": [
+        0.002161515876384172,
+        3.6371118109676514e-05,
+        0.0027053400844481695,
+        0.0019913089343985106,
+        0.0004027251406871473,
+        0.0011312387920206163,
+        0.00801516181984583,
+        0.005434252738792691,
+        0.0010522536475226878,
+        0.0005471637721523918
+      ]
+    },
+    "a5_all_q4_0_wht_all_rad": {
+      "swa_kv": "q4_0",
+      "global_kv": "q4_0",
+      "live_wht_kv": "all",
+      "rademacher": true,
+      "raw_json": "a5_all_q4_0_wht_all_rad.json",
+      "n_prompts": 10,
+      "top1_match": 10,
+      "gen16_exact": 8,
+      "tok_match": 137,
+      "tok_total": 160,
+      "kl_mean": 0.004522872480415172,
+      "kl_max": 0.020640687604623505,
+      "kl_max_prompt_idx": 7,
+      "max_abs_dl": 2.9356679916381836,
+      "per_prompt_kl": [
+        0.0028044646693595743,
+        0.0005260439924932729,
+        0.00829502668910281,
+        0.001089034091396335,
+        0.0010061708230259753,
+        0.00015801894946849515,
+        0.008501670501255061,
+        0.020640687604623505,
+        0.0016166125757842605,
+        0.0005909949076424371
+      ]
+    },
+    "f16_wht_all_rad": {
+      "swa_kv": "f16",
+      "global_kv": "f16",
+      "live_wht_kv": "all",
+      "rademacher": true,
+      "raw_json": "f16_wht_all_rad.json",
+      "n_prompts": 10,
+      "top1_match": 10,
+      "gen16_exact": 9,
+      "tok_match": 151,
+      "tok_total": 160,
+      "kl_mean": 0.0036664236634477666,
+      "kl_max": 0.021008594768968172,
+      "kl_max_prompt_idx": 6,
+      "max_abs_dl": 1.8308815956115723,
+      "per_prompt_kl": [
+        0.0007245268275892901,
+        1.869911205839057e-05,
+        0.0025458244990736673,
+        0.0032010039953411246,
+        0.00015962848554485626,
+        0.002230363631402738,
+        0.021008594768968172,
+        0.006494411118694931,
+        0.00013984805661376465,
+        0.00014133613919072502
+      ]
+    }
+  }
+}

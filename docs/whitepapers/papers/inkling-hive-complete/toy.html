@@ -1,0 +1,115 @@
+<div class="band" id="fig-codec">
+  <div>
+    <h2 class="fig-title">Codec head to head</h2>
+    <p class="fig-sub">Real key and value activations captured from Inkling 2 Mini: {{v:m10.capture_tokens|plain}} captured tokens of one {{v:m10.n_prompt_tokens|plain}}-token prompt. KL is output-logit divergence from the FP16 reference, lower is better. Pick a row to drive the chart.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Codec head to head, measured">
+    <table class="h2h" id="codec-table">
+      <thead><tr><th scope="col">Codec</th><th scope="col" class="num">Size</th><th scope="col" class="num">Logit KL</th></tr></thead>
+      <tbody>
+        <tr data-codec="fp16"><th scope="row"><label><input type="radio" name="codec" value="fp16"> FP16 <small>uncompressed reference</small></label></th><td class="num">{{v:fp16.kib_per_tok}}<small>{{v:fp16.bytes_per_vec}} per vector</small></td><td class="num">reference</td></tr>
+        <tr data-codec="q4_0"><th scope="row"><label><input type="radio" name="codec" value="q4_0"> Q4_0 <small>one scale per 32 dims</small></label></th><td class="num">{{v:m10.q4_0.kib_per_tok}}<small>{{v:m10.q4_0.bytes_per_vec}} per vector</small></td><td class="num bad">{{v:m10.q4_0.kl}}<small>baseline</small></td></tr>
+        <tr data-codec="wht_kv4"><th scope="row"><label><input type="radio" name="codec" value="wht_kv4" checked> WHT-KV4 <small>rotate, then 4-bit</small></label></th><td class="num">{{v:m10.wht_kv4.kib_per_tok}}<small>{{v:m10.wht_kv4.bytes_per_vec}} per vector</small></td><td class="num win">{{v:m10.wht_kv4.kl}}<small>{{v:m10.wht_kv4.kl_ratio}} lower</small></td></tr>
+        <tr data-codec="wht_kv4_dc"><th scope="row"><label><input type="radio" name="codec" value="wht_kv4_dc"> + DC_mean <small>channel mean in the sink</small></label></th><td class="num">{{v:m10.wht_kv4_dc.kib_per_tok}}<small>{{v:m10.wht_kv4_dc.bytes_per_vec}} per vector</small></td><td class="num">{{v:m10.wht_kv4_dc.kl}}<small>{{v:m10.wht_kv4_dc.kl_ratio}} lower</small></td></tr>
+        <tr data-codec="wht_tiered_swa"><th scope="row"><label><input type="radio" name="codec" value="wht_tiered_swa"> + Tiered-SWA <small>2-bit far local window</small></label></th><td class="num">{{v:m10.wht_tiered_swa.kib_per_tok}}<small>{{v:m10.wht_tiered_swa.bytes_per_vec}} per vector</small></td><td class="num">{{v:m10.wht_tiered_swa.kl}}<small>{{v:m10.wht_tiered_swa.kl_ratio}} lower</small></td></tr>
+        <tr data-codec="wht_combined"><th scope="row"><label><input type="radio" name="codec" value="wht_combined"> Combined <small>DC_mean and Tiered-SWA</small></label></th><td class="num">{{v:m10.wht_combined.kib_per_tok}}<small>{{v:m10.wht_combined.bytes_per_vec}} per vector</small></td><td class="num">{{v:m10.wht_combined.kl}}<small>{{v:m10.wht_combined.kl_ratio}} lower</small></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fig-note">One prompt, so this is a single comparison, not a distribution. All five variants kept the FP16 top-1 token. DC_mean lowered reconstruction error ({{v:m10.wht_kv4_dc.mse|plain}} against {{v:m10.wht_kv4.mse|plain}} MSE) and did not lower logit KL.</p>
+  </div>
+  <div class="ill-panel">
+    <h2 class="fig-title">What a 4-bit quantizer sees <span class="tagline ill">illustrative</span></h2>
+    <p class="fig-sub">A synthetic 128-dimension vector with three outlier dimensions, built in your browser. Not model data. <span id="ill-what"></span></p>
+    <div class="ctl no-print">
+      <label for="ill-out">Outlier strength</label>
+      <input type="range" id="ill-out" min="0" max="20" step="1" value="12">
+      <output id="ill-out-v" for="ill-out">12×</output>
+      <button type="button" class="pbtn" id="ill-new">New vector</button>
+    </div>
+    <figure class="ill-fig">
+      <svg id="ill-a" viewBox="0 0 520 172" role="img" aria-labelledby="ill-a-t"><title id="ill-a-t">Input to the quantizer</title></svg>
+      <svg id="ill-b" viewBox="0 0 520 122" role="img" aria-labelledby="ill-b-t"><title id="ill-b-t">Reconstruction error per dimension</title></svg>
+    </figure>
+    <dl class="ill-read" aria-live="polite">
+      <div><dt>Peak ÷ RMS at the quantizer</dt><dd id="ill-crest">–</dd></div>
+      <div><dt>RMS error, this codec</dt><dd id="ill-rms">–</dd></div>
+      <div><dt>RMS error, Q4_0</dt><dd id="ill-rms-q4">–</dd></div>
+    </dl>
+    <p class="fig-note" id="ill-note">The sketch uses a plain uniform 4-bit quantizer. The measured codec uses trained Lloyd-Max codebooks, so the sketch shows the mechanism and the table carries the result.</p>
+  </div>
+</div>
+
+<!-- intro-more -->
+
+<div class="band" id="fig-hier">
+  <div>
+    <h2 class="fig-title">Bringing a parked session back to the GPU</h2>
+    <p class="fig-sub">Real sessions, saved and restored as Q4_0 cartridges, verified token-for-token ({{v:m9.parity|plain}} exact). Log time axis.</p>
+    <div class="ctl no-print">
+      <span class="seg" role="radiogroup" aria-label="Session size">
+        <label><input type="radio" name="hsize" value="32k"><span>32k</span></label>
+        <label><input type="radio" name="hsize" value="100k" checked><span>100k</span></label>
+        <label><input type="radio" name="hsize" value="240k"><span>240k</span></label>
+      </span>
+      <button type="button" class="pbtn" id="h-play">Replay</button>
+    </div>
+    <p class="fig-sub" id="h-size" aria-live="polite"></p>
+    <div class="lanes" id="lanes">
+      <div class="lane" data-lane="dram"><span class="lane-name">Pageable DRAM, staged through a pinned ring</span><div class="track"><i class="dot"></i><span class="lane-lbl"></span></div></div>
+      <div class="lane" data-lane="nvme"><span class="lane-name">NVMe cartridge</span><div class="track"><i class="dot"></i><span class="lane-lbl"></span></div></div>
+      <div class="lane" data-lane="cold"><span class="lane-name">Re-read the context from scratch <em>(derived, never timed)</em></span><div class="track"><i class="dot hollow"></i><span class="lane-lbl"></span></div></div>
+      <div class="axis" aria-hidden="true"><span style="left:0%">10 ms</span><span style="left:20%">100 ms</span><span style="left:40%">1 s</span><span style="left:60%">10 s</span><span style="left:80%">100 s</span><span style="left:100%">1,000 s</span></div>
+      <i class="sweep" id="h-sweep" hidden></i>
+    </div>
+    <p class="fig-note">Replay sweeps the log axis in about four seconds whatever the size, so it is time-scaled; the printed figures are the true ones. The cold figure divides the token count by the prefill rate measured in another run ({{v:m1.prefill_tps|plain}}).</p>
+  </div>
+  <div>
+    <h2 class="fig-title">A page store holding 3.12 million tokens</h2>
+    <p class="fig-sub">Storage test on synthetic content-hashed pages in WHT-KV4 size, not prefilled model cache. {{v:m10.pool.sessions|plain}} sessions, {{v:m10.pool.unique_pages|plain}} unique pages of {{v:m10.pool.page_tokens|plain}} tokens.</p>
+    <div class="split" role="img" aria-label="Tokens by tier: about one quarter in DRAM, three quarters on NVMe"><i class="t1" style="flex:762496"></i><i class="t2" style="flex:2358976"></i></div>
+    <div class="split-lbl">
+      <div><b><i class="sw t1"></i>Tier 1, pageable DRAM</b>{{v:m10.pool.tier1_tokens}} tokens<br>{{v:m10.pool.tier1_mib}}</div>
+      <div><b><i class="sw t2"></i>Tier 2, NVMe cartridges</b>{{v:m10.pool.tier2_tokens}} tokens<br>{{v:m10.pool.tier2_mib}} in {{v:m10.pool.cartridges|plain}} files</div>
+    </div>
+    <div class="meter" aria-hidden="true">
+      <div class="m-row"><span class="m-name">Process RSS, two tiers</span><div class="m-track"><i class="m-bar" style="width:31.52%"></i></div></div>
+      <div class="m-row"><span class="m-name">If every page stayed in DRAM</span><div class="m-track"><i class="m-bar over" style="width:96.73%"></i></div></div>
+      <i class="m-cap" style="left:47.26%"></i>
+    </div>
+    <table class="mini">
+      <tbody>
+        <tr><th scope="row">Process RSS, two tiers</th><td class="num win">{{v:m10.pool.rss_mib}}</td></tr>
+        <tr><th scope="row">Verifier cap on RSS</th><td class="num">{{v:m10.cap.rss_mib}}</td></tr>
+        <tr><th scope="row">All pages in DRAM instead <small>Tier 1 + Tier 2 payload</small></th><td class="num bad">{{v:m10.pool.total_mib}}, over cap</td></tr>
+        <tr class="group"><th scope="row" colspan="2">Host-side page read-back, not a GPU restore</th></tr>
+        <tr><th scope="row">240k session, pages resident in Tier 1</th><td class="num">{{v:m10.pool.swap_240k_dram_ms}}</td></tr>
+        <tr><th scope="row">100k session, pages on Tier 2</th><td class="num">{{v:m10.pool.swap_100k_nvme_ms}}</td></tr>
+        <tr><th scope="row">240k session, pages on Tier 2</th><td class="num">{{v:m10.pool.swap_240k_nvme_ms}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="band" id="env-toy">
+  <div class="env-table-wrap">
+    <h2 class="fig-title">Decode speed across the context envelope</h2>
+    <p class="fig-sub">The patched engine (the kernel fusions) against stock <code>llama.cpp</code>, both on one RTX 3090 Ti and the same saved cartridges. Pick a configuration.</p>
+    <div class="ctl no-print">
+      <span class="seg" role="radiogroup" aria-label="Envelope view">
+        <label><input type="radio" name="env-view" value="gpu" checked><span>All-GPU, cold=0</span></label>
+        <label><input type="radio" name="env-view" value="hybrid"><span>Offloaded, 262k to 786k</span></label>
+      </span>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Decode speed across the context envelope, measured">
+    <table class="env-tbl">
+      <caption><b id="env-tbl-cap">All-GPU (cold=0) decode, tok/s</b> Measured.</caption>
+      <thead><tr><th scope="col">Operating point</th><th scope="col" class="num">Patched</th><th scope="col" class="num">Stock</th><th scope="col" class="num">Peak VRAM, patched</th></tr></thead>
+      <tbody id="env-tbody"></tbody>
+    </table>
+    </div>
+    <p class="fig-note" id="env-note"></p>
+  </div>
+  <div class="ill-panel">
+    <svg id="env-svg" viewBox="0 0 520 300" role="img" aria-label="Bar chart of patched and stock decode speed for the rows in the table"></svg>
+  </div>
+</div>

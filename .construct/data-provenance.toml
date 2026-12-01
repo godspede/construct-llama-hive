@@ -1,0 +1,15 @@
+[[data]]
+path = "bench/**"
+provenance = "synthetic"
+
+[[data]]
+path = "cot_loop/**"
+provenance = "synthetic"
+
+[[data]]
+path = "kvsplice/**"
+provenance = "synthetic"
+
+[[data]]
+path = "results/**"
+provenance = "synthetic"

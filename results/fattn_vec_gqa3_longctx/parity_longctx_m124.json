@@ -1,0 +1,24 @@
+{
+  "label": "m124",
+  "n_ctx": 131072,
+  "comparisons": {
+    "opt_hoist_skip": {
+      "ok": true,
+      "kl": 0.0,
+      "max_abs_dl": 0.0,
+      "tok_match": 16,
+      "tok_total": 16,
+      "exact_gen": true
+    },
+    "opt_gqa3": {
+      "ok": true,
+      "kl": 0.001052060753339839,
+      "max_abs_dl": 0.4233582019805908,
+      "tok_match": 16,
+      "tok_total": 16,
+      "exact_gen": true
+    }
+  },
+  "pos_max": 124629,
+  "n_tok_loaded": 124630
+}

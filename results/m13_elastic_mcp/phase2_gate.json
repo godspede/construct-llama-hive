@@ -1,0 +1,92 @@
+{
+  "schema": "phase2_elastic_done/v1",
+  "passed": true,
+  "interim": false,
+  "checks": [
+    {
+      "name": "milestone_M9",
+      "ok": true,
+      "detail": "passed=True"
+    },
+    {
+      "name": "milestone_M10",
+      "ok": true,
+      "detail": "passed=True"
+    },
+    {
+      "name": "milestone_M11",
+      "ok": true,
+      "detail": "passed=True"
+    },
+    {
+      "name": "milestone_M12",
+      "ok": true,
+      "detail": "passed=True"
+    },
+    {
+      "name": "milestone_M13",
+      "ok": true,
+      "detail": "passed=True"
+    },
+    {
+      "name": "gpu_safety_M9",
+      "ok": true,
+      "detail": "peak=21852 free=2458"
+    },
+    {
+      "name": "gpu_safety_M10",
+      "ok": true,
+      "detail": "peak=None free=22893"
+    },
+    {
+      "name": "gpu_safety_M11",
+      "ok": true,
+      "detail": "peak=19191 free=5119"
+    },
+    {
+      "name": "gpu_safety_M12",
+      "ok": true,
+      "detail": "peak=17291 free=7019"
+    },
+    {
+      "name": "gpu_safety_M13",
+      "ok": true,
+      "detail": "no VRAM counters reported"
+    },
+    {
+      "name": "warm_pool_tokens",
+      "ok": true,
+      "detail": "m12.warm_tokens=3128192 target=3000000"
+    },
+    {
+      "name": "bench_verify_m7",
+      "ok": true,
+      "detail": "rc=0 M7 MCP PALIMPSEST: PASS"
+    },
+    {
+      "name": "bench_verify_m13",
+      "ok": true,
+      "detail": "rc=0 M13 ELASTIC MCP: PASS"
+    },
+    {
+      "name": "pytest_unit_suite",
+      "ok": true,
+      "detail": "rc=0 <sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute"
+    },
+    {
+      "name": "notebook_milestones",
+      "ok": true,
+      "detail": "missing=[] url=True"
+    },
+    {
+      "name": "report_artifact",
+      "ok": true,
+      "detail": "bytes=66848 external_assets=0 fifteen_tools=True hive_arena_status=True"
+    },
+    {
+      "name": "oss_hygiene",
+      "ok": true,
+      "detail": "tracked_files=169 clean"
+    }
+  ]
+}

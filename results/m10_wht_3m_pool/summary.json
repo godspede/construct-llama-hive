@@ -1,0 +1,250 @@
+{
+  "schema": "m10_wht_3m_pool/v1",
+  "model": "Inkling-2-Mini-IQ4_NL.gguf",
+  "n_prompt_tokens": 2748,
+  "global_passes": {
+    "kv_bytes_per_token": 8448,
+    "kv_kib_per_token": 8.25,
+    "passes": 8
+  },
+  "tiered_swa": {
+    "fp16_bytes": 167772160,
+    "inner": 256,
+    "outer": 768,
+    "passes": 40,
+    "payload_bytes": 27525120,
+    "payload_mib": 26.25,
+    "q4_0_padded_bytes": 197132288,
+    "window": 1024
+  },
+  "page_scan": {
+    "1m": {
+      "cpu_scaled": false,
+      "cuda": true,
+      "ms": 1.3527040481567383,
+      "needle_rank": {
+        "10": 1,
+        "50": 1,
+        "90": 1
+      },
+      "page_tokens": 128,
+      "pages": 8192,
+      "pages_requested": 8192,
+      "selected_pages": 18
+    },
+    "256k": {
+      "cpu_scaled": false,
+      "cuda": true,
+      "ms": 0.35225600004196167,
+      "needle_rank": {
+        "10": 1,
+        "50": 1,
+        "90": 1
+      },
+      "page_tokens": 64,
+      "pages": 4096,
+      "pages_requested": 4096,
+      "selected_pages": 26
+    },
+    "q_dim": 128,
+    "q_heads": 24
+  },
+  "capture": {
+    "have_sink": true,
+    "kv_heads": 8,
+    "n_tokens": 2048,
+    "q_heads": 24
+  },
+  "variants": [
+    {
+      "attention_cosine": 0.9978388387669233,
+      "attention_mse": 0.0030971076887904114,
+      "bytes_per_vec": 72,
+      "logits_measured": true,
+      "name": "q4_0",
+      "output_logit_kl": 0.010482150688327934,
+      "top1_match": true,
+      "top1_token": 198287
+    },
+    {
+      "attention_cosine": 0.9985262509413814,
+      "attention_mse": 0.0020872743614006235,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_kv4",
+      "output_logit_kl": 0.0015426716192926736,
+      "sink_fold_equiv_max_err": 0.0,
+      "top1_match": true,
+      "top1_token": 198287
+    },
+    {
+      "attention_cosine": 0.9986424383691775,
+      "attention_mse": 0.001887310063825214,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_kv4_dc",
+      "output_logit_kl": 0.0018776806041404402,
+      "sink_fold_equiv_max_err": 5.10702591327572e-15,
+      "top1_match": true,
+      "top1_token": 198287
+    },
+    {
+      "attention_cosine": 0.9985262509413814,
+      "attention_mse": 0.0020872743614006235,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_tiered_swa",
+      "output_logit_kl": 0.0019815432292454877,
+      "sink_fold_equiv_max_err": 0.0,
+      "top1_match": true,
+      "top1_token": 198287
+    },
+    {
+      "attention_cosine": 0.9986424383691775,
+      "attention_mse": 0.001887310063825214,
+      "bytes_per_vec": 66,
+      "logits_measured": true,
+      "name": "wht_combined",
+      "output_logit_kl": 0.0018646172615649462,
+      "sink_fold_equiv_max_err": 5.10702591327572e-15,
+      "top1_match": true,
+      "top1_token": 198287
+    }
+  ],
+  "pool": {
+    "unique_tokens": 3121472,
+    "unique_pages": 48773,
+    "tier1_pages": 11914,
+    "tier1_mib": 6143.15625,
+    "tier2_pages": 36859,
+    "tier2_mib": 19005.421875,
+    "dedup_hits": 240,
+    "process_rss_mib": 8194,
+    "swap_240k_dram_ms": 1.1254000000917586,
+    "swap_100k_nvme_ms": 292.4222000001464,
+    "swap_240k_nvme_ms": 752.6926999998977,
+    "needle_reconstruction_pct": 100.0,
+    "tiered_swa_tail_bytes_total": 440401920,
+    "sessions": 16,
+    "tier2": {
+      "cartridges": 75,
+      "cartridge_bytes": 268435456,
+      "writes": 36859,
+      "reads": 240,
+      "bytes_written": 19928629248,
+      "bytes_read": 2955313152,
+      "io_modes": [
+        "no_buffering"
+      ],
+      "no_buffering_requested": true
+    }
+  },
+  "gpu_lock": "acquired",
+  "tier2_store": "scratch_root/ikv-pool",
+  "vram_used_mib": 21829,
+  "vram_free_mib": 22893,
+  "free_system_ram_mib": 13591,
+  "passed": true,
+  "gates": [
+    {
+      "name": "global_wht_kv4_8_25_kib",
+      "ok": true,
+      "detail": "8448 B/tok (8.25 KiB/tok, need 8.25)"
+    },
+    {
+      "name": "tiered_swa_26_25_mib",
+      "ok": true,
+      "detail": "27525120 B = 26.25 MiB (need 26.25)"
+    },
+    {
+      "name": "page_scan_1m_rank1_fast",
+      "ok": true,
+      "detail": "cuda=True 1.353 ms < 2.0 ranks={'10': 1, '50': 1, '90': 1}"
+    },
+    {
+      "name": "dc_mean_beats_plain_wht_kv4",
+      "ok": true,
+      "detail": "mse 0.00208727->0.00188731, kl 0.00154->0.00188"
+    },
+    {
+      "name": "dc_mean_top1_and_kl",
+      "ok": true,
+      "detail": "top1=True kl=0.00188 < 0.1"
+    },
+    {
+      "name": "dc_mean_sink_fold_exact",
+      "ok": true,
+      "detail": "max_err=5.11e-15 < 1e-05"
+    },
+    {
+      "name": "combined_top1_and_kl",
+      "ok": true,
+      "detail": "top1=True kl=0.00186"
+    },
+    {
+      "name": "combined_sink_fold_exact",
+      "ok": true,
+      "detail": "max_err=5.11e-15"
+    },
+    {
+      "name": "pool_unique_tokens",
+      "ok": true,
+      "detail": "3121472 >= 3120000"
+    },
+    {
+      "name": "tier1_ram_cap",
+      "ok": true,
+      "detail": "6143.2 MiB <= 6656 MiB"
+    },
+    {
+      "name": "process_rss_mib",
+      "ok": true,
+      "detail": "8194 <= 12288 MiB"
+    },
+    {
+      "name": "free_system_ram_mib",
+      "ok": true,
+      "detail": "13591 >= 6144 MiB"
+    },
+    {
+      "name": "vram_used_mib",
+      "ok": true,
+      "detail": "21829 <= 22500 MiB"
+    },
+    {
+      "name": "vram_free_mib",
+      "ok": true,
+      "detail": "22893 >= 2048 MiB"
+    },
+    {
+      "name": "swap_240k_dram_ms",
+      "ok": true,
+      "detail": "1.13 <= 200.0 ms"
+    },
+    {
+      "name": "swap_100k_nvme_ms",
+      "ok": true,
+      "detail": "292.42 <= 400.0 ms"
+    },
+    {
+      "name": "swap_240k_nvme_ms",
+      "ok": true,
+      "detail": "752.69 <= 800.0 ms"
+    },
+    {
+      "name": "needle_page_reconstruction",
+      "ok": true,
+      "detail": "100.0% (need 100%)"
+    },
+    {
+      "name": "page_dedup",
+      "ok": true,
+      "detail": "unique_pages=48773 dedup_hits=240"
+    },
+    {
+      "name": "tier2_nvme_present",
+      "ok": true,
+      "detail": "tier2_pages=36859"
+    }
+  ]
+}

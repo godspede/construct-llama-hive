@@ -1,0 +1,236 @@
+{
+  "schema": "m12_tool_yield_scheduler/v1",
+  "mode": "gpu",
+  "warm_tokens": 3128192,
+  "warm_pages": 48878,
+  "target_warm_tokens": 3128192,
+  "sessions_warmed": 20,
+  "warm_turns": 41,
+  "tier1_pages": 23831,
+  "tier1_mib": 12287.859375,
+  "tier2_pages": 25047,
+  "tier2_mib": 12914.859375,
+  "ram_cap_mib": 12288,
+  "dram_swap_in_ms": 6.841499998699874,
+  "dram_swap_in_tier": "dram",
+  "nvme_swap_in_ms": 63.5736000003817,
+  "nvme_swap_in_tier": "nvme",
+  "grace0": {
+    "immediate": true,
+    "state": "Y",
+    "vram_cells": 0,
+    "yield_ms": 25.933199998689815
+  },
+  "grace75": {
+    "armed_state": "G",
+    "short_resident": true,
+    "short_state": "R",
+    "short_swap_bytes": 0,
+    "long_yielded": true,
+    "long_state": "Y",
+    "long_vram_cells": 0,
+    "contention_yielded": true,
+    "contention_state": "Y",
+    "contention_vram_cells": 0
+  },
+  "pinned": {
+    "ceiling_enforced": true,
+    "evictions": 0,
+    "pinned_total": 240000,
+    "max_pinned_vram_cells": 262144,
+    "pin_lease_s": 300.0,
+    "lease_expired": true,
+    "state_after_lease": "P"
+  },
+  "starved_sessions": 0,
+  "max_q_wait_s": 2.0,
+  "queue": {
+    "max_q_wait_s": 2.0,
+    "starved_sessions": 0,
+    "initial_resident": [
+      "q0",
+      "q1"
+    ],
+    "initial_queued": [
+      "q2"
+    ],
+    "admitted_after_park": [
+      "q1",
+      "q2"
+    ],
+    "cells_used": 480000,
+    "cells_free": 44288,
+    "metrics": {
+      "yields": 1,
+      "immediate_yields": 1,
+      "grace_armed": 0,
+      "grace_cancelled": 0,
+      "grace_expired": 0,
+      "demand_yields": 0,
+      "preemptions": 0,
+      "flushes": 1,
+      "flush_bytes": 2027520000,
+      "swap_ins": 1,
+      "swap_in_bytes": 0,
+      "swap_in_failures": 0,
+      "results_appended": 0,
+      "stale_call_id": 0,
+      "not_resident": 0,
+      "pinned_yields": 0,
+      "pinned_preempted": 0,
+      "admissions": 1,
+      "backfill_admissions": 0
+    },
+    "ages_queued_only": true
+  },
+  "completed_loops": 41,
+  "appended_loops": 41,
+  "parity": 1.0,
+  "cells": 524288,
+  "cells_used": 480000,
+  "cells_free": 44288,
+  "scheduler_metrics": {
+    "yields": 1,
+    "immediate_yields": 1,
+    "grace_armed": 0,
+    "grace_cancelled": 0,
+    "grace_expired": 0,
+    "demand_yields": 0,
+    "preemptions": 0,
+    "flushes": 1,
+    "flush_bytes": 2027520000,
+    "swap_ins": 1,
+    "swap_in_bytes": 0,
+    "swap_in_failures": 0,
+    "results_appended": 0,
+    "stale_call_id": 0,
+    "not_resident": 0,
+    "pinned_yields": 0,
+    "pinned_preempted": 0,
+    "admissions": 1,
+    "backfill_admissions": 0
+  },
+  "warm_stats": {
+    "flushes": 41,
+    "flush_bytes": 54881452032,
+    "swap_ins": 41,
+    "swap_in_bytes": 54881452032,
+    "evictions": 25047
+  },
+  "process_rss_mib": 10699,
+  "peak_vram_mib": 17291,
+  "vram_free_mib": 7019,
+  "gpu_probe": {
+    "orch_and_pinned_queries": 5,
+    "needle_hits": 5,
+    "needle_total": 5,
+    "gpu_parity": 1.0,
+    "yield_save_ms": [
+      25.93,
+      24.84,
+      25.03
+    ],
+    "dram_load_ms": [
+      6.84
+    ],
+    "nvme_load_ms": [
+      63.57,
+      47.93
+    ],
+    "cells_after_yield": 272768,
+    "final_cells_used": 0
+  },
+  "checks": [
+    {
+      "name": "warm_tokens",
+      "ok": true,
+      "detail": "3128192 >= 3120000 unique warm tokens"
+    },
+    {
+      "name": "warm_tier1_cap",
+      "ok": true,
+      "detail": "12287.9 MiB <= 12288 MiB"
+    },
+    {
+      "name": "warm_tier2_present",
+      "ok": true,
+      "detail": "tier2_pages=25047 (NVMe .ikv spill)"
+    },
+    {
+      "name": "grace0_immediate_yield",
+      "ok": true,
+      "detail": "state=Y cells=0 yield_ms=25.93 < 100.0"
+    },
+    {
+      "name": "grace75_debounce_short_tool",
+      "ok": true,
+      "detail": "short tool<20.0ms -> state=R swap_bytes=0"
+    },
+    {
+      "name": "grace75_auto_yield_long_tool",
+      "ok": true,
+      "detail": "long tool>75.0ms -> state=Y cells=0"
+    },
+    {
+      "name": "grace75_contention_yield",
+      "ok": true,
+      "detail": "contention -> state=Y cells=0"
+    },
+    {
+      "name": "dram_swap_in",
+      "ok": true,
+      "detail": "6.84 ms < 200.0 ms"
+    },
+    {
+      "name": "nvme_swap_in",
+      "ok": true,
+      "detail": "63.57 ms < 800.0 ms"
+    },
+    {
+      "name": "pinned_vram_ceiling",
+      "ok": true,
+      "detail": "ceiling_enforced=True pinned_total=240000 <= 262144"
+    },
+    {
+      "name": "pinned_vram_zero_evictions",
+      "ok": true,
+      "detail": "pinned evictions=0 <= 0"
+    },
+    {
+      "name": "pin_lease_expiry",
+      "ok": true,
+      "detail": "pin_lease_s=300.0 -> yieldable=True"
+    },
+    {
+      "name": "starvation_free",
+      "ok": true,
+      "detail": "starved_sessions=0 <= 0, max_q_wait_s=2.000"
+    },
+    {
+      "name": "parity",
+      "ok": true,
+      "detail": "1.0 >= 1.0"
+    },
+    {
+      "name": "cells_partition",
+      "ok": true,
+      "detail": "480000 + 44288 == 524288"
+    },
+    {
+      "name": "peak_vram_mib",
+      "ok": true,
+      "detail": "17291 <= 22500 MiB"
+    },
+    {
+      "name": "vram_free_mib",
+      "ok": true,
+      "detail": "7019 >= 2048 MiB"
+    },
+    {
+      "name": "process_rss_mib",
+      "ok": true,
+      "detail": "10699 <= 12288 MiB"
+    }
+  ],
+  "passed": true
+}

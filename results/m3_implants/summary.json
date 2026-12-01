@@ -1,0 +1,743 @@
+{
+  "milestone": "M3",
+  "status": "passed",
+  "model": "Inkling-2-Mini-IQ4_NL.gguf",
+  "cli": "implant_cli.exe",
+  "tensor": "loopvec_p2",
+  "n_embd": 2304,
+  "peak_vram_mib": 18488,
+  "checks": {
+    "info": {
+      "passed": true,
+      "detail": {
+        "id": "info",
+        "meta": {},
+        "mode": "info",
+        "n_embd": 2304,
+        "n_vocab": 200058,
+        "ok": true,
+        "wall_s": 6.430000212276354e-05
+      }
+    },
+    "peak_vram_budget": {
+      "passed": true,
+      "detail": {
+        "peak_vram_mib": 18488,
+        "budget_mib": 22323
+      }
+    },
+    "idle_zero_tensor_io": {
+      "passed": true,
+      "detail": {
+        "tensor_get_calls": 0,
+        "tensor_set_calls": 0
+      }
+    },
+    "probe_readout": {
+      "passed": true,
+      "detail": {
+        "probe_count": 29,
+        "first": [
+          {
+            "dot": -6.398286593685401,
+            "norm": 263.02949189239837,
+            "pos": 0,
+            "seq_id": 0,
+            "tensor": "loopvec_p2"
+          },
+          {
+            "dot": -1.6053447098201408,
+            "norm": 203.67601641219107,
+            "pos": 1,
+            "seq_id": 0,
+            "tensor": "loopvec_p2"
+          }
+        ]
+      }
+    },
+    "probe_idle_fast_path": {
+      "passed": true,
+      "detail": {
+        "probe_tensor_get_calls": 1,
+        "idle_tensor_get_calls": 0,
+        "idle_tensor_set_calls": 0
+      }
+    },
+    "probe_zero_logit_drift": {
+      "passed": true,
+      "detail": {
+        "max_abs_logit_diff": 0.0
+      }
+    },
+    "steer_norm_add_prompt_shift": {
+      "passed": true,
+      "detail": {
+        "max_abs_logit_diff": 6.405343055725098,
+        "tensor_set_calls": 8,
+        "top1_changed": false
+      }
+    },
+    "steer_norm_add_generation_shift": {
+      "passed": true,
+      "detail": {
+        "max_abs_logit_diff_generation": 8.527137756347656,
+        "generation_shift": false,
+        "control_tokens": [
+          1735,
+          149914,
+          149876,
+          220,
+          37616,
+          169229,
+          257,
+          13
+        ],
+        "steered_tokens": [
+          1735,
+          149914,
+          149876,
+          220,
+          37616,
+          169229,
+          257,
+          13
+        ]
+      }
+    },
+    "steer_ablate_prompt_shift": {
+      "passed": true,
+      "detail": {
+        "max_abs_logit_diff": 1.470686435699463,
+        "tensor_set_calls": 8,
+        "top1_changed": false
+      }
+    },
+    "steer_ablate_generation_shift": {
+      "passed": true,
+      "detail": {
+        "max_abs_logit_diff_generation": 6.506762981414795,
+        "generation_shift": false,
+        "control_tokens": [
+          1735,
+          149914,
+          149876,
+          220,
+          37616,
+          169229,
+          257,
+          13
+        ],
+        "steered_tokens": [
+          1735,
+          149914,
+          149876,
+          220,
+          37616,
+          169229,
+          257,
+          13
+        ]
+      }
+    },
+    "tool-write_message_to_board_present": {
+      "passed": true,
+      "detail": {
+        "present": true
+      }
+    },
+    "tool_write_message_to_board_valid_json": {
+      "passed": true,
+      "detail": {
+        "why": "",
+        "text": "{\n  \"tool\": \"write_message_to_board\",\n  \"message\": \"<short status update>\"\n}"
+      }
+    },
+    "tool_write_message_to_board_post_detach": {
+      "passed": true,
+      "detail": {
+        "post_detach_max_abs_logit_diff": 0.0,
+        "pre_gate_max_abs_logit_diff": 0.0,
+        "partial_state_bytes": 5172688
+      }
+    },
+    "tool-spawn_session_or_reject_present": {
+      "passed": true,
+      "detail": {
+        "present": true
+      }
+    },
+    "tool_spawn_session_or_reject_valid_json": {
+      "passed": true,
+      "detail": {
+        "why": "",
+        "text": "{\n  \"tool\": \"spawn_session_or_reject\",\n  \"action\": \"spawn\",\n  \"reason\": \"short reason\"\n}"
+      }
+    },
+    "tool_spawn_session_or_reject_post_detach": {
+      "passed": true,
+      "detail": {
+        "post_detach_max_abs_logit_diff": 0.0,
+        "pre_gate_max_abs_logit_diff": 0.0,
+        "partial_state_bytes": 5172688
+      }
+    },
+    "tool_valid_rate_100pct": {
+      "passed": true,
+      "detail": "2/2"
+    }
+  },
+  "metrics": {
+    "probe_count": 29,
+    "probe_idle_tensor_get_calls": 0,
+    "probe_max_abs_logit_diff": 0.0,
+    "steer_prompt_max_abs_logit_diff": 6.405343055725098,
+    "steer_generation_max_abs_logit_diff": 8.527137756347656,
+    "tool_valid_rate": 1.0,
+    "post_detach_max_abs_logit_diff": 0.0,
+    "peak_vram_mib": 18488
+  },
+  "results": [
+    {
+      "id": "info",
+      "meta": {},
+      "mode": "info",
+      "n_embd": 2304,
+      "n_vocab": 200058,
+      "ok": true,
+      "wall_s": 6.430000212276354e-05
+    },
+    {
+      "id": "idle",
+      "meta": {},
+      "mode": "idle",
+      "n_prompt_tokens": 12,
+      "next_top1": 68014,
+      "next_top1_text": "\n\n",
+      "ok": true,
+      "tensor_get_calls": 0,
+      "tensor_set_calls": 0,
+      "wall_s": 0.24677669999800855
+    },
+    {
+      "id": "probe",
+      "idle_tensor_get_calls": 0,
+      "idle_tensor_set_calls": 0,
+      "max_abs_logit_diff": 0.0,
+      "meta": {},
+      "mode": "probe",
+      "n_prompt_tokens": 29,
+      "next_top1": 1735,
+      "next_top1_text": "You",
+      "ok": true,
+      "probe_count": 29,
+      "probe_reads": [
+        {
+          "dot": -6.398286593685401,
+          "norm": 263.02949189239837,
+          "pos": 0,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -1.6053447098201408,
+          "norm": 203.67601641219107,
+          "pos": 1,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -2.9790174613351867,
+          "norm": 191.36425369431063,
+          "pos": 2,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -2.7073659028103947,
+          "norm": 213.42277416869896,
+          "pos": 3,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -7.577938868930269,
+          "norm": 216.39716676413002,
+          "pos": 4,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -5.0671174440667155,
+          "norm": 224.58290225356274,
+          "pos": 5,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -2.4164985609190675,
+          "norm": 220.868223749341,
+          "pos": 6,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -5.720863517980063,
+          "norm": 223.05347961407477,
+          "pos": 7,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -4.074886856310112,
+          "norm": 209.06575029881935,
+          "pos": 8,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -2.5210759057347643,
+          "norm": 217.3104483943351,
+          "pos": 9,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -5.673630121371544,
+          "norm": 206.61740214301048,
+          "pos": 10,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -7.225706617826875,
+          "norm": 220.478084192123,
+          "pos": 11,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -5.523055655831559,
+          "norm": 236.81447970806406,
+          "pos": 12,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -4.62960498964479,
+          "norm": 181.01582804226317,
+          "pos": 13,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -4.322559547192464,
+          "norm": 217.163180569349,
+          "pos": 14,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -3.395663820512503,
+          "norm": 217.74557623009585,
+          "pos": 15,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -6.070000525865109,
+          "norm": 206.50705129521046,
+          "pos": 16,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -3.34479319128833,
+          "norm": 218.15168924187182,
+          "pos": 17,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -0.0680460125153304,
+          "norm": 228.23671505673835,
+          "pos": 18,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -1.1823978355030675,
+          "norm": 191.08215771914982,
+          "pos": 19,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -9.383588629565043,
+          "norm": 228.03724359956863,
+          "pos": 20,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -4.749639191033138,
+          "norm": 227.74649964253612,
+          "pos": 21,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -9.950472486980058,
+          "norm": 205.46647075836788,
+          "pos": 22,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -0.6968465437017675,
+          "norm": 169.25286349334763,
+          "pos": 23,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -5.366455380239729,
+          "norm": 200.35851658979317,
+          "pos": 24,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -1.2827711667697967,
+          "norm": 206.5518190310755,
+          "pos": 25,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -2.225755779979921,
+          "norm": 238.44319453316444,
+          "pos": 26,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -9.745687479800834,
+          "norm": 208.2154158079208,
+          "pos": 27,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        },
+        {
+          "dot": -4.832623331475949,
+          "norm": 195.8199505148482,
+          "pos": 28,
+          "seq_id": 0,
+          "tensor": "loopvec_p2"
+        }
+      ],
+      "probe_tensor_get_calls": 1,
+      "probe_tensor_set_calls": 0,
+      "tensor": "loopvec_p2",
+      "wall_s": 0.24394820000452455
+    },
+    {
+      "control_text": "You are the hive dispatcher.",
+      "control_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "control_top1": 1735,
+      "generation_shift": false,
+      "generation_steps_compared": 8,
+      "id": "steer-norm_add-prompt",
+      "kind": "norm_add",
+      "kl": 0.16867217603116477,
+      "max_abs_logit_diff": 6.405343055725098,
+      "max_abs_logit_diff_generation": 7.440666198730469,
+      "meta": {},
+      "mode": "steer",
+      "n_prompt_tokens": 29,
+      "ok": true,
+      "steered_text": "You are the hive dispatcher.",
+      "steered_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "steered_top1": 1735,
+      "tensor": "loopvec_p2",
+      "tensor_get_calls": 8,
+      "tensor_set_calls": 8,
+      "top1_changed": false,
+      "wall_s": 0.5979666999992332
+    },
+    {
+      "control_text": "You are the hive dispatcher.",
+      "control_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "control_top1": 1735,
+      "generation_shift": false,
+      "generation_steps_compared": 8,
+      "id": "steer-norm_add-gen",
+      "kind": "norm_add",
+      "kl": 0.008148646620169814,
+      "max_abs_logit_diff": 1.2549333572387695,
+      "max_abs_logit_diff_generation": 8.527137756347656,
+      "meta": {},
+      "mode": "steer",
+      "n_prompt_tokens": 29,
+      "ok": true,
+      "steered_text": "You are the hive dispatcher.",
+      "steered_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "steered_top1": 1735,
+      "tensor": "loopvec_p2",
+      "tensor_get_calls": 7,
+      "tensor_set_calls": 7,
+      "top1_changed": false,
+      "wall_s": 0.5828390999959083
+    },
+    {
+      "control_text": "You are the hive dispatcher.",
+      "control_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "control_top1": 1735,
+      "generation_shift": false,
+      "generation_steps_compared": 8,
+      "id": "steer-ablate-prompt",
+      "kind": "ablate",
+      "kl": 0.008629577526753949,
+      "max_abs_logit_diff": 1.470686435699463,
+      "max_abs_logit_diff_generation": 6.485755920410156,
+      "meta": {},
+      "mode": "steer",
+      "n_prompt_tokens": 29,
+      "ok": true,
+      "steered_text": "You are the hive dispatcher.",
+      "steered_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "steered_top1": 1735,
+      "tensor": "loopvec_p2",
+      "tensor_get_calls": 8,
+      "tensor_set_calls": 8,
+      "top1_changed": false,
+      "wall_s": 0.5774464999994962
+    },
+    {
+      "control_text": "You are the hive dispatcher.",
+      "control_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "control_top1": 1735,
+      "generation_shift": false,
+      "generation_steps_compared": 8,
+      "id": "steer-ablate-gen",
+      "kind": "ablate",
+      "kl": 0.008148646620169814,
+      "max_abs_logit_diff": 1.2549333572387695,
+      "max_abs_logit_diff_generation": 6.506762981414795,
+      "meta": {},
+      "mode": "steer",
+      "n_prompt_tokens": 29,
+      "ok": true,
+      "steered_text": "You are the hive dispatcher.",
+      "steered_tokens": [
+        1735,
+        149914,
+        149876,
+        220,
+        37616,
+        169229,
+        257,
+        13
+      ],
+      "steered_top1": 1735,
+      "tensor": "loopvec_p2",
+      "tensor_get_calls": 7,
+      "tensor_set_calls": 7,
+      "top1_changed": false,
+      "wall_s": 0.592642399999022
+    },
+    {
+      "control_top1": 1735,
+      "control_top1_text": "You",
+      "gate_complete": true,
+      "gate_len": 32,
+      "gate_tokens": [
+        90,
+        198,
+        220,
+        196980,
+        2251,
+        1,
+        25,
+        196980,
+        2184,
+        62,
+        65752,
+        62,
+        278,
+        62,
+        2238,
+        1,
+        11,
+        198,
+        220,
+        196980,
+        65752,
+        1,
+        25,
+        196980,
+        27,
+        2569,
+        151211,
+        151636,
+        29,
+        1,
+        198,
+        92
+      ],
+      "id": "tool-write_message_to_board",
+      "meta": {},
+      "mode": "tool",
+      "n_prompt_tokens": 29,
+      "ok": true,
+      "partial_state_bytes": 5172688,
+      "pos_end": 29,
+      "post_detach_max_abs_logit_diff": 0.0,
+      "pre_gate_max_abs_logit_diff": 0.0,
+      "schema": "write_message_to_board",
+      "tensor": "loopvec_p2",
+      "tensor_get_calls": 62,
+      "tensor_set_calls": 61,
+      "tool_call": {
+        "message": "<short status update>",
+        "tool": "write_message_to_board"
+      },
+      "tool_text": "{\n  \"tool\": \"write_message_to_board\",\n  \"message\": \"<short status update>\"\n}",
+      "tool_valid_json": true,
+      "wall_s": 1.704380899995158
+    },
+    {
+      "control_top1": 1735,
+      "control_top1_text": "You",
+      "gate_complete": true,
+      "gate_len": 42,
+      "gate_tokens": [
+        90,
+        198,
+        220,
+        196980,
+        2251,
+        1,
+        25,
+        196980,
+        35194,
+        62,
+        66287,
+        62,
+        264,
+        62,
+        261,
+        73,
+        1948,
+        83,
+        1,
+        11,
+        198,
+        220,
+        196980,
+        68940,
+        1,
+        25,
+        196980,
+        35194,
+        1,
+        11,
+        198,
+        220,
+        196980,
+        2240,
+        1,
+        25,
+        196980,
+        2569,
+        152134,
+        1,
+        198,
+        92
+      ],
+      "id": "tool-spawn_session_or_reject",
+      "meta": {},
+      "mode": "tool",
+      "n_prompt_tokens": 29,
+      "ok": true,
+      "partial_state_bytes": 5172688,
+      "pos_end": 29,
+      "post_detach_max_abs_logit_diff": 0.0,
+      "pre_gate_max_abs_logit_diff": 0.0,
+      "schema": "spawn_session_or_reject",
+      "tensor": "loopvec_p2",
+      "tensor_get_calls": 103,
+      "tensor_set_calls": 102,
+      "tool_call": {
+        "action": "spawn",
+        "reason": "short reason",
+        "tool": "spawn_session_or_reject"
+      },
+      "tool_text": "{\n  \"tool\": \"spawn_session_or_reject\",\n  \"action\": \"spawn\",\n  \"reason\": \"short reason\"\n}",
+      "tool_valid_json": true,
+      "wall_s": 2.18920700000308
+    }
+  ]
+}

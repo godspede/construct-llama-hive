@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+*.py[cod]
+.hive-local.json
+*.ikv
+results/*/cases.jsonl
+build/
+*.npz
+*.gguf
+*.pt
+*.safetensors
+results/*/results.jsonl
+
+# Build output of docs/whitepapers (node build.mjs)
+docs/whitepapers/dist/

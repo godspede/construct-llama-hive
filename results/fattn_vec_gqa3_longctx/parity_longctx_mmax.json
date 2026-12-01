@@ -1,0 +1,24 @@
+{
+  "label": "mmax",
+  "n_ctx": 438272,
+  "comparisons": {
+    "opt_hoist_skip": {
+      "ok": true,
+      "kl": 0.0,
+      "max_abs_dl": 0.0,
+      "tok_match": 16,
+      "tok_total": 16,
+      "exact_gen": true
+    },
+    "opt_gqa3": {
+      "ok": true,
+      "kl": 0.0002048692225879523,
+      "max_abs_dl": 0.30212342739105225,
+      "tok_match": 16,
+      "tok_total": 16,
+      "exact_gen": true
+    }
+  },
+  "pos_max": 416469,
+  "n_tok_loaded": 416470
+}

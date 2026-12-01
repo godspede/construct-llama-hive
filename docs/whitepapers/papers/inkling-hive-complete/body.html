@@ -1,0 +1,414 @@
+<h2 id="overview" data-toc="Overview">Every optimization at a glance</h2>
+<p>Each row is one family of optimization, ordered from the GPU silicon outward to host DRAM, NVMe, and multi-agent scheduling. The sections below give each one in full. The configurations differ: some numbers come from a 448k context held entirely on the GPU, some from a 524k–786k context with mixture-of-experts layers offloaded to the CPU, and some from a component measured alone. The last column says which.</p>
+<table>
+  <caption><b>Headline measurement per family</b>Every value is a measured result from the run named. Rows are not additive: each was measured in its own configuration.</caption>
+  <thead><tr><th scope="col">Family</th><th scope="col">Headline measurement</th><th scope="col">Configuration</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Decode kernels and re-quantization</th><td>4k decode at B=1: {{v:rq.g0.fast_b1_tps}}, against {{v:eng.stock.b1_tps}} on stock <code>llama.cpp</code></td><td>All-GPU, 4k context, one stream.</td></tr>
+    <tr><th scope="row">Long-context decode</th><td>B=1 decode at {{v:lc.m124.depth|plain}} of context: {{v:lc.m124.gqa3_tps}} against {{v:lc.m124.stock_tps}} with stock <code>fattn-vec</code> in the same patched build (patch 0005), output identical to that build with stock attention on the short-context parity set. At {{v:lc.mmax.depth|plain}}, the largest single-stream context that fits on the GPU: {{v:lc.mmax.gqa3_tps}} against {{v:lc.mmax.stock_tps}}.</td><td>Shipped GGUF, all-GPU, one stream, exact AttnRes mode.</td></tr>
+    <tr><th scope="row">All-GPU context</th><td>448k at 90% full: {{v:d1.fill90_fast_b4_agg}} summed over four streams, peak {{v:d1.fill90_fast_vram}}</td><td>448k all-GPU, <code>cold=0</code>, re-quantized GGUF.</td></tr>
+    <tr><th scope="row">Offloaded context</th><td>524k: prefill {{v:p3.c4.prefill_tps}} and decode {{v:p3.c4.decode_tps}} with four Q8_0 layers on the CPU</td><td>524k offloaded, shallow fill, one stream (Phase-3).</td></tr>
+    <tr><th scope="row">Live KV precision</th><td>Logit KL {{v:kv.swa_f16.kl}} with the sliding-window cache in FP16, against {{v:kv.all_q4.kl}} with all Q4_0</td><td>Running bit-exact engine, fixed prompt set. Measured alone.</td></tr>
+    <tr><th scope="row">KV compression</th><td>WHT-KV4 logit KL {{v:m10.wht_kv4.kl}} against {{v:m10.q4_0.kl}} for Q4_0, at {{v:m10.wht_kv4.kib_per_tok}}</td><td>Captured activations, one prompt. Measured alone (M10).</td></tr>
+    <tr><th scope="row">Session restore</th><td>100k tokens from DRAM in {{v:m9.ram_100k_load_ms}}, against {{v:m9.nvme_100k_load_ms}} from NVMe</td><td>524k offloaded engine (M9), Q4_0 cartridges.</td></tr>
+    <tr><th scope="row">Pinned hot-swap</th><td>A whole 128k slot set back onto the GPU in {{v:swap.s128k.set_pinned_ms}}</td><td>One populated slot, hot-swap tool. Measured alone.</td></tr>
+    <tr><th scope="row">Warm pool and NVMe tiering</th><td>{{v:m10.pool.unique_tokens}} tokens of pages at {{v:m10.pool.rss_mib}} process memory</td><td>Synthetic pages, host only. Measured alone (M10).</td></tr>
+    <tr><th scope="row">Scheduler and tool-yield</th><td>A tool-calling session yields its GPU cells in {{v:m12.yield_ms}} and swaps back from DRAM in {{v:m12.dram_swap_in_ms}}</td><td>Scheduler run (M12). Measured alone.</td></tr>
+    <tr><th scope="row">KV infill</th><td>{{v:m14.doc100k_tokens}} pre-encoded tokens injected from DRAM in {{v:m14.dram_100k_ms}}, against {{v:m14.baseline_100k_ms}} to prefill them</td><td>Infill run (M14). Measured alone.</td></tr>
+    <tr><th scope="row">Systems traps</th><td>Page eviction from {{v:trap.lru_before_ms}} to {{v:trap.lru_after_ms}}</td><td>Before-and-after pairs, one per trap.</td></tr>
+  </tbody>
+</table>
+<aside class="callout caveat"><span class="ct">Measured alone, not end to end</span>
+<p>These optimizations were measured one at a time, each in the configuration its row names. No run combines all of them, and nothing in this paper is an end-to-end result for the whole stack.</p></aside>
+
+<h2 id="scope" data-toc="Methods">Model, hardware, and methods</h2>
+<p>Inkling 2 Mini has two structural features that shape every number in this report. First, it runs its core layers (layers 6 to 17) three times per token and mixes in earlier block outputs (AttnRes) at every step, so naive execution emits a long chain of small GPU kernels. Second, it keeps two kinds of attention cache: {{v:m10.global_passes}} global full-attention passes with no rotary position encoding (NoPE), whose cache grows with every token and dominates VRAM at long context, and {{v:m10.swa.passes}} sliding-window passes of {{v:m10.swa.window}} tokens, whose cache is fixed in size. This paper measures how far one 24 GB RTX 3090 Ti can be pushed across four layers of the stack — faster GPU decode kernels and smaller weights, larger live context (all-GPU and offloaded), compressed warm-session parking in DRAM and NVMe, and multi-agent KV sharing — while keeping the desktop usable (VRAM under {{v:m9.cap.vram_used_mib}} with at least {{v:m9.cap.vram_free_mib}} free, and host pool memory under {{v:m10.cap.rss_mib|plain}}).</p>
+<p>The model is Inkling 2 Mini, published by the <code>thinkingmachines</code> organization on Hugging Face (<a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">model card</a>, licence Apache-2.0 as stated on that card). The GGUF file is <code>Inkling-2-Mini-IQ4_NL</code> from <a href="https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF">ggml-org/Inkling-2-Mini-GGUF</a>, run on <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (MIT) with this repository's patches.</p>
+<p>The table below lists every measurement family in this report, its input, and how many runs sit behind it.</p>
+<table>
+  <caption><b>Methods: scope of each result</b>What ran, on what input, and how many times.</caption>
+  <thead><tr><th scope="col">Result</th><th scope="col">Input</th><th scope="col">Evidence</th><th scope="col">Run</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Decode kernels <small>patched against stock</small></th><td>4k context, B=1, B=4 and B=8</td><td>Measured on GPU. Logit KL and greedy-token match over a fixed prompt set, against stock FP16.</td><td>Engine runs</td></tr>
+    <tr><th scope="row">Long-context decode <small>patch 0005 against stock <code>fattn-vec</code> in the same build</small></th><td>Saved cartridges filled to {{v:lc.m64.depth|plain}}, {{v:lc.m124.depth|plain}}, {{v:lc.m240.depth|plain}} and {{v:lc.mmax.depth|plain}}, plus four 32k slots, B=1, shipped GGUF</td><td>Measured on GPU. Logit KL against the 0004 build (stock <code>fattn-vec</code>): {{v:lc.parity.kl|plain}} with {{v:lc.parity.tok}} tokens identical on the 10-prompt short-context set; parity at depth is described under the long-context table.</td><td>Long-context runs</td></tr>
+    <tr><th scope="row">Re-quantized GGUF</th><td>The four coda MoE layers and the output head re-quantized</td><td>Measured on GPU. The same prompt-set comparison.</td><td>Engine runs</td></tr>
+    <tr><th scope="row">All-GPU and offloaded context</th><td>Saved cartridges at 50% and 90% fill, the same cartridges for patched and stock</td><td>Measured on GPU. One serving hold per cell.</td><td>Context runs</td></tr>
+    <tr><th scope="row">Q8_0-first offload <small>524k and 786k</small></th><td>A baseline and three offload layouts; one short needle prompt, shallow fill</td><td>Measured on GPU. One run per layout.</td><td>Phase-3</td></tr>
+    <tr><th scope="row">Codec fidelity <small>WHT-KV4 against Q4_0</small></th><td>Real model activations, {{v:m10.capture_tokens}} captured tokens of one prompt</td><td>Measured on GPU. One prompt, one next-token comparison per variant.</td><td>M10</td></tr>
+    <tr><th scope="row">Session restore to GPU <small>DRAM and NVMe</small></th><td>Real sessions of {{v:m9.ram_32k_tokens}}, {{v:m9.ram_100k_tokens}} and {{v:m9.ram_240k_tokens}} tokens, Q4_0 cartridges</td><td>Measured on GPU. One timing per size; {{v:m9.parity}} continuations exact.</td><td>M9 (the session-restore run)</td></tr>
+    <tr><th scope="row">Page store capacity <small>{{v:m10.pool.unique_tokens}} tokens</small></th><td>Synthetic content-hashed pages in WHT-KV4 size, not prefilled model cache</td><td>Measured on the host: memory, dedup and read-back. No GPU restore.</td><td>M10</td></tr>
+    <tr><th scope="row">Page scan <small>WHT-2bit sketches</small></th><td>Generated page sketches with a planted needle page</td><td>Measured on GPU. Three needle depths per size.</td><td>M10</td></tr>
+    <tr><th scope="row">Hot-swap, scheduler, board and infill</th><td>Real populated slots and sessions</td><td>Measured on GPU. Each primitive in its own run.</td><td>Hot-swap tool, M11, M12, M4, M14</td></tr>
+    <tr><th scope="row">Systems traps</th><td>Before-and-after pairs</td><td>Measured; one pair per trap.</td><td>Traps benchmark</td></tr>
+  </tbody>
+</table>
+<p>The engine results ran the patched <code>llama.cpp</code> build against the same version unpatched, on the same card and the same saved cartridges. "Bit-exact" mode is an opt-in switch that makes the AttnRes fusion reproduce stock output exactly ({{v:eng.be_f16.tok_match}} greedy tokens matched against stock FP16). "Fast" mode is the default, where that fusion takes a faster floating-point path; this report carries no separate fidelity figure for fast mode. A match against stock here means against stock output of the same configuration, not against stock FP16 KV unless the table says so. Every timing is a single run unless the table says otherwise.</p>
+<aside class="callout caveat"><span class="ct">Read the headline with this in mind</span>
+<p>No run has prefilled {{v:m10.pool.unique_tokens}} real tokens, and none has restored a WHT-KV4 session into live attention. The largest real session restored to the GPU is {{v:m9.ram_240k_tokens}} tokens, in Q4_0. The {{v:m10.pool.unique_tokens|plain}} figure describes how much the store held and what that cost in host memory.</p></aside>
+
+<h2 id="engine" data-toc="Decode speed">Decode speed: fewer kernel launches per token</h2>
+<p>Because Inkling 2 Mini loops its core three times per token and mixes in earlier block outputs at every step, stock <code>llama.cpp</code> launched {{v:eng.arm0.launches}} kernels per token. On Windows the gap between kernel launches costs more than many of those kernels take to run, and stock 4k decode at B=1 was {{v:eng.stock.b1_tps}}.</p>
+<p>Three patches cut launches first to {{v:eng.arm4.launches}} (Arm 4) and then to {{v:eng.arm5.launches}} (Arm 5, {{v:eng.launch_reduction_pct}}). The first keeps one captured CUDA graph per batch shape instead of recapturing whenever the batch size changes ({{repo:patches/0001-cuda-graph-multi-shape-key.patch}}). The second adds opt-in switches that choose which matrix-vector kernel serves a given batch width ({{repo:patches/0002-batch-kernel-parity-optin.patch}}). The third fuses runs of small operations into single kernels — norm and clip, AttnRes, and the short convolutions ({{repo:patches/0003-inkling2-cuda-fusions-and-graph-opt.patch}}). The first fused AttnRes kernel spilled {{v:eng.ptxas.v1_spill}} per thread to local memory; a narrower specialization spilled {{v:eng.ptxas.v2_spill}} at {{v:eng.ptxas.v2_regs}}. Before that specialization, Arm 5 all-Q4_0 ran at {{v:eng.flagship_be_q4.b1_tps}} in bit-exact mode (logit KL {{v:eng.be_q4.kl}} against stock Q4_0) and {{v:eng.flagship_fast_q4.b1_tps}} in fast mode. The convolution fusions are bit-exact, and with AttnRes on its bit-exact path the fused engine matched stock FP16 with logit KL {{v:eng.be_f16.kl}} and {{v:eng.be_f16.tok_match}} greedy tokens.</p>
+<table>
+  <caption><b>4k decode and prefill</b>Engine runs. All-GPU, 4k context. B=4 and B=8 are summed over the streams. "SWA FP16" is the mixed KV setting detailed in the KV compression section.</caption>
+  <thead><tr><th scope="col">Configuration</th><th scope="col" class="num">Launches per token</th><th scope="col" class="num">B=1</th><th scope="col" class="num">B=4</th><th scope="col" class="num">B=8</th><th scope="col" class="num">4k prefill</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Stock <code>llama.cpp</code>, all Q4_0</th><td class="num">{{v:eng.arm0.launches}}</td><td class="num">{{v:eng.stock.b1_tps}}</td><td class="num">{{v:eng.stock.b4_tps}}</td><td class="num">{{v:eng.stock.b8_tps}}</td><td class="num">{{v:eng.stock.prefill4k_tps}}</td></tr>
+    <tr><th scope="row">Patched, bit-exact, all Q4_0</th><td class="num">{{v:eng.arm5.launches}}</td><td class="num">{{v:eng.be_q4_spec.b1_tps}}</td><td class="num">{{v:eng.be_q4_spec.b4_tps}}</td><td class="num">{{v:eng.be_q4_spec.b8_tps}}</td><td class="num">{{v:eng.flagship.prefill4k_tps}}</td></tr>
+    <tr><th scope="row">Patched, bit-exact, SWA FP16</th><td class="num">{{v:eng.arm5.launches}}</td><td class="num">{{v:eng.be_a2.b1_tps}} <small>({{v:eng.be_a2_vs_stock_b1_pct|plain}})</small></td><td class="num">{{v:eng.be_a2.b4_tps}}</td><td class="num">{{v:eng.be_a2.b8_tps}}</td><td class="num">{{v:eng.flagship.prefill4k_tps}}</td></tr>
+    <tr><th scope="row">Patched, fast, SWA FP16</th><td class="num">{{v:eng.arm5.launches}}</td><td class="num win">{{v:eng.fast_a2.b1_tps}} <small>({{v:eng.fast_a2_vs_stock_b1_pct|plain}})</small></td><td class="num">{{v:eng.fast_a2.b4_tps}}</td><td class="num">{{v:eng.fast_a2.b8_tps}}</td><td class="num win">{{v:eng.flagship.prefill4k_tps}} <small>({{v:eng.prefill4k_gain_pct|plain}})</small></td></tr>
+    <tr class="hl"><th scope="row">Patched, fast, SWA FP16, re-quantized GGUF</th><td class="num">{{v:eng.arm5.launches}}</td><td class="num win">{{v:rq.g0.fast_b1_tps}} <small>({{v:rq.fast_vs_stock_b1_pct|plain}})</small></td><td class="num win">{{v:rq.g0.fast_b4_tps}}</td><td class="num win">{{v:rq.g0.fast_b8_tps}}</td><td class="num unmeasured">not measured at 4k</td></tr>
+  </tbody>
+</table>
+<p>With the whole cache in FP16, fast mode reached {{v:eng.fast_f16.b1_tps}} at B=1. In bit-exact mode the re-quantized GGUF ran at {{v:rq.g0.be_b1_tps}} at B=1 and {{v:rq.g0.be_b8_tps}} at B=8. Prefill at 4k went from {{v:eng.stock.prefill4k_s}} to {{v:eng.flagship.prefill4k_s}}.</p>
+
+<h2 id="requant" data-toc="Re-quantizing the GGUF">Re-quantizing the parts the GGUF left at Q8_0</h2>
+<p>The published <code>Inkling-2-Mini-IQ4_NL</code> file stores most mixture-of-experts layers in IQ4_NL but leaves the four coda layers and the output head in Q8_0. A coda layer in Q8_0 takes {{v:p3.q8_layer_mib}} of VRAM, against {{v:p3.iq4_layer_mib}} for a layer in IQ4_NL. A streaming re-quantizer ({{repo:src/hive_engine/gguf_stream_requant_multi.cpp}}, with the single-tensor version in {{repo:src/hive_engine/gguf_stream_requant.cpp}} peaking at {{v:rq.lmhead_only.peak_ws_mib}} for the output head alone) rewrites only those tensors — the coda layers to IQ4_NL and the output head to Q6_K — reading the file in pieces: peak host memory {{v:rq.stream_peak_ws_mib}}, wall time {{v:rq.stream_wall_s}}.</p>
+<table>
+  <caption><b>Re-quantized GGUF against the published file</b>Engine runs. Logit KL against stock FP16 on the fixed prompt set.</caption>
+  <thead><tr><th scope="col">Quantity</th><th scope="col" class="num">Value</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Model size, published</th><td class="num">{{v:rq.model_bytes_orig}}</td></tr>
+    <tr><th scope="row">Model size, re-quantized</th><td class="num win">{{v:rq.model_bytes_new}}</td></tr>
+    <tr class="hl"><th scope="row">VRAM saved</th><td class="num win">{{v:rq.vram_saved_gib}}</td></tr>
+    <tr><th scope="row">Logit KL, all re-quantized tensors</th><td class="num">{{v:rq.kl_mean}}</td></tr>
+    <tr><th scope="row">Logit KL, coda layers only</th><td class="num">{{v:rq.coda_only.kl}}</td></tr>
+    <tr><th scope="row">Logit KL, output head only</th><td class="num">{{v:rq.lmhead_only.kl}}</td></tr>
+    <tr><th scope="row">Greedy tokens matched</th><td class="num">{{v:rq.tok_match}}</td></tr>
+    <tr><th scope="row">Top-1 agreement</th><td class="num">{{v:rq.top1_agree}}</td></tr>
+  </tbody>
+</table>
+<p>The saving matters twice. On the GPU it is the room that lets 448k fit with no layers offloaded, below. On the CPU, when the coda layers are offloaded, smaller weights decode faster: with four coda layers on the CPU at B=4, IQ4_NL ran at {{v:cpu.iq4_t12_b4}} per stream against {{v:cpu.q8_t12_b4}} for Q8_0, {{v:cpu.iq4_vs_q8_pct}}.</p>
+
+<h2 id="context" data-toc="Live context">Live context: 448k all-GPU, 524k–786k offloaded</h2>
+<p>Spending the {{v:rq.vram_saved_gib|plain}} reclaimed above alongside the mixed live-KV setting (sliding window FP16, global Q4_0) lets 448k live tokens fit 100% on the card. Past 24 GiB, mixture-of-experts layers move to the CPU (<code>cold=N</code>). Because all-GPU 448k, Phase-3 shallow 524k, and the filled four-stream offloaded envelope are distinct configurations, they are kept apart below.</p>
+<h3>All-GPU: 1x128k and 448k with nothing offloaded</h3>
+<p>Every number in the two tables below is from the all-GPU configuration: <code>cold=0</code>, meaning no mixture-of-experts layer runs on the CPU, with the re-quantized GGUF and the mixed KV setting. Decode speed at long context depends on how full the context is, not on how much was allocated. A 1x128k allocation holding a few hundred tokens decoded at {{v:d0.probe_rq_tps}}, close to the 4k figure. So each point below was measured from a saved cartridge filled to the stated depth, and patched and stock loaded the same cartridge.</p>
+<table>
+  <caption><b>1x128k, one stream, all-GPU</b>Context runs, patches 0001 to 0003 only (before the fattn-vec change below). <code>cold=0</code>, re-quantized GGUF, B=1. Prefill ran at {{v:d0.prefill50_tps|plain}} from empty to 50% and {{v:d0.prefill95_tps|plain}} from 50% to 95%.</caption>
+  <thead><tr><th scope="col">Fill</th><th scope="col" class="num">Patched</th><th scope="col" class="num">Stock</th><th scope="col" class="num">Gain</th><th scope="col" class="num">Time to first token, patched / stock</th><th scope="col" class="num">Peak VRAM, patched</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Shallow probe, published GGUF</th><td class="num">{{v:d0.probe_shipped_tps}}</td><td class="num unmeasured">not measured</td><td class="num unmeasured">not computed</td><td class="num unmeasured">not measured</td><td class="num">{{v:d0.probe_shipped_vram}}</td></tr>
+    <tr><th scope="row">Shallow probe, re-quantized GGUF</th><td class="num">{{v:d0.probe_rq_tps}}</td><td class="num unmeasured">not measured</td><td class="num unmeasured">not computed</td><td class="num unmeasured">not measured</td><td class="num">{{v:d0.probe_rq_vram}}</td></tr>
+    <tr><th scope="row">50% full</th><td class="num win">{{v:d0.fill50_fast_tps}}</td><td class="num">{{v:d0.fill50_stock_tps}}</td><td class="num win">{{v:d0.fill50_gain_pct}}</td><td class="num">{{v:d0.fill50_fast_ttft}} / {{v:d0.fill50_stock_ttft}}</td><td class="num">{{v:d0.fill50_fast_vram}}</td></tr>
+    <tr class="hl"><th scope="row">96.7% full</th><td class="num win">{{v:d0.fill95_fast_tps}}</td><td class="num">{{v:d0.fill95_stock_tps}}</td><td class="num win">{{v:d0.fill95_gain_pct}}</td><td class="num">{{v:d0.fill95_fast_ttft}} / {{v:d0.fill95_stock_ttft}}</td><td class="num">{{v:d0.fill95_fast_vram}}</td></tr>
+  </tbody>
+</table>
+<h4>Long-context B=1 decode after the fattn-vec change (patch 0005)</h4>
+<p>At long context the decode step is dominated by attention over the cached keys and values. Patch 0005 changes the <code>fattn-vec</code> kernel in three ways. It loads each mask and relative-position tile once instead of repeating the load, it skips a tile that is entirely masked out, and it handles the three query heads that share one key-value head together (GQA-3) instead of one at a time. It applies to a head size of 128 with a group ratio divisible by 3. GQA-3 is on by default for a batch of one token (<code>INKLING_FATTN_VEC_GQA3_MAX_B=1</code>); larger batches are opt-in and are not reported here, because their logit parity has not been checked.</p>
+<p>These runs differ from the two tables around them. They use the <b>shipped</b> <code>IQ4_NL</code> GGUF, not the re-quantized one, with the sliding window in FP16 and global attention in Q4_0 under the Rademacher-signed rotation above, in bit-exact mode (<code>GGML_CUDA_INKLING_EXACT_ATTNRES=1</code>), every cell all-GPU. The fills are saved cartridges of {{v:lc.m64.depth}}, {{v:lc.m124.depth}}, {{v:lc.m240.depth}} and {{v:lc.mmax.depth}}, so the first two are close to, but not the same points as, the 50% and 96.7% fills of the 1x128k table. Each result is one run of 48 measured CUDA-graph steps at B=1, and the gain column is the ratio of mean per-stream tokens per second. "Stock" here means stock <code>fattn-vec</code> in the same patched build (patches 0001 to 0004), not the unpatched <code>llama.cpp</code> of the other tables.</p>
+<p>The {{v:lc.m240.cells}}-cell row is the nearest to 240k that the saved cartridges allow. The last row is the largest context one stream holds entirely on the GPU: a search in steps of 4,096 cells found {{v:lc.mmax.cells_search}} cells to fit with a guard of {{v:lc.mmax.guard_mib}} free, while the next size up left {{v:lc.mmax.next_free_mib}} free and was rejected. It was filled to {{v:lc.mmax.depth}} and decoded with {{v:lc.mmax.free_mib}} of VRAM free, so headroom there is thin. The four-stream 448k runs below hold more cells in total ({{v:d1.n_ctx}}) because they use the re-quantized GGUF.</p>
+<p><b>Parity.</b> The reference is the 0004 build, which has stock <code>fattn-vec</code>. On the 10-prompt, 16-token set at short context, logit KL against it was {{v:lc.parity.kl|plain}} with {{v:lc.parity.tok}} greedy tokens identical. That is a statement about the kernel change, not a claim that output matches stock FP16 KV: that comparison is the KL in the live-KV table below. At depth, a separate check loaded the saved cartridges and compared 16 greedy steps with the 0004 build. The mask hoist and warp skip with GQA-3 off had KL {{v:lc.pd.m64.hs_kl|plain}}, {{v:lc.pd.m124.hs_kl|plain}}, {{v:lc.pd.m240.hs_kl|plain}} and {{v:lc.pd.mmax.hs_kl|plain}} at the four depths. With GQA-3 on, KL was {{v:lc.pd.m64.kl|plain}} at {{v:lc.pd.m64.depth|plain}}, then {{v:lc.pd.m124.kl|plain}} at {{v:lc.pd.m124.depth|plain}}, {{v:lc.pd.m240.kl|plain}} at {{v:lc.pd.m240.depth|plain}} and {{v:lc.pd.mmax.kl|plain}} at {{v:lc.pd.mmax.depth|plain}}, with every greedy token identical ({{v:lc.pd.m64.tok|plain}}, {{v:lc.pd.m124.tok|plain}}, {{v:lc.pd.m240.tok|plain}} and {{v:lc.pd.mmax.tok|plain}}). So GQA-3 is not bit-exact at depth: it drifts slightly, which we attribute to the split of the attention work across blocks changing with the GQA-3 layout under FP16 partial sums. That is a hypothesis from the kernel structure and was not isolated. One cartridge was checked per depth, and the 4 x 32k row has only the short-context check.</p>
+<table>
+  <caption><b>Long-context decode, one stream, B=1, shipped GGUF</b>Long-context runs. Bit-exact mode, all-GPU, tokens per second per stream. The 4 x 32k row is four 32k slots resident, decoding one stream. The last two rows are about 240k and the largest single-stream context that fits on the GPU.</caption>
+  <thead><tr><th scope="col">Context</th><th scope="col" class="num">Stock <code>fattn-vec</code></th><th scope="col" class="num">Mask hoist and skip, GQA-3 off</th><th scope="col" class="num">Patch 0005, GQA-3 on</th><th scope="col" class="num">Gain over stock</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">{{v:lc.m64.depth}}</th><td class="num">{{v:lc.m64.stock_tps}}</td><td class="num">{{v:lc.m64.hs_tps}}</td><td class="num win">{{v:lc.m64.gqa3_tps}}</td><td class="num win">{{v:lc.m64.gqa3_vs_stock}}</td></tr>
+    <tr class="hl"><th scope="row">{{v:lc.m124.depth}}</th><td class="num">{{v:lc.m124.stock_tps}}</td><td class="num">{{v:lc.m124.hs_tps}}</td><td class="num win">{{v:lc.m124.gqa3_tps}}</td><td class="num win">{{v:lc.m124.gqa3_vs_stock}}</td></tr>
+    <tr><th scope="row">4 x 32k, 90% full</th><td class="num">{{v:lc.m4s.stock_tps}}</td><td class="num">{{v:lc.m4s.hs_tps}}</td><td class="num win">{{v:lc.m4s.gqa3_tps}}</td><td class="num win">{{v:lc.m4s.gqa3_vs_stock}}</td></tr>
+    <tr><th scope="row">{{v:lc.m240.depth}} <small>in {{v:lc.m240.cells}} cells, {{v:lc.m240.free_mib}} free</small></th><td class="num">{{v:lc.m240.stock_tps}}</td><td class="num">{{v:lc.m240.hs_tps}}</td><td class="num win">{{v:lc.m240.gqa3_tps}}</td><td class="num win">{{v:lc.m240.gqa3_vs_stock}}</td></tr>
+    <tr class="hl"><th scope="row">{{v:lc.mmax.depth}} <small>in {{v:lc.mmax.cells}} cells, the largest all-GPU context for one stream, {{v:lc.mmax.free_mib}} free</small></th><td class="num">{{v:lc.mmax.stock_tps}}</td><td class="num">{{v:lc.mmax.hs_tps}}</td><td class="num win">{{v:lc.mmax.gqa3_tps}}</td><td class="num win">{{v:lc.mmax.gqa3_vs_stock}}</td></tr>
+  </tbody>
+</table>
+<p>What this changes in the 1x128k table above: its patched speeds of {{v:d0.fill50_fast_tps}} at 50% fill and {{v:d0.fill95_fast_tps}} at 96.7% fill are the earlier build (patches 0001 to 0003) on the re-quantized GGUF, and the stock column there is unpatched <code>llama.cpp</code>. The new table is the faster measured configuration at comparable depth, on a different GGUF and KV setting, so the two are not subtracted from each other. On the shipped GGUF, stock <code>fattn-vec</code> reads {{v:lc.m64.stock_tps}} at {{v:lc.m64.depth|plain}} and {{v:lc.m124.stock_tps}} at {{v:lc.m124.depth|plain}} in this build, and the kernel change takes that to {{v:lc.m64.gqa3_tps}} and {{v:lc.m124.gqa3_tps}}. The gain over stock grows with depth, from {{v:lc.m64.gqa3_vs_stock}} at {{v:lc.m64.depth|plain}} to {{v:lc.mmax.gqa3_vs_stock}} at {{v:lc.mmax.depth|plain}}, as expected when attention is the larger share of the step. The 4 x 32k row sits at a similar gain to the 1x124k row. The 448k four-stream tables below are B=4 runs of the earlier build and are not re-measured with this kernel.</p>
+<p>The {{v:rq.vram_saved_gib|plain}} freed by re-quantization lets four streams of 112k fit with nothing offloaded: {{v:d1.n_ctx}} cells in all, with {{v:d1.fill90_fast_ws}} of private host memory at 90% full.</p>
+<table>
+  <caption><b>448k, four streams, all-GPU</b>Context runs. <code>cold=0</code>, re-quantized GGUF, B=4. Serving holds loaded from the saved 50% and 90% cartridges.</caption>
+  <thead><tr><th scope="col">Fill</th><th scope="col">Arm</th><th scope="col" class="num">Per stream</th><th scope="col" class="num">Four streams summed</th><th scope="col" class="num">Time to first token</th><th scope="col" class="num">Peak VRAM</th></tr></thead>
+  <tbody>
+    <tr class="hl"><th scope="row">50% full</th><td>Patched</td><td class="num win">{{v:d1.fill50_fast_b4_stream}} <small>({{v:d1.fill50_gain_pct|plain}})</small></td><td class="num win">{{v:d1.fill50_fast_b4_agg}}</td><td class="num">{{v:d1.fill50_fast_ttft}}</td><td class="num">{{v:d1.fill50_fast_vram}}</td></tr>
+    <tr><th scope="row">50% full</th><td>Stock</td><td class="num">{{v:d1.fill50_stock_b4_stream}}</td><td class="num">{{v:d1.fill50_stock_b4_agg}}</td><td class="num">{{v:d1.fill50_stock_ttft}}</td><td class="num">{{v:d1.fill50_stock_vram}}</td></tr>
+    <tr class="hl"><th scope="row">90% full</th><td>Patched</td><td class="num win">{{v:d1.fill90_fast_b4_stream}} <small>({{v:d1.fill90_gain_pct|plain}})</small></td><td class="num win">{{v:d1.fill90_fast_b4_agg}}</td><td class="num">{{v:d1.fill90_fast_ttft}}</td><td class="num">{{v:d1.fill90_fast_vram}}</td></tr>
+    <tr><th scope="row">90% full</th><td>Stock</td><td class="num">{{v:d1.fill90_stock_b4_stream}}</td><td class="num">{{v:d1.fill90_stock_b4_agg}}</td><td class="num">{{v:d1.fill90_stock_ttft}}</td><td class="num">{{v:d1.fill90_stock_vram}}</td></tr>
+  </tbody>
+</table>
+<p>One stream alone at 90% full decoded at {{v:d1.fill90_fast_b1}}.</p>
+<aside class="callout caveat"><span class="ct">Serving fits; continuous prefill spiked higher</span>
+<p>Serving from the 90% cartridge peaked at {{v:d1.fill90_fast_vram}}, and a shallow 448k probe at {{v:d1.probe_448k_vram}}. Prefilling from 50% to 90% in one continuous hold spiked to {{v:d1.fill90_prefill_spike_vram}}, above both. A 416k layout probed at {{v:d1.probe_416k_vram}}. Fit at this size has to be checked on a deep fill, not a shallow probe.</p></aside>
+
+<h3>Crossing 24 GiB: where the cold experts sit</h3>
+<p>When a context pushes past 24 GiB, which layers move to the CPU matters as much as how many. Because the core layers (6 to 17) run three times per token (see {{repo:hive/arena.py}}), moving the once-per-token prelude and coda (layers 0 to 5 and 18 to 23) instead of layers 0 to 11 keeps the hot experts on the GPU. In the M9 run, decode rose from {{v:m9.legacy_decode_tps}} to {{v:m9.prelude_coda_decode_tps}} ({{v:m9.prelude_coda_speedup}}), while the earlier E55 run measured prefill at {{v:e55.prefill_speedup}} of the old placement's speed. Those two runs differed in host-cache flags; a later controlled traps benchmark ran both placements with identical flags and no host cache, measuring decode from {{v:traps.t4.legacy_tps}} to {{v:traps.t4.pc_tps}} ({{v:traps.t4.speedup}}) and prefill at {{v:traps.t4.prefill_ratio}} of the old placement's speed.</p>
+
+<h3>Q8_0-first placement at 524k: one stream, shallow fill</h3>
+<p>On the published GGUF, the four coda layers sit in Q8_0 at {{v:p3.q8_layer_mib}} each against {{v:p3.iq4_layer_mib}} for an IQ4_NL layer, so moving only those four layers first frees the most VRAM per layer moved. The Phase-3 run compared that <code>cold=4</code> placement with the earlier <code>cold=12</code> layout at a 524k context. Each run read one short needle prompt and generated a short reply, so the context was nearly empty: these are shallow-fill numbers, from the published GGUF, one stream.</p>
+<table>
+  <caption><b>524k offloaded, one stream, shallow fill</b>Phase-3. Each run found its needle. Rows differ in placement and batch size.</caption>
+  <thead><tr><th scope="col">Layout</th><th scope="col" class="num">Prefill</th><th scope="col" class="num">Decode</th><th scope="col" class="num">Peak VRAM</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Earlier layout, <code>cold=12</code>, batch 128</th><td class="num">{{v:p3.base.prefill_tps}}</td><td class="num">{{v:p3.base.decode_tps}}</td><td class="num">{{v:p3.base.peak_vram_mib}}</td></tr>
+    <tr class="hl"><th scope="row">Q8_0 coda only, <code>cold=4</code>, batch 512</th><td class="num win">{{v:p3.c4.prefill_tps}} <small>({{v:p3.c4.prefill_x|plain}})</small></td><td class="num win">{{v:p3.c4.decode_tps}} <small>({{v:p3.c4.decode_x|plain}})</small></td><td class="num">{{v:p3.c4.peak_vram_mib}}</td></tr>
+    <tr><th scope="row">Full coda, <code>cold=6</code>, batch 512</th><td class="num">{{v:p3.c6.prefill_tps}}</td><td class="num">{{v:p3.c6.decode_tps}}</td><td class="num">{{v:p3.c6.peak_vram_mib}}</td></tr>
+    <tr><th scope="row">786k context, <code>cold=12</code>, batch 256</th><td class="num">{{v:p3.786k.prefill_tps}}</td><td class="num">{{v:p3.786k.decode_tps}}</td><td class="num">{{v:p3.786k.peak_vram_mib}}</td></tr>
+  </tbody>
+</table>
+<p>The four-layer placement prefilled {{v:p3.c4.prefill_x}} faster and decoded {{v:p3.c4.decode_x}} faster than the <code>cold=12</code> layout, using {{v:p3.c4.peak_vram_mib}} of VRAM. The batch size changed too, so this compares two configurations, not one variable.</p>
+
+<h3>The four-stream envelope from 262k to 786k: filled cartridges</h3>
+<p>A second set of runs served four streams from cartridges filled to 50% and 90%, patched against stock on the same cartridges. Figures are per stream. These are the offloaded counterparts of the 448k all-GPU table above, and they use the published GGUF and an all-Q4_0 cache except where a row says otherwise.</p>
+<table>
+  <caption><b>Offloaded, four streams, per stream</b>Context runs. B=4. Peak VRAM and private host memory are from the 90% run.</caption>
+  <thead><tr><th scope="col">Context</th><th scope="col" class="num">Cold layers</th><th scope="col" class="num">50% full, patched / stock</th><th scope="col" class="num">90% full, patched / stock</th><th scope="col" class="num">Peak VRAM</th><th scope="col" class="num">Private host memory</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">262k</th><td class="num">4</td><td class="num">{{v:env.262k.fast_50_b4}} / {{v:env.262k.stock_50_b4}}</td><td class="num">{{v:env.262k.fast_90_b4}} / {{v:env.262k.stock_90_b4}}</td><td class="num">{{v:env.262k.fast_90_vram}}</td><td class="num">{{v:env.262k.fast_90_ws}}</td></tr>
+    <tr><th scope="row">524k</th><td class="num">4</td><td class="num">{{v:env.524k.fast_50_b4}} / {{v:env.524k.stock_50_b4}}</td><td class="num">{{v:env.524k.fast_90_b4}} / {{v:env.524k.stock_90_b4}}</td><td class="num">{{v:env.524k.fast_90_vram}}</td><td class="num">{{v:env.524k.fast_90_ws}}</td></tr>
+    <tr><th scope="row">624k</th><td class="num">6</td><td class="num">{{v:env.624k_c6.fast_50_b4}} / {{v:env.624k_c6.stock_50_b4}}</td><td class="num">{{v:env.624k_c6.fast_90_b4}} / {{v:env.624k_c6.stock_90_b4}}</td><td class="num">{{v:env.624k_c6.fast_90_vram}}</td><td class="num">{{v:env.624k_c6.fast_90_ws}}</td></tr>
+    <tr class="hl"><th scope="row">624k, re-quantized GGUF, SWA FP16</th><td class="num">4</td><td class="num win">{{v:env.624k_c4.fast_50_b4}} <small>({{v:env.624k_c4_vs_c6_50_pct|plain}} vs <code>cold=6</code>)</small></td><td class="num">{{v:env.624k_c4.fast_90_b4}}</td><td class="num">{{v:env.624k_c4.fast_90_vram}}</td><td class="num">{{v:env.624k_c4.fast_90_ws}}</td></tr>
+    <tr><th scope="row">786k</th><td class="num">10</td><td class="num">{{v:env.786k.fast_50_b4}} / {{v:env.786k.stock_50_b4}} <small>({{v:env.786k.fast_50_gain_pct|plain}})</small></td><td class="num">{{v:env.786k.fast_90_b4}} <small>(stock pair not used)</small></td><td class="num">{{v:env.786k.fast_90_vram}}</td><td class="num">{{v:env.786k.fast_90_ws}}</td></tr>
+  </tbody>
+</table>
+<p>The kernel gains shrink as layers move to the CPU: at <code>cold=10</code> the CPU-side layers set the pace. Re-quantizing the GGUF let 624k run with four cold layers instead of six, {{v:env.624k_c4_vs_c6_50_pct}} faster per stream at 50% full. Figure 3 above draws both the all-GPU and the offloaded tables.</p>
+
+<h2 id="kv-codec" data-toc="Compressing KV">Compressing the KV cache: live precision and WHT-KV4</h2>
+<p>Compressing the cache sits at two boundaries: what the running GPU engine attends over today (live KV precision), and what sits parked in host memory or on NVMe (offline WHT-KV4 and Tiered-SWA). Live attention currently uses Q4_0 for global passes; WHT-KV4 is measured on captured activations and in the host page store.</p>
+
+<h3>Live KV precision: what the running engine stores</h3>
+<p>In the running engine, the global passes grow with context while the sliding-window passes are fixed in size. A separate set of runs varied the precision of each part and compared the model's output with stock FP16. Keeping the global cache in Q4_0 and the fixed-size sliding-window cache in FP16 cut logit KL by {{v:kv.swa_f16_kl_ratio}} against an all-Q4_0 cache. That mixed setting is what the decode and all-GPU context results above use (upstream default rotation; the Rademacher-signed live WHT-128 variant is the last mixed row).</p>
+<table>
+  <caption><b>Live KV precision against stock FP16</b>Bit-exact patched engine, the fixed prompt set. A separate measurement from the WHT-KV4 codec table below: different prompts, a different engine path.</caption>
+  <thead><tr><th scope="col">Live KV configuration</th><th scope="col" class="num">Logit KL</th><th scope="col" class="num">Greedy tokens matched</th><th scope="col" class="num">KL vs all-Q4_0</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">All Q4_0, upstream Hadamard rotation off</th><td class="num bad">{{v:kv.all_q4_rotoff.kl}}</td><td class="num">{{v:kv.all_q4_rotoff.tok}}</td><td class="num unmeasured">not computed</td></tr>
+    <tr><th scope="row">All Q4_0, upstream default</th><td class="num">{{v:kv.all_q4.kl}}</td><td class="num">{{v:kv.all_q4.tok}}</td><td class="num">baseline</td></tr>
+    <tr><th scope="row">All Q4_0 with a live 128-point WHT rotation</th><td class="num">{{v:kv.wht_all.kl}}</td><td class="num">{{v:kv.wht_all.tok}}</td><td class="num unmeasured">not computed</td></tr>
+    <tr><th scope="row">Sliding window FP16, global Q4_0</th><td class="num win">{{v:kv.swa_f16.kl}}</td><td class="num win">{{v:kv.swa_f16.tok}}</td><td class="num win">{{v:kv.swa_f16_kl_ratio}} lower</td></tr>
+    <tr class="hl"><th scope="row">Sliding window FP16, global Q4_0, Rademacher-signed WHT-128 <small>(patch 0004)</small></th><td class="num win">{{v:kv.rad.kl}}</td><td class="num win">{{v:kv.rad.tok}} <small>({{v:kv.rad.seq}} sequences)</small></td><td class="num win">{{v:kv.rad_kl_ratio}} lower</td></tr>
+    <tr><th scope="row">Sliding window Q8_0, global Q4_0</th><td class="num">{{v:kv.swa_q8.kl}}</td><td class="num">{{v:kv.swa_q8.tok}}</td><td class="num">{{v:kv.swa_q8_kl_ratio}} lower</td></tr>
+    <tr><th scope="row">All Q8_0 <small>(reference; costs more VRAM)</small></th><td class="num">{{v:kv.all_q8.kl}}</td><td class="num">{{v:kv.all_q8.tok}}</td><td class="num unmeasured">not computed</td></tr>
+  </tbody>
+</table>
+<p>The sliding-window Q8_0 row had the lower KL of the two mixed settings and matched one token fewer. Upstream <code>llama.cpp</code> already rotates Q4_0 KV by default; turning that off raised KL to {{v:kv.all_q4_rotoff.kl}}. The live WHT rotation lowered KL against the default, but the mixed-precision setting lowered it further, and the live path does not use WHT-KV4's Lloyd-Max codebooks.</p>
+<p>The last mixed row adds one change to the live rotation: fixed random signs. The unsigned Sylvester transform has an all-ones first row, so any non-zero mean across a vector's channels is concentrated {{v:kv.rad_wht_gain|plain}} into coordinate 0. We attribute the gain to this: the spike would inflate the Q4_0 scale of the first block, and multiplying by a fixed pattern of &plusmn;1 signs on both sides (<code>D&middot;H&middot;D</code>, which is its own inverse) would spread it out. That mechanism is consistent with the measured drop but was not isolated: no block-0 scales or channel means were measured, and the measured result is the KL. The signs are compile-time constants applied in registers, so the change costs no VRAM and no memory bandwidth. It lowered KL from {{v:kv.swa_f16.kl}} to {{v:kv.rad.kl}} ({{v:kv.rad_vs_plain_ratio}}; 10 prompts, one run each), below the all-Q8_0 reference of {{v:kv.all_q8.kl}} at {{v:kv.all_q8.tok}} tokens, with all {{v:kv.rad.tok}} greedy tokens matching stock. It is off unless <code>INKLING_LIVE_WHT_RADEMACHER=1</code> is set. It shares the prompt set and the one-run-each protocol of the rows above.</p>
+
+<h3>Offline storage: WHT-KV4 rotates first, then spends four bits</h3>
+<p>A 4-bit quantizer has sixteen levels. Attention vectors have a few dimensions far larger than the rest, so Q4_0 limits the damage by giving every block of 32 dimensions its own scale, at {{v:m10.q4_0.bytes_per_vec}} per 128-dimension vector. WHT-KV4, designed by Eris, removes the outliers instead: each vector is multiplied by a fixed pattern of random signs and passed through a 128-point Walsh-Hadamard transform, spreading any large dimension evenly over all 128 outputs. One scale then serves the whole vector, at {{v:m10.wht_kv4.bytes_per_vec}} ({{v:m10.size_reduction_pct}} smaller than Q4_0). Across {{v:m10.global_passes}} global passes and {{v:m10.kv_heads}} key-value heads, keys and values come to {{v:m10.kv_bytes_per_token}}, or {{v:m10.kv_kib_per_token}}. The measured implementation uses trained Lloyd-Max codebooks and lives in {{repo:src/ikv_wht/wht_kernels.cu}} with a Python reference in {{repo:hive/ikv_wht.py}}.</p>
+<table>
+  <caption><b>Codec variants on real activations</b>M10. {{v:m10.capture_tokens}} captured tokens from one {{v:m10.n_prompt_tokens}}-token prompt. Cosine and MSE compare reconstructed vectors with FP16; KL compares the model's next-token distribution with the FP16 run.</caption>
+  <thead><tr><th scope="col">Variant</th><th scope="col" class="num">B / vector</th><th scope="col" class="num">KiB / token</th><th scope="col" class="num">Cosine</th><th scope="col" class="num">MSE</th><th scope="col" class="num">Logit KL</th><th scope="col" class="num">KL vs Q4_0</th><th scope="col">Top-1 kept</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Q4_0</th><td class="num">{{v:m10.q4_0.bytes_per_vec}}</td><td class="num">{{v:m10.q4_0.kib_per_tok}}</td><td class="num">{{v:m10.q4_0.cos}}</td><td class="num">{{v:m10.q4_0.mse}}</td><td class="num bad">{{v:m10.q4_0.kl}}</td><td class="num">baseline</td><td>{{v:m10.q4_0.top1}}</td></tr>
+    <tr><th scope="row">WHT-KV4</th><td class="num">{{v:m10.wht_kv4.bytes_per_vec}}</td><td class="num">{{v:m10.wht_kv4.kib_per_tok}}</td><td class="num">{{v:m10.wht_kv4.cos}}</td><td class="num">{{v:m10.wht_kv4.mse}}</td><td class="num win">{{v:m10.wht_kv4.kl}}</td><td class="num win">{{v:m10.wht_kv4.kl_ratio}} lower</td><td>{{v:m10.wht_kv4.top1}}</td></tr>
+    <tr><th scope="row">WHT-KV4 + DC_mean</th><td class="num">{{v:m10.wht_kv4_dc.bytes_per_vec}}</td><td class="num">{{v:m10.wht_kv4_dc.kib_per_tok}}</td><td class="num win">{{v:m10.wht_kv4_dc.cos}}</td><td class="num win">{{v:m10.wht_kv4_dc.mse}}</td><td class="num">{{v:m10.wht_kv4_dc.kl}}</td><td class="num">{{v:m10.wht_kv4_dc.kl_ratio}} lower</td><td>{{v:m10.wht_kv4_dc.top1}}</td></tr>
+    <tr><th scope="row">WHT-KV4 + Tiered-SWA</th><td class="num">{{v:m10.wht_tiered_swa.bytes_per_vec}}</td><td class="num">{{v:m10.wht_tiered_swa.kib_per_tok}}</td><td class="num">{{v:m10.wht_tiered_swa.cos}}</td><td class="num">{{v:m10.wht_tiered_swa.mse}}</td><td class="num">{{v:m10.wht_tiered_swa.kl}}</td><td class="num">{{v:m10.wht_tiered_swa.kl_ratio}} lower</td><td>{{v:m10.wht_tiered_swa.top1}}</td></tr>
+    <tr><th scope="row">Combined</th><td class="num">{{v:m10.wht_combined.bytes_per_vec}}</td><td class="num">{{v:m10.wht_combined.kib_per_tok}}</td><td class="num win">{{v:m10.wht_combined.cos}}</td><td class="num win">{{v:m10.wht_combined.mse}}</td><td class="num">{{v:m10.wht_combined.kl}}</td><td class="num">{{v:m10.wht_combined.kl_ratio}} lower</td><td>{{v:m10.wht_combined.top1}}</td></tr>
+  </tbody>
+</table>
+<p>Uncompressed FP16 would be {{v:fp16.bytes_per_vec}} per vector and {{v:fp16.kib_per_tok}}. DC_mean sink folding (also Eris's design) subtracts each channel's mean before coding and stores it once in the attention-sink entry; the fold was exact to {{v:m10.sink_err}} and lowered vector error from {{v:m10.wht_kv4.mse}} to {{v:m10.wht_kv4_dc.mse}} MSE, though on this one prompt plain WHT-KV4 had the lower logit KL ({{v:m10.wht_kv4.kl}} against {{v:m10.wht_kv4_dc.kl}}).</p>
+
+<h3>The local-window tail: {{v:m10.swa.payload_mib}} in place of {{v:m10.swa.q4_0_padded_mib}}</h3>
+<p>The {{v:m10.swa.passes}} sliding-window passes each keep the last {{v:m10.swa.window}} tokens. That cache does not grow with context, but every parked session carries one. Tiered-SWA stores the nearest {{v:m10.swa.inner}} tokens at 4 bits and the outer {{v:m10.swa.outer}} at 2 bits, for {{v:m10.swa.payload_mib}} per session against {{v:m10.swa.fp16_mib}} in FP16 and {{v:m10.swa.q4_0_padded_mib}} in padded Q4_0, a {{v:m10.swa.ratio_vs_q4}} reduction. With the tiered tail in the loop, logit KL was {{v:m10.wht_tiered_swa.kl}}, slightly above plain WHT-KV4 and still {{v:m10.wht_tiered_swa.kl_ratio}} below Q4_0.</p>
+
+<h2 id="hierarchy" data-toc="Parking and warm pool">Parking, hot-swapping, and the 3.12M-token warm pool</h2>
+<p>Once a session leaves the GPU, every restored byte crosses PCIe. Two transport paths serve different jobs: a small page-locked staging ring for many sessions parked in ordinary pageable DRAM, and direct page-locked hot-swap for a few slots kept ready to jump back onto the card. Beyond live Q4_0 restores, the two-tier WHT-KV4 page store holds millions of warm tokens across DRAM and NVMe under a tight host-memory cap.</p>
+
+<h3>Staged session restore from pageable DRAM and NVMe</h3>
+<p>On Windows a large page-locked host buffer is mapped into the GPU's address space and counts against VRAM, while handing CUDA ordinary pageable memory forces the driver to lock pages on every call. The M9 path separates storage from transport: parked sessions live in ordinary pageable DRAM capped at {{v:m9.ram_cache_mib}}, and transfers stream through one small page-locked ring of {{v:m9.dma_ring_mib}} split into 16 slots ({{repo:src/kv_arena/kv_arena_cli.cpp}}).</p>
+<table>
+  <caption><b>Restore to the GPU</b>M9. Real sessions in Q4_0 cartridges. One timing per row.</caption>
+  <thead><tr><th scope="col">Session</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Cartridge</th><th scope="col" class="num">From DRAM</th><th scope="col" class="num">From NVMe</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">32k</th><td class="num">{{v:m9.ram_32k_tokens}}</td><td class="num">{{v:m9.ram_32k_mib}}</td><td class="num win">{{v:m9.ram_32k_load_ms}}</td><td class="num unmeasured">not measured</td></tr>
+    <tr><th scope="row">100k</th><td class="num">{{v:m9.ram_100k_tokens}}</td><td class="num">{{v:m9.ram_100k_mib}}</td><td class="num win">{{v:m9.ram_100k_load_ms}}</td><td class="num">{{v:m9.nvme_100k_load_ms}}</td></tr>
+    <tr><th scope="row">241k</th><td class="num">{{v:m9.ram_240k_tokens}}</td><td class="num">{{v:m9.ram_240k_mib}}</td><td class="num win">{{v:m9.ram_240k_load_ms}}</td><td class="num unmeasured">not measured</td></tr>
+  </tbody>
+</table>
+<p>At 100k tokens the DRAM path was {{v:m9.ram_100k_speedup_vs_nvme}} faster than the NVMe cartridge. Saving the 32k session took {{v:m9.ram_32k_save_ms}}. After each restore the model continued generation, and the continuation matched the uninterrupted run in {{v:m9.parity}} cases. Cartridges drop the {{v:m9.bos_strip_tokens}}-token throwaway prefix that Eris's sink trick prepends. The M9 run peaked at {{v:m9.peak_vram_mib}} of VRAM with {{v:m9.vram_free_mib}} free and {{v:m9.process_rss_mib}} of process memory, passing {{v:m9.checks}} verifier checks.</p>
+
+<h3>Pinned hot-swap of a whole slot</h3>
+<p>A second tool, {{repo:src/hive_engine/state_swap_cli.cpp}}, moves a populated slot's whole state (KV and recurrent) with <code>llama.cpp</code>'s own state get and set calls, verifying next-token parity after every swap. Raw page-locked transfers reached {{v:swap.pcie_pinned_h2d_gbs}} host to device and {{v:swap.pcie_pinned_d2h_gbs}} device to host, against {{v:swap.pcie_pageable_h2d_gbs}} from pageable memory.</p>
+<table>
+  <caption><b>Whole-slot hot-swap</b>Hot-swap tool. Real populated slots; median timings. A separate measurement from the M9 restore table: whole state, not a cartridge.</caption>
+  <thead><tr><th scope="col">Slot</th><th scope="col" class="num">State size</th><th scope="col" class="num">Get, pinned</th><th scope="col" class="num">Set, pinned</th><th scope="col" class="num">Set, pageable</th></tr></thead>
+  <tbody>
+    <tr class="hl"><th scope="row">128k</th><td class="num">{{v:swap.s128k.bytes}}</td><td class="num">{{v:swap.s128k.get_pinned_ms}}</td><td class="num win">{{v:swap.s128k.set_pinned_ms}} <small>({{v:swap.s128k.set_pinned_gbs|plain}})</small></td><td class="num">{{v:swap.s128k.set_pageable_ms}}</td></tr>
+    <tr><th scope="row">240k</th><td class="num">{{v:swap.s240k.bytes}}</td><td class="num">{{v:swap.s240k.get_pinned_ms}}</td><td class="num win">{{v:swap.s240k.set_pinned_ms}}</td><td class="num">{{v:swap.s240k.set_pageable_ms}}</td></tr>
+  </tbody>
+</table>
+<p>Because Windows counts large page-locked buffers against VRAM (measured in the traps section below), pinned hot-swap suits a few slots kept ready to resume, while M9's staged ring suits many sessions parked in ordinary DRAM.</p>
+
+<h3>The two-tier WHT-KV4 page store</h3>
+<p>To measure warm capacity at scale, the M10 verifier generated synthetic content-hashed pages of {{v:m10.pool.page_tokens}} tokens in WHT-KV4 size ({{v:m10.kv_kib_per_token}}) for {{v:m10.pool.sessions}} simulated multi-turn sessions and pushed them through {{repo:hive/wht_pool.py}}. No model produced these pages; the test measures capacity, deduplication, host memory and read-back. At {{v:m10.kv_bytes_per_token}}, {{v:m10.pool.unique_tokens}} unique tokens come to {{v:m10.pool.total_mib}} ({{v:m10.pool.total_gib}}) — about twice the {{v:m10.cap.rss_mib}} host cap. The store keeps a least-recently-used hot set in pageable DRAM (under a {{v:m10.cap.tier1_mib}} Tier-1 cap) and writes the bulk to NVMe in {{v:m10.pool.cartridge_mib}} files opened without OS buffering so cold pages do not count against host memory a second time.</p>
+<table>
+  <caption><b>Where the {{v:m10.pool.unique_tokens|plain}} tokens sat and host memory against the cap</b>M10. Synthetic pages of {{v:m10.pool.page_tokens|plain}} tokens across {{v:m10.pool.sessions|plain}} simulated sessions.</caption>
+  <thead><tr><th scope="col">Tier or budget</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Pages</th><th scope="col" class="num">Size</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Tier 1, pageable DRAM</th><td class="num">{{v:m10.pool.tier1_tokens}}</td><td class="num">{{v:m10.pool.tier1_pages}}</td><td class="num">{{v:m10.pool.tier1_mib}} <small>({{v:m10.pool.tier1_gib|plain}})</small></td></tr>
+    <tr><th scope="row">Tier 2, NVMe ({{v:m10.pool.cartridges|plain}} unbuffered files of {{v:m10.pool.cartridge_mib|plain}})</th><td class="num">{{v:m10.pool.tier2_tokens}}</td><td class="num">{{v:m10.pool.tier2_pages}}</td><td class="num">{{v:m10.pool.tier2_mib}} <small>({{v:m10.pool.tier2_gib|plain}})</small></td></tr>
+    <tr class="hl"><th scope="row">Total stored payload</th><td class="num">{{v:m10.pool.unique_tokens}}</td><td class="num">{{v:m10.pool.unique_pages}}</td><td class="num">{{v:m10.pool.total_mib}}</td></tr>
+    <tr class="group"><th scope="rowgroup" colspan="4">Host memory and system headroom</th></tr>
+    <tr><th scope="row">Process RSS outside Tier 1 <small>(not broken down further)</small></th><td class="num">–</td><td class="num">–</td><td class="num">{{v:m10.pool.rss_outside_tier1_mib}}</td></tr>
+    <tr class="hl"><th scope="row">Peak process RSS <small>(verifier cap {{v:m10.cap.rss_mib|plain}})</small></th><td class="num">–</td><td class="num">–</td><td class="num win">{{v:m10.pool.rss_mib}} <small>({{v:m10.pool.rss_headroom_mib|plain}} headroom)</small></td></tr>
+    <tr><th scope="row">System RAM left free / GPU phase peak VRAM</th><td class="num">–</td><td class="num">–</td><td class="num">{{v:m10.free_system_ram_mib}} / {{v:m10.vram_peak_mib}}</td></tr>
+  </tbody>
+</table>
+<p>Identical pages shared between sessions were stored once ({{v:m10.pool.dedup_hits}} deduplication hits), and {{v:m10.pool.needle_sample}} sampled pages ({{v:m10.pool.needle_pct|plain}}) read back byte-identical, including a planted page evicted to NVMe. Host-side read-back (no GPU upload) took {{v:m10.pool.swap_240k_dram_ms}} for a 240k session in Tier 1, {{v:m10.pool.swap_100k_nvme_ms}} for 100k from NVMe, and {{v:m10.pool.swap_240k_nvme_ms}} for 240k from NVMe; note that M10's {{v:m10.pool.swap_100k_nvme_ms|plain}} is host-only page reassembly, whereas M9's {{v:m9.nvme_100k_load_ms|plain}} restores a real Q4_0 cartridge into GPU attention (an earlier failed E55 timing is recorded in <a href="#appendix-scaling">Appendix A</a>). The run passed {{v:m10.gates}} verifier checks. At {{v:m10.scale.tokens_per_gib}} warm tokens per GiB ({{v:pool.tokens_per_100gib}} per 100 GiB of NVMe), larger capacities are straight-line payload arithmetic; see <a href="#appendix-scaling">Appendix A</a> for the full scaling table and where the line bends.</p>
+
+<h3>Finding the right pages: a 2-bit sketch scan</h3>
+<p>A parked context is cut into pages, and each page gets a 2-bit sketch in the rotated basis. To decide which far pages a step needs, the GPU scores every sketch against the current queries.</p>
+<table>
+  <caption><b>CUDA sketch scan</b>M10. A needle page was planted at 10%, 50% and 90% depth; rank is its worst position across the three.</caption>
+  <thead><tr><th scope="col">Context</th><th scope="col" class="num">Pages</th><th scope="col" class="num">Tokens / page</th><th scope="col" class="num">Scan time</th><th scope="col" class="num">Pages selected</th><th scope="col" class="num">Needle rank</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">256k tokens</th><td class="num">{{v:m10.scan.256k.pages}}</td><td class="num">{{v:m10.scan.256k.page_tokens}}</td><td class="num">{{v:m10.scan.256k.ms}}</td><td class="num">{{v:m10.scan.256k.selected}}</td><td class="num">{{v:m10.scan.256k.rank}}</td></tr>
+    <tr><th scope="row">1M tokens</th><td class="num">{{v:m10.scan.1m.pages}}</td><td class="num">{{v:m10.scan.1m.page_tokens}}</td><td class="num">{{v:m10.scan.1m.ms}}</td><td class="num">{{v:m10.scan.1m.selected}}</td><td class="num">{{v:m10.scan.1m.rank}}</td></tr>
+  </tbody>
+</table>
+<p>The two rows use different page sizes, so they are not one curve. This measures the scan kernel and whether a planted page ranks first; it does not measure answer quality on a task with sparse paging switched on.</p>
+
+<h2 id="swarm" data-toc="Multi-agent primitives">Multi-agent primitives on one card</h2>
+<p>Several agents on one card spend most of their time not decoding: waiting on a tool, or reading a document another agent already read. Four primitives in the engine address that. Each was measured alone, in its own run, and none of these runs combines them.</p>
+<table>
+  <caption><b>Multi-agent KV primitives</b>One run each. Peak VRAM is the run's own.</caption>
+  <thead><tr><th scope="col">Primitive</th><th scope="col">What it does</th><th scope="col">Measured</th><th scope="col" class="num">Peak VRAM</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Tool-yield <small>M12</small></th><td>A session waiting on a tool call gives back its GPU cells, and comes back when the tool returns.</td><td>Yield in {{v:m12.yield_ms}}; swap back in from DRAM in {{v:m12.dram_swap_in_ms}}, from NVMe in {{v:m12.nvme_swap_in_ms}}</td><td class="num">{{v:m12.peak_vram_mib}}</td></tr>
+    <tr><th scope="row">Arena carve-up <small>M11</small></th><td>One KV arena split live between specialist sessions of different sizes, with sessions created and dropped repeatedly.</td><td>{{v:m11.specialist_cells}} of {{v:m11.arena_cells}} cells in use; {{v:m11.churn_cycles}} of churn</td><td class="num">{{v:m11.peak_vram_mib}}</td></tr>
+    <tr class="hl"><th scope="row">Shared board <small>M4</small></th><td>Workers share one band of KV that all of them attend over, in place of each re-reading the others' posts as text.</td><td>{{v:m4.board_wall_ms}} against {{v:m4.text_append_wall_ms}} appending text ({{v:m4.speedup_vs_append}}) and {{v:m4.text_prefix_wall_ms}} re-prefixing ({{v:m4.speedup_vs_prefix}}); {{v:m4.solve_correct}} solved; mean distribution {{v:m4.dist_mean_ms}}</td><td class="num">{{v:m4.peak_vram_mib}}</td></tr>
+    <tr class="hl"><th scope="row">KV infill <small>M14</small></th><td>A document encoded once is injected into a live session's global cache, with no prefill.</td><td>{{v:m14.doc100k_tokens}} tokens from DRAM in {{v:m14.dram_100k_ms}} ({{v:m14.dram_100k_speedup}}) and from NVMe in {{v:m14.nvme_100k_ms}} ({{v:m14.nvme_100k_speedup}}), against {{v:m14.baseline_100k_ms}} directly timed cold prefill</td><td class="num">{{v:m14.peak_vram_mib}}</td></tr>
+  </tbody>
+</table>
+<p>Infill and the shared board rest on one property of the model: its global attention carries no rotary position encoding, so a block of global KV encoded in one place can be placed in another session's cache without re-encoding. Unlike the derived cold-prefill reference in Figure 2, M14 directly timed a real 100k cold prefill at {{v:m14.baseline_100k_ms}}. The speedups are against prefilling the same tokens in the same run, not against another system.</p>
+
+<h2 id="traps" data-toc="Systems traps">Systems traps and what failed first</h2>
+<h3>Platform traps fixed</h3>
+<p>Several costs on this machine came from the platform rather than the model. Each row is a before-and-after pair from the traps benchmark, measured in the configuration its row names.</p>
+<table>
+  <caption><b>Systems traps</b>Traps benchmark. One pair per row.</caption>
+  <thead><tr><th scope="col">Trap and fix</th><th scope="col" class="num">Before</th><th scope="col" class="num">After</th><th scope="col" class="num">Change</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Page eviction scanned every page once per victim; sorted once per batch instead</th><td class="num">{{v:trap.lru_before_ms}}</td><td class="num win">{{v:trap.lru_after_ms}}</td><td class="num win">{{v:trap.lru_speedup}}</td></tr>
+    <tr><th scope="row">Large page-locked host pools counted against VRAM on Windows; pageable DRAM behind a small page-locked ring instead <small>(peak VRAM, two earlier runs compared)</small></th><td class="num">{{v:trap.wddm_before_mib}}</td><td class="num win">{{v:trap.wddm_after_mib}}</td><td class="num win">{{v:trap.wddm_uva_delta_mib}} less</td></tr>
+    <tr><th scope="row">Restore from pageable DRAM with no staging ring; with a page-locked staging ring <small>(a prefilled 30,000-token session)</small></th><td class="num">{{v:trap.dma_before_ms}}</td><td class="num win">{{v:trap.dma_after_ms}}</td><td class="num win">{{v:trap.dma_ring_speedup}}</td></tr>
+    <tr><th scope="row">Infill scratch allocated on first use; pre-committed at start-up <small>(first infill, M14, same cartridge)</small></th><td class="num">{{v:trap.precommit_before_ms}}</td><td class="num win">{{v:trap.precommit_after_ms}}</td><td class="num unmeasured">not computed</td></tr>
+    <tr><th scope="row">Attention-mask buffers sized for batch 512; batch 128 instead <small>(peak VRAM, 524k offloaded, <code>cold=12</code>)</small></th><td class="num">{{v:trap.nbatch_before_mib}}</td><td class="num win">{{v:trap.nbatch_after_mib}}</td><td class="num win">{{v:trap.nbatch_delta_mib}} less</td></tr>
+    <tr><th scope="row">Layers 0 to 11 on the CPU; layers 0 to 5 and 18 to 23 instead <small>(decode, 524k offloaded)</small></th><td class="num">{{v:trap.moe_legacy_tps}}</td><td class="num win">{{v:trap.moe_pc_tps}}</td><td class="num win">{{v:trap.moe_vram_delta_mib}} VRAM saved</td></tr>
+  </tbody>
+</table>
+<p>The placement row is the change described in the live-context section, with the VRAM it saved. The batch-size row and the Phase-3 runs point different ways on batch size: a smaller batch saved memory in the twelve-layer layout, and the Q8_0-first layout spent that memory on a larger batch for prefill speed.</p>
+
+<h3>Ideas that failed first</h3>
+<p>Several of these paths failed their verifiers before they passed. The failed result files remain in the repository.</p>
+<ul>
+  <li><strong>The first codec run (E56) was worse than Q4_0.</strong> On a {{v:e56.n_prompt_tokens}}-token prompt, WHT-KV4 logit KL was {{v:e56.wht_kv4.kl}} against {{v:e56.q4_0.kl}} for Q4_0, and both WHT-KV4 variants changed the top-1 token (DC_mean raised KL to {{v:e56.wht_kv4_dc.kl}} despite lower MSE). Adding 1/&radic;d<sub>k</sub> scaling and restricting DC_mean to the {{v:m10.global_passes}} global passes in M10 brought KL down to {{v:m10.wht_kv4.kl}}; full E56 figures and provenance caveats are in <a href="#appendix-scaling">Appendix A</a>.</li>
+  <li><strong>The first DRAM cache (E55) broke the VRAM budget and parity.</strong> Putting the whole host cache in page-locked memory gave faster raw loads ({{v:e55.ram_32k_load_ms}} at 32k, {{v:e55.ram_100k_load_ms}} at 100k) but peaked at {{v:e55.peak_vram_mib}} of VRAM and failed continuation parity ({{v:e55.swap_parity}} matches). M9's staged ring is slower per restore and stays inside the envelope.</li>
+  <li><strong>Two passes through the looped core broke the output.</strong> Running the core twice per token instead of three times gave logit KL {{v:kill.loop2.kl}} and matched {{v:kill.loop2.tok}} greedy tokens. Four passes gave {{v:kill.loop4.kl}} and ran slower. The change was dropped.</li>
+  <li><strong>Suffix speculation slowed decode down.</strong> Drafting tokens from repeated suffixes was accepted {{v:kill.suffix.alpha}} of the time, ran at {{v:kill.suffix.speedup}} of normal speed and produced {{v:kill.suffix.mismatches}}. It was dropped.</li>
+</ul>
+
+<h2 id="caveats" data-toc="Caveats">Caveats and limits</h2>
+<ul>
+  <li><strong>Live attention still stores Q4_0.</strong> WHT-KV4 is measured on captured activations and used as a storage format. The GPU attention path holds {{v:m10.q4_0.kib_per_tok}} today, and a fused WHT-KV4 attention kernel is not built.</li>
+  <li><strong>Each optimization was measured alone, not end to end.</strong> The kernel, re-quantization, context, codec, scan, restore, store, scheduler and trap results come from separate runs in separate configurations. Gains are not additive, and no run solves a task over a multi-million-token context.</li>
+  <li><strong>The 3.12M page store is synthetic, and larger sizes are arithmetic.</strong> The store held synthetic content-hashed pages (real sessions may deduplicate differently from {{v:m10.pool.dedup_hits}} hits), and the scaling table divides a byte budget by {{v:m10.kv_bytes_per_token|plain}} with nothing larger than {{v:m10.pool.unique_tokens|plain}} tokens built or timed.</li>
+  <li><strong>Two context configurations, kept apart.</strong> The 448k figures are all-GPU (<code>cold=0</code>) with the re-quantized GGUF. The 524k–786k figures have layers on the CPU, and the Phase-3 ones are shallow fill with one stream, so they are not comparable with the filled four-stream envelope.</li>
+  <li><strong>Fidelity checks are narrow, not task benchmarks.</strong> The WHT-KV4 codec table is one prompt ({{v:m10.capture_tokens}} captured tokens, one next-token comparison per variant), and the engine, re-quantization and live-KV KL tables use a fixed prompt set against stock FP16 rather than downstream tasks. The kernel parity check against the 0004 build covers 10 prompts of 16 tokens at short context, plus one cartridge per depth at the long depths.</li>
+  <li><strong>Figure 2's cold re-prefill bar is derived, not timed.</strong> It divides token counts by {{v:m1.prefill_tps}} from a shorter run ({{v:m1.cold_prefill_32k_s}}, {{v:m1.cold_prefill_100k_s}} and {{v:m1.cold_prefill_240k_s}}); only M14 directly timed a 100k cold prefill ({{v:m14.baseline_100k_ms|plain}}).</li>
+  <li><strong>One machine, one operating system.</strong> Every number is from a single RTX 3090 Ti on Windows, with single-run timings and no variance reported.</li>
+</ul>
+
+<h2 id="replicate" data-toc="Replicate">Replicate on your GPU</h2>
+<p>Everything is in {{repo}}. The fast checks need no GPU and no model weights.</p>
+<ol class="steps">
+  <li>Run the CPU-only checks for both verifiers.
+<pre class="cmd"><code>python bench/verify_m9_staged_dram_ikv.py --unit-only
+python bench/verify_m10_wht_3m_pool.py --unit-only</code></pre></li>
+  <li>Point the repository at your model file and llama.cpp build, as its README describes, then build the two CUDA targets. The build scripts are Windows batch files.
+<pre class="cmd"><code>src\kv_arena\build.cmd cuda
+src\ikv_wht\build.cmd cuda</code></pre></li>
+  <li>For the decode-speed results, apply the five patches to llama.cpp in order and build it with the flags in {{repo:patches/README.md}}, which also names the base commit and every switch the patches add.
+<pre class="cmd"><code>git apply patches/0001-cuda-graph-multi-shape-key.patch
+git apply patches/0002-batch-kernel-parity-optin.patch
+git apply patches/0003-inkling2-cuda-fusions-and-graph-opt.patch
+git apply patches/0004-rademacher-live-wht128.patch
+git apply patches/0005-fattn-vec-gqa3-and-warp-skip.patch</code></pre>
+  Patches 0004 and 0005 add switches. Set <code>INKLING_LIVE_WHT_RADEMACHER=1</code> for the Rademacher-signed rotation (default 0). <code>INKLING_FATTN_VEC_GQA3</code> defaults to 1, and <code>INKLING_FATTN_VEC_GQA3_MAX_B</code> defaults to 1, the only batch width whose logit parity was checked (bit-exact at short context, with a small drift at depth; see the long-context parity paragraph). The long-context rows also used <code>INKLING_KV_TYPE_SWA=f16</code>, <code>INKLING_LIVE_WHT_KV=global</code> and <code>GGML_CUDA_INKLING_EXACT_ATTNRES=1</code>.</li>
+  <li>For the re-quantized GGUF, build {{repo:src/hive_engine/gguf_stream_requant_multi.cpp}} and pass it the published file, an output path and one <code>regex=type</code> pair per tensor group. <code>--dry-run</code> lists the tensors it would rewrite.</li>
+  <li>Run the full verifiers on a 24 GB card. Each prints its checks and writes a <code>summary.json</code>; expect {{v:m9.checks}} and {{v:m10.gates}}.
+<pre class="cmd"><code>python bench/verify_m9_staged_dram_ikv.py
+python bench/verify_m10_wht_3m_pool.py</code></pre></li>
+  <li>Compare your output with {{repo:results/m9_staged_dram_ikv/summary.json}}, {{repo:results/m10_wht_3m_pool/summary.json}}, {{repo:results/phase3_q8first/summary.json}}, and the systems-run JSON files under <code>results/</code>. Every number on this page names the file and key it was read from.</li>
+</ol>
+<p>The page store needs about {{v:m10.pool.tier2_mib}} of free NVMe space for Tier 2. Timings depend on your drive, your PCIe link and your driver's memory model.</p>
+
+<h2 id="eris" data-toc="Compared with Eris's work">Compared with Eris's Inkling-IKV</h2>
+<p>The codec ideas here are Eris's. They published WHT-KV4, DC_mean sink folding, the 8-token BOS strip and 2-bit page sketches for this model, with results on a 48 GB unified-memory Apple laptop: <a href="https://eriskii.net/research/inkling-ikv">their report</a> and <a href="https://github.com/Eriskii/erisinky">their code</a>. This work asks whether the same designs hold on a discrete 24 GB card, where the cache has to cross PCIe and host memory is a separate, smaller budget.</p>
+<p>The implementation measured here is a reimplementation under Apache-2.0, written from Eris's published report rather than their code. Eris's code is GPL-3.0, and none of it was copied. The two machines have different memory layouts, so the table sets results side by side without ranking them. Eris's column quotes their report as published; this project has not re-run their experiments.</p>
+<table>
+  <caption><b>Side by side</b>Different hardware. Cells this project did not measure say so.</caption>
+  <thead><tr><th scope="col">Dimension</th><th scope="col">This work</th><th scope="col">Eris, as published</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Hardware</th><td>One RTX 3090 Ti, 24 GB, over PCIe; host memory capped at {{v:m10.cap.rss_mib}}; NVMe</td><td>Apple M5 Pro, 48 GB unified memory</td></tr>
+    <tr><th scope="row">WHT-KV4 size</th><td>{{v:m10.wht_kv4.kib_per_tok}}</td><td>8.25 KiB/tok; also a 3-bit key, 2-bit value variant at 5.25 KiB/tok</td></tr>
+    <tr><th scope="row">WHT-KV4 fidelity</th><td>Logit KL {{v:m10.q4_0.kl}} with Q4_0, {{v:m10.wht_kv4.kl}} with WHT-KV4, one prompt</td><td class="unmeasured">measured differently; not compared here</td></tr>
+    <tr><th scope="row">DC_mean sink fold</th><td>Fold exact to {{v:m10.sink_err}}; lower MSE, no KL gain on one prompt</td><td>Quantization KL 0.0319 down to 0.0181</td></tr>
+    <tr><th scope="row">BOS strip</th><td>{{v:m9.bos_strip_tokens}} tokens; {{v:m9.parity}} exact continuations</td><td>8-token prefix stripped before saving</td></tr>
+    <tr><th scope="row">Page sketch scan</th><td>{{v:m10.scan.256k.ms}} at 256k, {{v:m10.scan.1m.ms}} at 1M, CUDA</td><td>about 1.6 ms at 256k, Metal</td></tr>
+    <tr><th scope="row">3-bit / 2-bit codec</th><td class="unmeasured">not implemented</td><td>5.25 KiB/tok</td></tr>
+    <tr><th scope="row">Multi-file synthesis task</th><td class="unmeasured">not run</td><td>89/100 on 20 stitched files</td></tr>
+    <tr><th scope="row">25-task suite with sparse paging</th><td class="unmeasured">not run</td><td>25/25</td></tr>
+    <tr><th scope="row">10M-token needle</th><td class="unmeasured">not run</td><td>needle page ranked #1 of 81,918 at three depths</td></tr>
+    <tr><th scope="row">Two-tier page store</th><td>{{v:m10.pool.unique_tokens}} tokens of synthetic pages, {{v:m10.pool.rss_mib}} RSS</td><td class="unmeasured">not in their report</td></tr>
+  </tbody>
+</table>
+<p>The task-level rows matter most and are the ones this project has not run. Eris has shown these codecs holding up on real long-context tasks. This paper shows the storage and transport pieces working on a discrete GPU.</p>
+
+<h2 id="appendix-scaling" data-toc="Appendix: scaling & history">Appendix: Storage scaling arithmetic &amp; historical E55/E56 notes</h2>
+<h3>Storage scaling arithmetic</h3>
+<aside class="callout caveat"><span class="ct">Arithmetic, not a measurement</span>
+<p>Everything in this subsection is computed from the measured {{v:pool.wht_bytes_per_tok}}. Only one size was run: the {{v:m10.pool.unique_tokens}} tokens in the warm-pool section. No pool larger than that was built, filled or read back.</p></aside>
+<p>A warm token costs a fixed {{v:pool.wht_bytes_per_tok|plain}} of WHT-KV4 for all global passes. A page is {{v:m10.pool.page_tokens|plain}} tokens of those bytes, so a tier holds as many tokens as its payload budget divides into:</p>
+<pre class="cmd"><code>warm tokens = payload bytes / 8,448
+            = {{v:m10.scale.tokens_per_gib|plain}} tokens per GiB of payload (rounded down)</code></pre>
+<p>Both measured tiers obey it: Tier 1's {{v:m10.pool.tier1_mib|plain}} and Tier 2's {{v:m10.pool.tier2_mib|plain}} divide into {{v:m10.pool.tier1_tokens|plain}} and {{v:m10.pool.tier2_tokens|plain}} tokens. Doubling a tier doubles its tokens; the two tiers add. The table applies the formula to other sizes.</p>
+<table>
+  <caption><b>Warm tokens by payload budget</b>Computed, not measured. Payload bytes only, rounded down to a whole token. A budget is the space given to pages, not the size of the machine.</caption>
+  <thead><tr><th scope="col">Tier and budget</th><th scope="col" class="num">Warm tokens</th></tr></thead>
+  <tbody>
+    <tr class="group"><th scope="rowgroup" colspan="2">Tier 1: DRAM payload budget</th></tr>
+    <tr><th scope="row">6 GiB</th><td class="num">{{v:m10.scale.dram_6gib}}</td></tr>
+    <tr><th scope="row">12 GiB</th><td class="num">{{v:m10.scale.dram_12gib}}</td></tr>
+    <tr><th scope="row">32 GiB</th><td class="num">{{v:m10.scale.dram_32gib}}</td></tr>
+    <tr class="group"><th scope="rowgroup" colspan="2">Tier 2: NVMe payload budget</th></tr>
+    <tr><th scope="row">100 GiB</th><td class="num">{{v:m10.scale.nvme_100gib}}</td></tr>
+    <tr><th scope="row">500 GiB</th><td class="num">{{v:m10.scale.nvme_500gib}}</td></tr>
+    <tr><th scope="row">1 TB <small>(10<sup>12</sup> bytes, not TiB)</small></th><td class="num">{{v:m10.scale.nvme_1tb}}</td></tr>
+  </tbody>
+</table>
+<p>The {{v:m10.pool.unique_tokens|plain}} figure marks where this run stopped: its verifier required at least {{v:m10.cap.min_tokens|plain}} tokens and the run reached {{v:m10.pool.unique_tokens|plain}}. Where the straight line bends:</p>
+<ul>
+  <li><strong>Payload is not the whole cost.</strong> Process memory was {{v:m10.pool.rss_outside_tier1_mib}} above the Tier 1 payload; the result file does not break down how much of that grows with page count.</li>
+  <li><strong>Each parked session carries a fixed tail.</strong> The sliding-window tail is {{v:m10.swa.payload_mib}} per session ({{v:m10.pool.swa_tail_total_mib}} across {{v:m10.pool.sessions|plain}} sessions), growing with session count rather than tokens.</li>
+  <li><strong>Read-back and scan were tested at fixed sizes.</strong> NVMe read-back was timed at 100k ({{v:m10.pool.swap_100k_nvme_ms|plain}}) and 240k ({{v:m10.pool.swap_240k_nvme_ms|plain}}), and the sketch scan at {{v:m10.scan.1m.pages|plain}} pages of {{v:m10.scan.1m.page_tokens|plain}} tokens ({{v:m10.scan.1m.ms|plain}}) on generated sketches.</li>
+  <li><strong>Real capacity is below raw capacity.</strong> File-system overhead is not subtracted, and none of the table represents attended context (the largest real session restored to GPU is {{v:m9.ram_240k_tokens|plain}} tokens in Q4_0).</li>
+</ul>
+
+<h3>Historical failed runs: E55 and E56</h3>
+<p>Both earlier runs failed their verifiers and are retained for provenance. E56 used a {{v:e56.n_prompt_tokens}}-token prompt (different from M10's {{v:m10.n_prompt_tokens}}-token prompt), and both runs' code and result files entered the repository in one commit, so commit history cannot isolate the fix; the author's account is that E56 omitted 1/&radic;d<sub>k</sub> scaling and applied DC_mean outside the {{v:m10.global_passes}} global passes.</p>
+<table>
+  <caption><b>Earlier failed runs retained for provenance</b>E55 (pinned-DRAM restore) and E56 (first codec run).</caption>
+  <thead><tr><th scope="col">Run and metric</th><th scope="col" class="num">Value</th><th scope="col">Note</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">E55 peak VRAM</th><td class="num bad">{{v:e55.peak_vram_mib}}</td><td>Exceeded desktop VRAM budget due to large page-locked host cache.</td></tr>
+    <tr><th scope="row">E55 swap parity</th><td class="num bad">{{v:e55.swap_parity}}</td><td>Restored continuations failed exact-match check.</td></tr>
+    <tr><th scope="row">E55 32k / 100k DRAM restore</th><td class="num">{{v:e55.ram_32k_load_ms}} / {{v:e55.ram_100k_load_ms}}</td><td>Faster raw loads from all-pinned host memory.</td></tr>
+    <tr><th scope="row">E55 100k NVMe restore</th><td class="num">{{v:e55.nvme_100k_load_ms}}</td><td>Earlier failed run; retained for provenance against M9 and M10.</td></tr>
+    <tr><th scope="row">E55 Prelude+Coda decode / prefill ratio</th><td class="num">{{v:e55.decode_speedup}} / {{v:e55.prefill_speedup}}</td><td>Measured with host cache enabled on the new placement only.</td></tr>
+    <tr><th scope="row">E56 Q4_0 logit KL / top-1</th><td class="num">{{v:e56.q4_0.kl}} / {{v:e56.q4_0.top1}}</td><td>Baseline on {{v:e56.n_prompt_tokens|plain}}-token prompt.</td></tr>
+    <tr><th scope="row">E56 WHT-KV4 logit KL / MSE / top-1</th><td class="num bad">{{v:e56.wht_kv4.kl}} / {{v:e56.wht_kv4.mse}} / {{v:e56.wht_kv4.top1}}</td><td>Worse than Q4_0 before 1/&radic;d<sub>k</sub> scaling fix.</td></tr>
+    <tr><th scope="row">E56 WHT-KV4 + DC_mean logit KL / MSE / top-1</th><td class="num bad">{{v:e56.wht_kv4_dc.kl}} / {{v:e56.wht_kv4_dc.mse}} / {{v:e56.wht_kv4_dc.top1}}</td><td>Lower MSE but higher KL before restricting fold to global passes.</td></tr>
+  </tbody>
+</table>
+
+<h3>Exact byte sizes behind derived MiB totals</h3>
+<p>The MiB figures in the body are derived from these exact byte counts recorded in the M9 and M10 result files.</p>
+<table>
+  <caption><b>Exact byte inputs</b>Raw byte fields behind derived MiB entries.</caption>
+  <thead><tr><th scope="col">Quantity</th><th scope="col" class="num">Exact bytes</th><th scope="col" class="num">Derived MiB</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">M9 pinned DMA staging ring</th><td class="num">{{v:m9.dma_ring_bytes}}</td><td class="num">{{v:m9.dma_ring_mib}}</td></tr>
+    <tr><th scope="row">M9 32k / 100k / 241k cartridge payloads</th><td class="num">{{v:m9.ram_32k_bytes}} / {{v:m9.ram_100k_bytes}} / {{v:m9.ram_240k_bytes}}</td><td class="num">{{v:m9.ram_32k_mib}} / {{v:m9.ram_100k_mib}} / {{v:m9.ram_240k_mib}}</td></tr>
+    <tr><th scope="row">M10 Tiered-SWA tail per slot</th><td class="num">{{v:m10.swa.payload_bytes}}</td><td class="num">{{v:m10.swa.payload_mib}}</td></tr>
+    <tr><th scope="row">M10 FP16 / padded Q4_0 SWA tail per slot</th><td class="num">{{v:m10.swa.fp16_bytes}} / {{v:m10.swa.q4_0_padded_bytes}}</td><td class="num">{{v:m10.swa.fp16_mib}} / {{v:m10.swa.q4_0_padded_mib}}</td></tr>
+    <tr><th scope="row">M10 NVMe cartridge size</th><td class="num">{{v:m10.pool.cartridge_bytes}}</td><td class="num">{{v:m10.pool.cartridge_mib}}</td></tr>
+    <tr><th scope="row">M10 Tiered-SWA tails across all 16 sessions</th><td class="num">{{v:m10.pool.swa_tail_total_bytes}}</td><td class="num">{{v:m10.pool.swa_tail_total_mib}}</td></tr>
+  </tbody>
+</table>

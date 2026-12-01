@@ -1,0 +1,244 @@
+{
+  "schema": "m9_staged_dram_ikv/v1",
+  "peak_vram_mib": 21852,
+  "vram_free_mib": 2458,
+  "process_rss_mib": 10655,
+  "free_system_ram_mib": 13156,
+  "cold_moe_layers_cpu": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "legacy_cold_moe_layers_cpu": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "legacy_decode_tps": 24.879,
+  "prelude_coda_decode_tps": 29.865,
+  "prelude_coda_speedup": 1.2004,
+  "ram_cache_mib": 6144,
+  "ram_32k_tokens": 32417,
+  "ram_32k_bytes": 350178520,
+  "ram_32k_save_ms": 84.25,
+  "ram_32k_load_ms": 21.62,
+  "ram_100k_tokens": 100056,
+  "ram_100k_bytes": 974351212,
+  "ram_100k_load_ms": 67.79,
+  "nvme_100k_load_ms": 701.63,
+  "ram_100k_speedup_vs_nvme": 10.35,
+  "ram_240k_tokens": 241483,
+  "ram_240k_bytes": 2279439568,
+  "ram_240k_load_ms": 173.47,
+  "parity": {
+    "32k": {
+      "reference_tokens": [
+        198259,
+        147313,
+        51,
+        198,
+        371,
+        150409,
+        149884,
+        161646
+      ],
+      "restored_tokens": [
+        198259,
+        147313,
+        51,
+        198,
+        371,
+        150409,
+        149884,
+        161646
+      ],
+      "match_tokens": true,
+      "match_text": true,
+      "match": true,
+      "needle": true,
+      "logits_restored": true
+    },
+    "100k": {
+      "reference_tokens": [
+        198457,
+        148277,
+        145934,
+        198,
+        371,
+        150409,
+        149884,
+        161646
+      ],
+      "restored_tokens": [
+        198457,
+        148277,
+        145934,
+        198,
+        371,
+        150409,
+        149884,
+        161646
+      ],
+      "match_tokens": true,
+      "match_text": true,
+      "match": true,
+      "needle": true,
+      "logits_restored": true
+    },
+    "240k": {
+      "reference_tokens": [
+        149897,
+        145880,
+        147692,
+        198,
+        371,
+        150409,
+        149884,
+        161646
+      ],
+      "restored_tokens": [
+        149897,
+        145880,
+        147692,
+        198,
+        371,
+        150409,
+        149884,
+        161646
+      ],
+      "match_tokens": true,
+      "match_text": true,
+      "match": true,
+      "needle": true,
+      "logits_restored": true
+    }
+  },
+  "bos_strip_tokens": 8,
+  "bos_strip_text": "OBSIDIAN\nQuestion: What is the primary calibration code",
+  "ram_stats": {
+    "pageable_entries": true,
+    "dma_staging_bytes": 268435456,
+    "dma_staging_pinned": true,
+    "pinned_supported": true,
+    "entries": 1
+  },
+  "lru_stats": {
+    "cap_bytes": 838860800,
+    "dma_staging_bytes": 268435456,
+    "dma_staging_pinned": true,
+    "entries": 2,
+    "evictions": 1,
+    "hits": 0,
+    "misses": 0,
+    "nvme_cache_dir": "<tempdir>/tier2",
+    "nvme_hits": 0,
+    "nvme_misses": 0,
+    "nvme_spills": 1,
+    "ok": true,
+    "op": "ram_stats",
+    "pageable_entries": true,
+    "pinned_supported": true,
+    "used_bytes": 700357040
+  },
+  "checks": [
+    {
+      "name": "peak_vram_mib",
+      "ok": true,
+      "detail": "21852 <= 22500 MiB"
+    },
+    {
+      "name": "vram_free_mib",
+      "ok": true,
+      "detail": "2458 >= 2048 MiB"
+    },
+    {
+      "name": "process_rss_mib",
+      "ok": true,
+      "detail": "10655 <= 12288 MiB"
+    },
+    {
+      "name": "free_system_ram_mib",
+      "ok": true,
+      "detail": "13156 >= 6144 MiB"
+    },
+    {
+      "name": "prelude_coda_speedup",
+      "ok": true,
+      "detail": "1.200x >= 1.2x"
+    },
+    {
+      "name": "ram_32k_load_ms",
+      "ok": true,
+      "detail": "21.62 ms <= 25.0 ms"
+    },
+    {
+      "name": "ram_100k_load_ms",
+      "ok": true,
+      "detail": "67.79 ms <= 75.0 ms"
+    },
+    {
+      "name": "ram_240k_load_ms",
+      "ok": true,
+      "detail": "173.47 ms <= 200.0 ms"
+    },
+    {
+      "name": "ram_100k_speedup_vs_nvme",
+      "ok": true,
+      "detail": "10.35x >= 2.0x"
+    },
+    {
+      "name": "swap_parity",
+      "ok": true,
+      "detail": "3/3 exact (need 3)"
+    },
+    {
+      "name": "bos_strip_cartridge",
+      "ok": true,
+      "detail": "needle=True stripped=8"
+    },
+    {
+      "name": "pageable_entries",
+      "ok": true,
+      "detail": "pageable_entries=True"
+    },
+    {
+      "name": "dma_staging_mib",
+      "ok": true,
+      "detail": "256 <= 512 MiB"
+    },
+    {
+      "name": "ram_cache_mib",
+      "ok": true,
+      "detail": "6144 <= 10240 MiB"
+    },
+    {
+      "name": "lru_cap_respected",
+      "ok": true,
+      "detail": "evictions=1"
+    },
+    {
+      "name": "total_hive_ram_mib",
+      "ok": true,
+      "detail": "6400 <= 12288 MiB"
+    }
+  ],
+  "passed": true
+}

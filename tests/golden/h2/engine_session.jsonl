@@ -1,0 +1,36 @@
+{"dir":">","msg":{"jsonrpc":"2.0","id":1,"method":"engine.hello","params":{}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":1,"result":{"protocol":"hive-engine/0","engine":"fake","phase":3,"verbs":["session.create","session.append","session.generate","session.turn","session.cancel","session.splice","session.slice","session.clone","session.drop","session.resize","session.load","arena.status","kv.swap","kv.pool","tool.yield","tool.resume","session.pin","implant.attach","implant.detach"],"model":{"name":"inkling-2-mini","nCtx":262144,"nSeqMax":8,"window":1024,"cellAlign":32}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":2,"method":"session.create","params":{"sessionId":"s1","budget":1024,"channel":"public","visibleChannels":["public"],"meta":{"owner":"t1","tier":"worker"},"blocks":[{"id":"system","text":"be brief"}]}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1","slot":0,"budget":1024,"used":2,"blocks":[{"id":"system","role":"user","span":[0,2],"channel":"public"}]}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":3,"method":"session.generate","params":{"sessionId":"s1","maxTokens":3,"sampling":{"fakeScript":[" alpha"," beta"," gamma"," delta"," epsilon"," zeta"]}}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s1","kind":"state","state":"generating","reason":"generate"}}}
+{"op":"tick","n":1}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s1","kind":"token","text":" alpha","tokenIds":[4370],"pos":2,"channel":"answer"}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":4,"method":"session.clone","params":{"sessionId":"s1","newSessionId":"s2","meta":{"owner":"t1"}}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":4,"result":{"sessionId":"s2","source":"s1","used":3,"budget":1024,"redecoded":0,"blocks":[{"id":"system","role":"user","span":[0,2],"channel":"public"}]}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":5,"method":"session.splice","params":{"sessionId":"s1","blockId":"system","text":"x"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":5,"error":{"code":-32004,"message":"s1 is generating; session.splice","data":{"reason":"busy","state":"generating","onBusy":["queue","interrupt"]}}}}
+{"op":"run"}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s1","kind":"token","text":" beta","tokenIds":[39574],"pos":3,"channel":"answer"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s1","kind":"token","text":" gamma","tokenIds":[15961],"pos":4,"channel":"answer"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s1","kind":"block","blockId":"gen-1","span":[2,5]}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s1","kind":"state","state":"idle","reason":"max_tokens"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":3,"result":{"sessionId":"s1","stop":"max_tokens","blockId":"gen-1","tokens":3,"used":5}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":6,"method":"session.clone","params":{"sessionId":"s1","newSessionId":"s3","atBlock":"system"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":6,"result":{"sessionId":"s3","source":"s1","used":2,"budget":1024,"redecoded":2,"blocks":[{"id":"system","role":"user","span":[0,2],"channel":"public"}]}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":7,"method":"kv.swap","params":{"sessionId":"s2","to":"dram","evict":true}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s2","kind":"state","state":"parked","reason":"swap"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":7,"result":{"sessionId":"s2","tier":"dram","size":3,"state":"parked"}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":8,"method":"session.append","params":{"sessionId":"s2","blocks":[{"text":"more"}]}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":8,"error":{"code":-32006,"message":"s2 is parked; session.load it","data":{"reason":"bad_state","state":"parked"}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":9,"method":"session.load","params":{"sessionId":"s2"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","method":"session.event","params":{"sessionId":"s2","kind":"state","state":"idle","reason":"load"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":9,"result":{"sessionId":"s2","state":"idle","used":3}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":10,"method":"engine.sessions","params":{}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":10,"result":{"sessions":[{"sessionId":"s1","state":"idle","budget":1024,"used":5,"slot":0,"meta":{"owner":"t1","tier":"worker"}},{"sessionId":"s2","state":"idle","budget":1024,"used":3,"slot":1,"meta":{"owner":"t1"}},{"sessionId":"s3","state":"idle","budget":1024,"used":2,"slot":2,"meta":{}}]}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":11,"method":"engine.ping","params":{}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":11,"result":{"pong":true}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":12,"method":"board.post","params":{"boardId":"b","text":"t"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":12,"error":{"code":-32008,"message":"board.post is not implemented by this engine","data":{"reason":"unsupported_phase","phase":4}}}}
+{"dir":">","msg":{"jsonrpc":"2.0","id":13,"method":"session.drop","params":{"sessionId":"s3"}}}
+{"dir":"<","msg":{"jsonrpc":"2.0","id":13,"result":{"sessionId":"s3","freed":1024}}}

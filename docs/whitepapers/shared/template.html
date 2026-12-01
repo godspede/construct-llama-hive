@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-mark="%%MARK%%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<meta name="description" content="%%DESCRIPTION%%">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="%%HEADLINE%%">
+<meta property="og:description" content="%%DESCRIPTION%%">
+%%SHARE_META%%
+<link rel="alternate" type="text/markdown" href="%%SLUG%%.md" title="Markdown companion (full text, tables and data provenance)">
+<script>%%THEME_BOOT%%</script>
+<style>%%CSS%%</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the article</a>
+<header class="bar">
+  <div class="bar-in">
+    %%HOME_LINK%%
+    <a class="bar-title" href="index.html">%%SERIES%%<span class="of">%%NUM%% / %%TOTAL%%</span></a>
+    <span class="sp"></span>
+    <span class="btn-group">
+    <button class="btn has-lbl" id="read-btn" type="button" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <span class="lbl">Read aloud</span>
+    </button>
+    <button class="btn fs-btn fs-tog" id="theme-btn" data-rp="bar-right" type="button" aria-label="Switch to dusk theme" title="Switch to dusk theme"><svg class="ic-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"/></svg><svg class="ic-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg></button>
+    </span>
+  </div>
+</header>
+
+<div class="frame">
+  <details class="rail" open>
+    <summary>Contents</summary>
+    <nav aria-label="Contents"><ol>
+      <li class="top"><a href="#main">%%SHORT%%</a></li>
+      <li><a href="#evidence">%%TOY_TITLE%%</a></li>
+      %%TOC%%
+      <li><a href="#series">The series</a></li>
+    </ol></nav>
+  </details>
+
+  <div class="stage">
+    <main class="sheet" id="main" data-rp="content">
+      <header>
+        <p class="kicker"><span class="tag">%%SERIES%% · %%KICKER%%</span>%%REPO_TAG%%</p>
+        <h1 data-read%%HEAD_ATTR%%>%%HEADLINE_HTML%%</h1>
+        <div class="standfirst sub" data-read>%%STANDFIRST_SUB%%</div>
+        <p class="author">%%AUTHOR_LINE%%</p>
+        <p class="byline">%%BYLINE%%</p>
+        <div class="standfirst lede" data-read>%%STANDFIRST%%</div>
+      </header>
+      <hr class="sec">
+      <section class="evidence" id="evidence" aria-label="%%TOY_TITLE%%" data-noread>
+        %%TOY%%
+        <p class="keyline"><span>How to read the numbers:</span>
+          <span><data class="mv" data-status="measured">12.34</data> read from a result file</span>
+          <span><data class="mv" data-status="derived">12.34</data> arithmetic on measured values</span>
+          <span><span class="tagline ill">illustrative</span> computed in your browser, not a measurement</span>
+          <span>Point at, tap or focus any number for its source.</span></p>
+      </section>
+      <hr class="sec">
+      <article class="prose">%%BODY%%</article>
+      <section class="series" id="series" aria-labelledby="series-h">
+        <h2 id="series-h">The series</h2>
+        <ol>%%SERIES_NAV%%</ol>
+        <p class="endline">%%END_CTA%%</p>
+      </section>
+    </main>
+    <footer class="foot">
+      <p>%%FOOT%%</p>
+      <p>Every number on this page is rendered from an embedded data file; each one carries its result file and key. The <a href="%%SLUG%%.md">Markdown companion</a> has the full text and the provenance table.</p>
+    </footer>
+  </div>
+</div>
+
+<script type="application/json" id="paper-data">%%DATA%%</script>
+<script>%%JS%%</script>
+</body>
+</html>

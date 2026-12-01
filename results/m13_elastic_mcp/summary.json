@@ -1,0 +1,593 @@
+{
+  "arena_budget": 524288,
+  "checks": [
+    {
+      "detail": "serverInfo={'name': 'inkling-hive-mcp', 'version': '0.8.0'}",
+      "name": "http.initialize",
+      "ok": true
+    },
+    {
+      "detail": "15 tools",
+      "name": "http.tools_list",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "http.create_o0",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "http.yield_o0",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "http.create_o1",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "http.yield_o1",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "http.create_o2",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "http.yield_o2",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "http.resident_zero_after_yield",
+      "ok": true
+    },
+    {
+      "detail": "blocked=arena_budget_exceeded: no resident room to resume http-o2",
+      "name": "http.resume_ceiling",
+      "ok": true
+    },
+    {
+      "detail": "reason=None",
+      "name": "http.resume_after_yield",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=4096",
+      "name": "http.scribe_create",
+      "ok": true
+    },
+    {
+      "detail": "added=1",
+      "name": "http.scribe_append",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "http.scribe_slice",
+      "ok": true
+    },
+    {
+      "detail": "used=25 recipe=latent_scribe",
+      "name": "http.scribe_status",
+      "ok": true
+    },
+    {
+      "detail": "used_tokens=14",
+      "name": "http.fork_source",
+      "ok": true
+    },
+    {
+      "detail": "shared_prefix_cells=14",
+      "name": "http.fork_0",
+      "ok": true
+    },
+    {
+      "detail": "shared_prefix_cells=14",
+      "name": "http.fork_1",
+      "ok": true
+    },
+    {
+      "detail": "shared_prefix_cells=14",
+      "name": "http.fork_2",
+      "ok": true
+    },
+    {
+      "detail": "children=['http-reviewer-0', 'http-reviewer-1', 'http-reviewer-2'] shared=14",
+      "name": "http.fork_topology",
+      "ok": true
+    },
+    {
+      "detail": "new=8192",
+      "name": "http.resize",
+      "ok": true
+    },
+    {
+      "detail": "kind=lora",
+      "name": "http.attach_implant",
+      "ok": true
+    },
+    {
+      "detail": "child=http-reviewer-source::spawn-009",
+      "name": "http.single_shot_spawn",
+      "ok": true
+    },
+    {
+      "detail": "post_id=post-000001",
+      "name": "http.single_shot_board",
+      "ok": true
+    },
+    {
+      "detail": "post_id=post-000002",
+      "name": "http.post_board",
+      "ok": true
+    },
+    {
+      "detail": "post_id=neuralese-000001",
+      "name": "http.send_neuralese",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "http.monitor_inspect",
+      "ok": true
+    },
+    {
+      "detail": "save=True load=True",
+      "name": "http.swap_kv",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=131072",
+      "name": "http.create_p0",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=131072",
+      "name": "http.create_p1",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=131072",
+      "name": "http.create_p2",
+      "ok": true
+    },
+    {
+      "detail": "pinned_total=262144 third=pinned_vram_denied: global ceiling 262144 would be exceeded",
+      "name": "http.pin_ceiling",
+      "ok": true
+    },
+    {
+      "detail": "pinned_total=131072",
+      "name": "http.unpin",
+      "ok": true
+    },
+    {
+      "detail": "reason=session_cap_exceeded: 240000 > 8192 for tier scribe",
+      "name": "http.rogue_create_240k",
+      "ok": true
+    },
+    {
+      "detail": "reason=session_cap_exceeded: 9000 > 8192 for tier scribe",
+      "name": "http.rogue_resize_8k_9k",
+      "ok": true
+    },
+    {
+      "detail": "reason=total_cap_exceeded: 9216 > 8192 for tier scribe",
+      "name": "http.rogue_second_session",
+      "ok": true
+    },
+    {
+      "detail": "reason=total_cap_exceeded: 16384 > 8192 for tier scribe",
+      "name": "http.rogue_fork",
+      "ok": true
+    },
+    {
+      "detail": "reason=pinned_vram_denied: tier scribe may not pin VRAM",
+      "name": "http.rogue_pin",
+      "ok": true
+    },
+    {
+      "detail": "reason=token_not_owner: http-reviewer-source is owned by another token",
+      "name": "http.rogue_spoofed_board_post",
+      "ok": true
+    },
+    {
+      "detail": "reason=token_channel_escalation: child visible_channels ['secret'] exceed parent",
+      "name": "http.rogue_channel_widening",
+      "ok": true
+    },
+    {
+      "detail": "reason=token_not_owner: ikv_path is outside this token's swap namespace",
+      "name": "http.rogue_cross_token_swap_load",
+      "ok": true
+    },
+    {
+      "detail": "reason=token_not_owner: http-reviewer-source is owned by another token",
+      "name": "http.rogue_unauth_omit",
+      "ok": true
+    },
+    {
+      "detail": "reason=defrag_forbidden: resize(defrag=True) is orchestrator-only",
+      "name": "http.rogue_defrag_non_orchestrator",
+      "ok": true
+    },
+    {
+      "detail": "added=[] committed=1155200",
+      "name": "http.rogue_no_state_leak",
+      "ok": true
+    },
+    {
+      "detail": "serverInfo={'name': 'inkling-hive-mcp', 'version': '0.8.0'}",
+      "name": "stdio.initialize",
+      "ok": true
+    },
+    {
+      "detail": "15 tools",
+      "name": "stdio.tools_list",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "stdio.create_o0",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "stdio.yield_o0",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "stdio.create_o1",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "stdio.yield_o1",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=240000",
+      "name": "stdio.create_o2",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "stdio.yield_o2",
+      "ok": true
+    },
+    {
+      "detail": "resident_cells=0",
+      "name": "stdio.resident_zero_after_yield",
+      "ok": true
+    },
+    {
+      "detail": "blocked=arena_budget_exceeded: no resident room to resume stdio-o2",
+      "name": "stdio.resume_ceiling",
+      "ok": true
+    },
+    {
+      "detail": "reason=None",
+      "name": "stdio.resume_after_yield",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=4096",
+      "name": "stdio.scribe_create",
+      "ok": true
+    },
+    {
+      "detail": "added=1",
+      "name": "stdio.scribe_append",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "stdio.scribe_slice",
+      "ok": true
+    },
+    {
+      "detail": "used=25 recipe=latent_scribe",
+      "name": "stdio.scribe_status",
+      "ok": true
+    },
+    {
+      "detail": "used_tokens=14",
+      "name": "stdio.fork_source",
+      "ok": true
+    },
+    {
+      "detail": "shared_prefix_cells=14",
+      "name": "stdio.fork_0",
+      "ok": true
+    },
+    {
+      "detail": "shared_prefix_cells=14",
+      "name": "stdio.fork_1",
+      "ok": true
+    },
+    {
+      "detail": "shared_prefix_cells=14",
+      "name": "stdio.fork_2",
+      "ok": true
+    },
+    {
+      "detail": "children=['stdio-reviewer-0', 'stdio-reviewer-1', 'stdio-reviewer-2'] shared=14",
+      "name": "stdio.fork_topology",
+      "ok": true
+    },
+    {
+      "detail": "new=8192",
+      "name": "stdio.resize",
+      "ok": true
+    },
+    {
+      "detail": "kind=lora",
+      "name": "stdio.attach_implant",
+      "ok": true
+    },
+    {
+      "detail": "child=stdio-reviewer-source::spawn-009",
+      "name": "stdio.single_shot_spawn",
+      "ok": true
+    },
+    {
+      "detail": "post_id=post-000001",
+      "name": "stdio.single_shot_board",
+      "ok": true
+    },
+    {
+      "detail": "post_id=post-000002",
+      "name": "stdio.post_board",
+      "ok": true
+    },
+    {
+      "detail": "post_id=neuralese-000001",
+      "name": "stdio.send_neuralese",
+      "ok": true
+    },
+    {
+      "detail": "count=1",
+      "name": "stdio.monitor_inspect",
+      "ok": true
+    },
+    {
+      "detail": "save=True load=True",
+      "name": "stdio.swap_kv",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=131072",
+      "name": "stdio.create_p0",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=131072",
+      "name": "stdio.create_p1",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=131072",
+      "name": "stdio.create_p2",
+      "ok": true
+    },
+    {
+      "detail": "pinned_total=393216",
+      "name": "stdio.pin_reservation",
+      "ok": true
+    },
+    {
+      "detail": "pinned_total=262144",
+      "name": "stdio.unpin",
+      "ok": true
+    },
+    {
+      "detail": "max_tokens=8192",
+      "name": "stdio-tokens.setup_scribe",
+      "ok": true
+    },
+    {
+      "detail": "reason=session_cap_exceeded: 240000 > 8192 for tier scribe",
+      "name": "stdio-tokens.rogue_create_240k",
+      "ok": true
+    },
+    {
+      "detail": "reason=session_cap_exceeded: 9000 > 8192 for tier scribe",
+      "name": "stdio-tokens.rogue_resize_8k_9k",
+      "ok": true
+    },
+    {
+      "detail": "reason=total_cap_exceeded: 9216 > 8192 for tier scribe",
+      "name": "stdio-tokens.rogue_second_session",
+      "ok": true
+    },
+    {
+      "detail": "reason=total_cap_exceeded: 16384 > 8192 for tier scribe",
+      "name": "stdio-tokens.rogue_fork",
+      "ok": true
+    },
+    {
+      "detail": "reason=pinned_vram_denied: tier scribe may not pin VRAM",
+      "name": "stdio-tokens.rogue_pin",
+      "ok": true
+    },
+    {
+      "detail": "reason=unknown_session: stdio-tokens-does-not-exist",
+      "name": "stdio-tokens.rogue_spoofed_board_post",
+      "ok": true
+    },
+    {
+      "detail": "reason=token_channel_escalation: child visible_channels ['secret'] exceed parent",
+      "name": "stdio-tokens.rogue_channel_widening",
+      "ok": true
+    },
+    {
+      "detail": "reason=token_not_owner: ikv_path is outside this token's swap namespace",
+      "name": "stdio-tokens.rogue_cross_token_swap_load",
+      "ok": true
+    },
+    {
+      "detail": "reason=invalid_token: unknown auth_token",
+      "name": "stdio-tokens.rogue_unauth_omit",
+      "ok": true
+    },
+    {
+      "detail": "reason=defrag_forbidden: resize(defrag=True) is orchestrator-only",
+      "name": "stdio-tokens.rogue_defrag_non_orchestrator",
+      "ok": true
+    },
+    {
+      "detail": "added=[] committed=8192",
+      "name": "stdio-tokens.rogue_no_state_leak",
+      "ok": true
+    }
+  ],
+  "elapsed_s": 15.337,
+  "engine": "deterministic-cpu",
+  "failures": [],
+  "local_sandbox": {
+    "detail": "pid=53468 uid=-1",
+    "returncode": 0,
+    "status": "pass"
+  },
+  "palimpsest_dotnet": {
+    "project": "Palimpsest.Tests.csproj",
+    "returncode": 0,
+    "status": "pass",
+    "tail": "Test run for <palimpsest>\\tests\\Palimpsest.Tests\\bin\\Debug\\net10.0\\Palimpsest.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    78, Skipped:     0, Total:    78, Duration: 10 s - Palimpsest.Tests.dll (net10.0)"
+  },
+  "passed": true,
+  "remote_sandbox": {
+    "returncode": 0,
+    "status": "pass",
+    "stdout": "prctl_rc=0\nno_new_privs=1\neuid_nonzero=1"
+  },
+  "schema": "m13_elastic_mcp/v1",
+  "server": "inkling-hive-mcp",
+  "server_version": "0.8.0",
+  "tool_count": 15,
+  "tools": [
+    "hive_create_session",
+    "hive_slice_context",
+    "hive_splice_context",
+    "hive_clone_session",
+    "hive_resize_session",
+    "hive_swap_kv",
+    "hive_attach_implant",
+    "hive_single_shot_tool",
+    "hive_post_board",
+    "hive_send_neuralese",
+    "hive_monitor_inspect",
+    "hive_tool_yield",
+    "hive_tool_resume",
+    "hive_pin_vram",
+    "hive_arena_status"
+  ],
+  "workflows": [
+    {
+      "forks": {
+        "children": [
+          "http-reviewer-0",
+          "http-reviewer-1",
+          "http-reviewer-2"
+        ],
+        "shared_prefix_cells": 14
+      },
+      "latent_scribe": {
+        "scribe": "http-scribe",
+        "used_tokens": 25
+      },
+      "other_tools": {
+        "swap_ok": true
+      },
+      "pinned": {
+        "pinned": [
+          "http-p0",
+          "http-p1",
+          "http-p2"
+        ]
+      },
+      "quota_enforced": true,
+      "rogue": {
+        "reasons": {
+          "channel_widening": "token_channel_escalation: child visible_channels ['secret'] exceed parent",
+          "create_240k": "session_cap_exceeded: 240000 > 8192 for tier scribe",
+          "cross_token_swap_load": "token_not_owner: ikv_path is outside this token's swap namespace",
+          "defrag_non_orchestrator": "defrag_forbidden: resize(defrag=True) is orchestrator-only",
+          "fork": "total_cap_exceeded: 16384 > 8192 for tier scribe",
+          "pin": "pinned_vram_denied: tier scribe may not pin VRAM",
+          "resize_8k_9k": "session_cap_exceeded: 9000 > 8192 for tier scribe",
+          "second_session": "total_cap_exceeded: 9216 > 8192 for tier scribe",
+          "spoofed_board_post": "token_not_owner: http-reviewer-source is owned by another token",
+          "unauth_omit": "token_not_owner: http-reviewer-source is owned by another token"
+        },
+        "sessions_added": []
+      },
+      "three_240k": {
+        "sessions": [
+          "http-o0",
+          "http-o1",
+          "http-o2"
+        ]
+      },
+      "transport": "http"
+    },
+    {
+      "forks": {
+        "children": [
+          "stdio-reviewer-0",
+          "stdio-reviewer-1",
+          "stdio-reviewer-2"
+        ],
+        "shared_prefix_cells": 14
+      },
+      "latent_scribe": {
+        "scribe": "stdio-scribe",
+        "used_tokens": 25
+      },
+      "other_tools": {
+        "swap_ok": true
+      },
+      "pinned": {
+        "pinned": [
+          "stdio-p0",
+          "stdio-p1",
+          "stdio-p2"
+        ]
+      },
+      "quota_enforced": false,
+      "three_240k": {
+        "sessions": [
+          "stdio-o0",
+          "stdio-o1",
+          "stdio-o2"
+        ]
+      },
+      "transport": "stdio"
+    },
+    {
+      "quota_enforced": true,
+      "rogue": {
+        "reasons": {
+          "channel_widening": "token_channel_escalation: child visible_channels ['secret'] exceed parent",
+          "create_240k": "session_cap_exceeded: 240000 > 8192 for tier scribe",
+          "cross_token_swap_load": "token_not_owner: ikv_path is outside this token's swap namespace",
+          "defrag_non_orchestrator": "defrag_forbidden: resize(defrag=True) is orchestrator-only",
+          "fork": "total_cap_exceeded: 16384 > 8192 for tier scribe",
+          "pin": "pinned_vram_denied: tier scribe may not pin VRAM",
+          "resize_8k_9k": "session_cap_exceeded: 9000 > 8192 for tier scribe",
+          "second_session": "total_cap_exceeded: 9216 > 8192 for tier scribe",
+          "spoofed_board_post": "unknown_session: stdio-tokens-does-not-exist",
+          "unauth_omit": "invalid_token: unknown auth_token"
+        },
+        "sessions_added": []
+      },
+      "transport": "stdio-tokens"
+    }
+  ]
+}

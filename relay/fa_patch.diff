@@ -1,0 +1,1334 @@
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index 2f466e2..16c9fc4 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -2292,6 +2292,16 @@ extern "C" {
+             struct ggml_tensor * a,
+             struct ggml_tensor * sinks);
+ 
++    // Attach optional fused relative-position bias inputs to GGML_OP_FLASH_ATTN_EXT:
++    // rel_table: F16 [n_extent, n_head, n_batch, n_stream]
++    // q_pos:     I32 [n_batch,  n_stream]
++    // k_pos:     I32 [n_kv,     n_stream]
++    GGML_API void ggml_flash_attn_ext_attach_rel(
++            struct ggml_tensor * a,
++            struct ggml_tensor * rel_table,
++            struct ggml_tensor * q_pos,
++            struct ggml_tensor * k_pos);
++
+     // TODO: needs to be adapted to ggml_flash_attn_ext
+     GGML_API struct ggml_tensor * ggml_flash_attn_back(
+             struct ggml_context * ctx,
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.cpp b/ggml/src/ggml-cpu/ggml-cpu.cpp
+index 2978340..f11d9a4 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.cpp
++++ b/ggml/src/ggml-cpu/ggml-cpu.cpp
+@@ -482,6 +482,14 @@ static bool ggml_backend_cpu_device_supports_op(ggml_backend_dev_t dev, const st
+             return ggml_is_contiguous(op->src[0]);
+         case GGML_OP_SSM_SCAN:
+             return ggml_get_op_params_i32(op, 0) == 1 || op->src[3]->ne[0] == 1;
++        case GGML_OP_FLASH_ATTN_EXT:
++            if (op->src[6] != nullptr || op->src[7] != nullptr || op->src[8] != nullptr) {
++                return false;
++            }
++            if (op->src[4] != nullptr && (op->src[4]->ne[1] != 1 || op->src[4]->ne[2] != 1)) {
++                return false;
++            }
++            return true;
+         default:
+             return true;
+     }
+diff --git a/ggml/src/ggml-cuda/fattn-common.cuh b/ggml/src/ggml-cuda/fattn-common.cuh
+index fc0cc74..6b9e331 100644
+--- a/ggml/src/ggml-cuda/fattn-common.cuh
++++ b/ggml/src/ggml-cuda/fattn-common.cuh
+@@ -18,6 +18,62 @@
+ // The macro on the following line shifts it by a factor of 2**3=8, as was needed to fix https://github.com/ggml-org/llama.cpp/issues/18606 .
+ #define FATTN_KQ_MAX_OFFSET (3.0f*0.6931f)
+ 
++struct fattn_rel_params {
++    const half    * rel_table;
++    const int32_t * q_pos;
++    const int32_t * k_pos;
++    int32_t         n_extent;
++    int32_t         sinks_s1;
++    int32_t         sinks_s2;
++    int32_t         rel_s1;
++    int32_t         rel_s2;
++    int32_t         rel_s3;
++    int32_t         q_pos_s1;
++    int32_t         k_pos_s1;
++};
++
++static __device__ __forceinline__ float fattn_rel_bias_lookup(
++        const fattn_rel_params & rel,
++        const int q_head,
++        const int q_tok,
++        const int k_idx,
++        const int stream,
++        const int ne02,
++        const int ne01_z,
++        const int ne11) {
++    if (rel.rel_table == nullptr) {
++        return 0.0f;
++    }
++    if (q_head < 0 || q_head >= ne02 || q_tok < 0 || q_tok >= ne01_z || k_idx < 0 || k_idx >= ne11) {
++        return 0.0f;
++    }
++    const int32_t qp = rel.q_pos[int64_t(q_tok) + int64_t(stream)*rel.q_pos_s1];
++    const int32_t kp = rel.k_pos[int64_t(k_idx) + int64_t(stream)*rel.k_pos_s1];
++    const int64_t dist = int64_t(qp) - int64_t(kp);
++    if (dist < 0 || dist >= int64_t(rel.n_extent)) {
++        return 0.0f;
++    }
++    return __half2float(rel.rel_table[
++        dist +
++        int64_t(q_head)*rel.rel_s1 +
++        int64_t(q_tok)*rel.rel_s2 +
++        int64_t(stream)*rel.rel_s3]);
++}
++
++static __device__ __forceinline__ float fattn_sink_lookup(
++        const float * sinks_base,
++        const fattn_rel_params & rel,
++        const int q_head,
++        const int q_tok,
++        const int stream,
++        const int ne02,
++        const int ne01_z) {
++    if (q_head < 0 || q_head >= ne02 || q_tok < 0 || q_tok >= ne01_z) {
++        return -FLT_MAX/2.0f;
++    }
++    return sinks_base[int64_t(q_head) + int64_t(q_tok)*rel.sinks_s1 + int64_t(stream)*rel.sinks_s2];
++}
++
+ typedef void (* fattn_kernel_t)(
+         const char * __restrict__ Q,
+         const char * __restrict__ K,
+@@ -40,7 +96,8 @@ typedef void (* fattn_kernel_t)(
+                             const int32_t nb11, const int32_t nb12, const int64_t nb13,
+                             const int32_t nb21, const int32_t nb22, const int64_t nb23,
+                             const int32_t ne31, const int32_t ne32, const int32_t ne33,
+-                            const int32_t nb31, const int64_t nb32, const int64_t nb33);
++                            const int32_t nb31, const int64_t nb32, const int64_t nb33,
++        const fattn_rel_params rel);
+ 
+ typedef float (*vec_dot_KQ_t)(
+     const char * __restrict__ K_c, const void * __restrict__ Q_v, const int * __restrict__ Q_q8 , const void * __restrict__ Q_ds);
+@@ -1309,6 +1366,30 @@ void launch_fattn(
+ 
+     GGML_ASSERT(block_dim.x % warp_size == 0);
+ 
++    fattn_rel_params rel = {};
++    if (sinks && (sinks->ne[1] > 1 || sinks->ne[2] > 1)) {
++        rel.sinks_s1 = sinks->ne[1] > 1 ? (int32_t)(sinks->nb[1] / sizeof(float)) : 0;
++        rel.sinks_s2 = sinks->ne[2] > 1 ? (int32_t)(sinks->nb[2] / sizeof(float)) : 0;
++    }
++    const ggml_tensor * rel_table = KQV->src[6];
++    const ggml_tensor * q_pos     = KQV->src[7];
++    const ggml_tensor * k_pos     = KQV->src[8];
++    if (rel_table) {
++        GGML_ASSERT(q_pos != nullptr && k_pos != nullptr);
++        GGML_ASSERT(rel_table->type == GGML_TYPE_F16 && ggml_is_contiguous(rel_table));
++        GGML_ASSERT(q_pos->type == GGML_TYPE_I32 && ggml_is_contiguous(q_pos));
++        GGML_ASSERT(k_pos->type == GGML_TYPE_I32 && ggml_is_contiguous(k_pos));
++        rel.rel_table = (const half    *) rel_table->data;
++        rel.q_pos     = (const int32_t *) q_pos->data;
++        rel.k_pos     = (const int32_t *) k_pos->data;
++        rel.n_extent  = (int32_t) rel_table->ne[0];
++        rel.rel_s1    = (int32_t)(rel_table->nb[1] / sizeof(half));
++        rel.rel_s2    = (int32_t)(rel_table->nb[2] / sizeof(half));
++        rel.rel_s3    = (int32_t)(rel_table->nb[3] / sizeof(half));
++        rel.q_pos_s1  = (int32_t)(q_pos->nb[1] / sizeof(int32_t));
++        rel.k_pos_s1  = (int32_t)(k_pos->nb[1] / sizeof(int32_t));
++    }
++
+     ggml_cuda_kernel_launch_params launch_params = ggml_cuda_kernel_launch_params(blocks_num, block_dim, nbytes_shared, main_stream);
+     ggml_cuda_kernel_launch(fattn_kernel, launch_params,
+         (const char *) Q->data,
+@@ -1324,7 +1405,8 @@ void launch_fattn(
+         K->ne[0], n_kv, K->ne[2], K->ne[3], nb11, nb12, nb13,
+         nb21, nb22, nb23,
+         mask ? mask->ne[1] : 0, mask ? mask->ne[2] : 0, mask ? mask->ne[3] : 0,
+-        mask ? mask->nb[1] : 0, mask ? mask->nb[2] : 0, mask ? mask->nb[3] : 0
++        mask ? mask->nb[1] : 0, mask ? mask->nb[2] : 0, mask ? mask->nb[3] : 0,
++        rel
+     );
+     CUDA_CHECK(cudaGetLastError());
+ 
+diff --git a/ggml/src/ggml-cuda/fattn-mma-f16.cuh b/ggml/src/ggml-cuda/fattn-mma-f16.cuh
+index dea8d2a..9700b6d 100644
+--- a/ggml/src/ggml-cuda/fattn-mma-f16.cuh
++++ b/ggml/src/ggml-cuda/fattn-mma-f16.cuh
+@@ -638,9 +638,13 @@ static __device__ __forceinline__ void flash_attn_ext_f16_iter(
+         float        * const __restrict__ KQ_max,
+         float        * const __restrict__ KQ_rowsum,
+         const int jt,
++        const int zt_Q,
++        const int sequence,
++        const int ne11,
+         const int kb0,
+         const int kb0_next,
+-        const int k_VKQ_sup) {
++        const int k_VKQ_sup,
++        const fattn_rel_params & rel) {
+ #if defined(VOLTA_MMA_AVAILABLE) || defined(TURING_MMA_AVAILABLE) || defined(AMD_WMMA_AVAILABLE) || defined(AMD_MFMA_AVAILABLE)
+     constexpr int  warp_size       = ggml_cuda_get_physical_warp_size();
+     constexpr int  ncols           = ncols1 * ncols2;
+@@ -794,6 +798,21 @@ static __device__ __forceinline__ void flash_attn_ext_f16_iter(
+                 }
+             }
+         }
++        if (rel.rel_table) {
++#pragma unroll
++            for (int i00 = 0; i00 < nbatch_fa; i00 += np*T_C_KQ::I) {
++                const int i0 = i00 + (threadIdx.y % np)*T_C_KQ::I;
++#pragma unroll
++                for (int l = 0; l < T_C_KQ::ne; ++l) {
++                    const int i  = i0 + T_C_KQ::get_i(l);
++                    const int jc = (threadIdx.y / np)*T_C_KQ::J + T_C_KQ::get_j(l);
++                    const int j  = jc / ncols2;
++                    const int c  = jc % ncols2;
++                    KQ_C[i00/(np*T_C_KQ::I)].x[l] += fattn_rel_bias_lookup(
++                        rel, zt_Q + c, jt*ncols1 + j, k_VKQ_0 + i, sequence, ne02, int(ne01.z), ne11);
++                }
++            }
++        }
+ 
+         // Calculate softmax for each KQ column using the current max. value.
+         // The divisor is stored in KQ_rowsum and will be applied at the end.
+@@ -871,6 +890,37 @@ static __device__ __forceinline__ void flash_attn_ext_f16_iter(
+ #endif // RDNA3
+             }
+         }
++        if (rel.rel_table) {
++#pragma unroll
++            for (int i00 = 0; i00 < nbatch_fa; i00 += np*T_C_KQ::J) {
++                const int i0 = i00 + (threadIdx.y % np)*T_C_KQ::J;
++#ifdef RDNA3
++#pragma unroll
++                for (int l = 0; l < T_C_KQ::ne; ++l) {
++                    const int i  = i0 + T_C_KQ::get_j(l);
++                    const int jc = (threadIdx.y / np)*cols_per_warp + T_C_KQ::get_i(l);
++                    const int j  = jc / ncols2;
++                    const int c  = jc % ncols2;
++                    KQ_C[i00/(np*T_C_KQ::J)].x[l] += fattn_rel_bias_lookup(
++                        rel, zt_Q + c, jt*ncols1 + j, k_VKQ_0 + i, sequence, ne02, int(ne01.z), ne11);
++                }
++#else
++#pragma unroll
++                for (int l0 = 0; l0 < T_C_KQ::ne; l0 += 2) {
++                    const int i_k0 = i0 + T_C_KQ::get_j(l0);
++                    const int jc   = (threadIdx.y / np)*cols_per_warp + T_C_KQ::get_i(l0);
++                    const int j    = jc / ncols2;
++                    const int c    = jc % ncols2;
++                    const int q_tok  = jt*ncols1 + j;
++                    const int q_head = zt_Q + c;
++                    KQ_C[i00/(np*T_C_KQ::J)].x[l0 + 0] += fattn_rel_bias_lookup(
++                        rel, q_head, q_tok, k_VKQ_0 + i_k0 + 0, sequence, ne02, int(ne01.z), ne11);
++                    KQ_C[i00/(np*T_C_KQ::J)].x[l0 + 1] += fattn_rel_bias_lookup(
++                        rel, q_head, q_tok, k_VKQ_0 + i_k0 + 1, sequence, ne02, int(ne01.z), ne11);
++                }
++#endif // RDNA3
++            }
++        }
+ 
+         // Calculate softmax for each KQ column using the current max. value.
+         // The divisor is stored in KQ_rowsum and will be applied at the end.
+@@ -1285,9 +1335,12 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+         const int stride_mask,
+         const int jt,
+         const int zt_gqa,
++        const int zt_Q,
++        const int sequence,
+         const int kb0_start,
+         const int kb0_stop,
+-        const int kb0_max) {
++        const int kb0_max,
++        const fattn_rel_params & rel) {
+ #if defined(VOLTA_MMA_AVAILABLE) || defined(TURING_MMA_AVAILABLE) || defined(AMD_WMMA_AVAILABLE) || defined(AMD_MFMA_AVAILABLE)
+     //In this kernel Q, K, V are matrices while i, j, k are matrix indices.
+ 
+@@ -1475,7 +1528,7 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+                  T_A_KQ, T_B_KQ, T_C_KQ, T_A_VKQ, T_B_VKQ, T_C_VKQ>
+                 (Q_f2, K_h2, V_h2, mask_h, indices, dstk, dstk_fixup, scale, slope, logit_softcap,
+                  ne01, ne02, stride_K, stride_V, stride_mask, tile_Q, tile_K, tile_V, tile_mask, Q_B, VKQ_C,
+-                 KQ_max, KQ_rowsum, jt, kb0, kb0_next, k_VKQ_sup);
++                 KQ_max, KQ_rowsum, jt, zt_Q, sequence, ne11, kb0, kb0_next, k_VKQ_sup, rel);
+             kb0 = kb0_next;
+         }
+         constexpr bool last_iter = true;
+@@ -1485,7 +1538,7 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+              T_A_KQ, T_B_KQ, T_C_KQ, T_A_VKQ, T_B_VKQ, T_C_VKQ>
+             (Q_f2, K_h2, V_h2, mask_h, indices, dstk, dstk_fixup, scale, slope, logit_softcap,
+              ne01, ne02, stride_K, stride_V, stride_mask, tile_Q, tile_K, tile_V, tile_mask, Q_B, VKQ_C,
+-             KQ_max, KQ_rowsum, jt, kb0, kb0, k_VKQ_sup);
++             KQ_max, KQ_rowsum, jt, zt_Q, sequence, ne11, kb0, kb0, k_VKQ_sup, rel);
+     } else if constexpr (ncols2 == 1 || use_sparse) {
+         constexpr bool oob_check = true;
+         for (; kb0 < kb0_stop-1; ++kb0) {
+@@ -1496,7 +1549,7 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+                  T_A_KQ, T_B_KQ, T_C_KQ, T_A_VKQ, T_B_VKQ, T_C_VKQ>
+                 (Q_f2, K_h2, V_h2, mask_h, indices, dstk, dstk_fixup, scale, slope, logit_softcap,
+                  ne01, ne02, stride_K, stride_V, stride_mask, tile_Q, tile_K, tile_V, tile_mask, Q_B, VKQ_C,
+-                 KQ_max, KQ_rowsum, jt, kb0, kb0 + 1, k_VKQ_sup);
++                 KQ_max, KQ_rowsum, jt, zt_Q, sequence, ne11, kb0, kb0 + 1, k_VKQ_sup, rel);
+         }
+         constexpr bool last_iter = true;
+         const     int  k_VKQ_sup = ne11 - kb0*nbatch_fa;
+@@ -1505,7 +1558,7 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+               T_A_KQ, T_B_KQ, T_C_KQ, T_A_VKQ, T_B_VKQ, T_C_VKQ>
+             (Q_f2, K_h2, V_h2, mask_h, indices, dstk, dstk_fixup, scale, slope, logit_softcap,
+              ne01, ne02, stride_K, stride_V, stride_mask, tile_Q, tile_K, tile_V, tile_mask, Q_B, VKQ_C,
+-             KQ_max, KQ_rowsum, jt, kb0, kb0, k_VKQ_sup);
++             KQ_max, KQ_rowsum, jt, zt_Q, sequence, ne11, kb0, kb0, k_VKQ_sup, rel);
+     } else {
+         constexpr bool oob_check = false;
+         for (; kb0 < kb0_stop-1; ++kb0) {
+@@ -1516,7 +1569,7 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+                  T_A_KQ, T_B_KQ, T_C_KQ, T_A_VKQ, T_B_VKQ, T_C_VKQ>
+                 (Q_f2, K_h2, V_h2, mask_h, indices, dstk, dstk_fixup, scale, slope, logit_softcap,
+                  ne01, ne02, stride_K, stride_V, stride_mask, tile_Q, tile_K, tile_V, tile_mask, Q_B, VKQ_C,
+-                 KQ_max, KQ_rowsum, jt, kb0, kb0 + 1, k_VKQ_sup);
++                 KQ_max, KQ_rowsum, jt, zt_Q, sequence, ne11, kb0, kb0 + 1, k_VKQ_sup, rel);
+         }
+         constexpr bool last_iter = true;
+         constexpr int  k_VKQ_sup = nbatch_fa;
+@@ -1525,7 +1578,7 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+              T_A_KQ, T_B_KQ, T_C_KQ, T_A_VKQ, T_B_VKQ, T_C_VKQ>
+             (Q_f2, K_h2, V_h2, mask_h, indices, dstk, dstk_fixup, scale, slope, logit_softcap,
+              ne01, ne02, stride_K, stride_V, stride_mask, tile_Q, tile_K, tile_V, tile_mask, Q_B, VKQ_C,
+-             KQ_max, KQ_rowsum, jt, kb0, kb0, k_VKQ_sup);
++             KQ_max, KQ_rowsum, jt, zt_Q, sequence, ne11, kb0, kb0, k_VKQ_sup, rel);
+     }
+ 
+     // With multi-stage loading there is no __syncthreads at the end of the iter,
+@@ -1570,7 +1623,9 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
+ #pragma unroll
+         for (int col = 0; col < cols_per_thread; ++col) {
+             const int jc = (threadIdx.y/np)*cols_per_warp + (cols_per_warp == 8 ? T_C_KQ::get_j(col) : T_C_KQ::get_i(2*col));
+-            const float sink = sinks_f[jc % ncols2];
++            const int j  = jc / ncols2;
++            const int c  = jc % ncols2;
++            const float sink = fattn_sink_lookup(sinks_f, rel, zt_Q + c, jt*ncols1 + j, sequence, ne02, int(ne01.z));
+ 
+             const float KQ_max_new = fmaxf(KQ_max[col], sink);
+             const float KQ_max_diff = KQ_max[col] - KQ_max_new;
+@@ -1960,7 +2015,8 @@ static __global__ void flash_attn_ext_f16(
+                             const int32_t nb11, const int32_t nb12, const int64_t nb13,
+                             const int32_t nb21, const int32_t nb22, const int64_t nb23,
+                             const int32_t ne31, const int32_t ne32, const int32_t ne33,
+-                            const int32_t nb31, const int64_t nb32, const int64_t nb33) {
++                            const int32_t nb31, const int64_t nb32, const int64_t nb33,
++        const fattn_rel_params rel) {
+     ggml_cuda_pdl_sync(); // TODO optimize placement
+ #if defined(FLASH_ATTN_AVAILABLE) && (defined(VOLTA_MMA_AVAILABLE) || defined(TURING_MMA_AVAILABLE) || defined(AMD_WMMA_AVAILABLE) || defined(AMD_MFMA_AVAILABLE))
+     const char * GGML_CUDA_RESTRICT Q              = Q_ptr;
+@@ -2079,7 +2135,7 @@ static __global__ void flash_attn_ext_f16(
+         float2       * dstk   = ((float2 *) dst) + (sequence*ne01.z*ne02 + zt_Q) * (DV/2);
+ 
+         const half2 * V_h2 = V_is_K_view ? K_h2 : (const half2 *) (V + nb23*sequence + nb22*z_KV);
+-        const float * sinks_f = sinks ? (const float *) sinks + zt_Q : nullptr;
++        const float * sinks_f = sinks ? (const float *) sinks : nullptr;
+         const int32_t * indices = use_sparse ? sparse_indices + (int64_t(sequence % ne33)*iter_j + jt)*ne11 :
+                                   KV_rows_ptr ? KV_rows_ptr + int64_t(sequence)*ne11 : nullptr;
+ 
+@@ -2098,12 +2154,12 @@ static __global__ void flash_attn_ext_f16(
+             constexpr bool needs_fixup = false; // CUDA block is working on an entire tile.
+             flash_attn_ext_f16_process_tile<DKQ, DV, ncols1, ncols2, nwarps, use_logit_softcap, V_is_K_view, use_sparse, needs_fixup, is_fixup>
+                 (Q_f2, K_h2, V_h2, mask_h, indices, sinks_f, dstk, dst_meta, scale, slope, logit_softcap,
+-                 ne01, ne02, gqa_ratio, ne11, stride_Q1, stride_Q2, stride_K, stride_V, stride_mask, jt, zt_gqa, kb0_rot, kb0_rot + kb0_stop - kb0_start, kb0_max);
++                 ne01, ne02, gqa_ratio, ne11, stride_Q1, stride_Q2, stride_K, stride_V, stride_mask, jt, zt_gqa, zt_Q, sequence, kb0_rot, kb0_rot + kb0_stop - kb0_start, kb0_max, rel);
+         } else {
+             constexpr bool needs_fixup = true; // CUDA block is missing the beginning of a tile.
+             flash_attn_ext_f16_process_tile<DKQ, DV, ncols1, ncols2, nwarps, use_logit_softcap, V_is_K_view, use_sparse, needs_fixup, is_fixup>
+                 (Q_f2, K_h2, V_h2, mask_h, indices, sinks_f, dstk, dst_meta, scale, slope, logit_softcap,
+-                 ne01, ne02, gqa_ratio, ne11, stride_Q1, stride_Q2, stride_K, stride_V, stride_mask, jt, zt_gqa, kb0_rot, kb0_rot + kb0_stop - kb0_start, kb0_max);
++                 ne01, ne02, gqa_ratio, ne11, stride_Q1, stride_Q2, stride_K, stride_V, stride_mask, jt, zt_gqa, zt_Q, sequence, kb0_rot, kb0_rot + kb0_stop - kb0_start, kb0_max, rel);
+         }
+ 
+         kbc += iter_k;
+@@ -2133,7 +2189,7 @@ static __global__ void flash_attn_ext_f16(
+     float2       * dstk   = ((float2 *) dst) + (sequence*ne01.z*ne02 + zt_Q) * (DV/2);
+ 
+     const half2 * V_h2 = V_is_K_view ? K_h2 : (const half2 *) (V + nb23*sequence + nb22*z_KV);
+-    const float * sinks_f = sinks ? (const float *) sinks + zt_Q : nullptr;
++    const float * sinks_f = sinks ? (const float *) sinks : nullptr;
+     const int32_t * indices = use_sparse ? sparse_indices + (int64_t(sequence % ne33)*iter_j + jt)*ne11 :
+                               KV_rows_ptr ? KV_rows_ptr + int64_t(sequence)*ne11 : nullptr;
+ 
+@@ -2151,7 +2207,7 @@ static __global__ void flash_attn_ext_f16(
+     constexpr bool needs_fixup = false;
+     flash_attn_ext_f16_process_tile<DKQ, DV, ncols1, ncols2, nwarps, use_logit_softcap, V_is_K_view, use_sparse, needs_fixup, is_fixup>
+         (Q_f2, K_h2, V_h2, mask_h, indices, sinks_f, dstk, dst_meta, scale, slope, logit_softcap,
+-         ne01, ne02, gqa_ratio, ne11, stride_Q1, stride_Q2, stride_K, stride_V, stride_mask, jt, zt_gqa, kb0_rot, kb0_rot + kb0_stop - kb0_start, kb0_max);
++         ne01, ne02, gqa_ratio, ne11, stride_Q1, stride_Q2, stride_K, stride_V, stride_mask, jt, zt_gqa, zt_Q, sequence, kb0_rot, kb0_rot + kb0_stop - kb0_start, kb0_max, rel);
+ #else
+     GGML_UNUSED_VARS(Q_ptr, K_ptr, V_ptr, mask_ptr, sinks_ptr, KV_max_ptr, KV_rows_ptr, dst_ptr, dst_meta_ptr, scale,
+         max_bias, m0, m1, n_head_log2, logit_softcap,
+@@ -2161,7 +2217,7 @@ static __global__ void flash_attn_ext_f16(
+               nb11, nb12, nb13,
+               nb21, nb22, nb23,
+               ne31, ne32, ne33,
+-              nb31, nb32, nb33);
++              nb31, nb32, nb33, rel);
+     NO_DEVICE_CODE;
+ #endif // defined(FLASH_ATTN_AVAILABLE) && (defined(VOLTA_MMA_AVAILABLE) || defined(TURING_MMA_AVAILABLE) || defined(AMD_WMMA_AVAILABLE) || defined(AMD_MFMA_AVAILABLE))
+ }
+diff --git a/ggml/src/ggml-cuda/fattn-tile.cuh b/ggml/src/ggml-cuda/fattn-tile.cuh
+index 177b2f0..44cd31c 100644
+--- a/ggml/src/ggml-cuda/fattn-tile.cuh
++++ b/ggml/src/ggml-cuda/fattn-tile.cuh
+@@ -575,7 +575,12 @@ static __device__ __forceinline__ void flash_attn_tile_iter(
+         T_acc * const VKQ,
+         const int k_VKQ_0,
+         const int k_VKQ_max,
+-        const int col_Q_0) {
++        const int col_Q_0,
++        const int head0,
++        const int sequence,
++        const int ne02,
++        const int ne11,
++        const fattn_rel_params & rel) {
+     constexpr int cpy_nb = ggml_cuda_get_max_cpy_bytes();
+     constexpr int cpy_ne = cpy_nb / 4;
+ 
+@@ -619,7 +624,10 @@ static __device__ __forceinline__ void flash_attn_tile_iter(
+     // Apply logit softcap + mask, update KQ_max:
+ #pragma unroll
+     for (int jc0 = 0; jc0 < cpw; ++jc0) {
+-        const int j = fastmodulo(col_Q_0 + (jc0 + (threadIdx.y / np)*cpw)/ncols2, ne01);
++        const int jc     = jc0 + (threadIdx.y / np)*cpw;
++        const int q_tok  = col_Q_0 + jc/ncols2;
++        const int q_head = head0 + jc % ncols2;
++        const int j = fastmodulo(q_tok, ne01);
+ 
+ #pragma unroll
+         for (int i_KQ_0 = 0; i_KQ_0 < nbatch_fa; i_KQ_0 += np*warp_size) {
+@@ -638,6 +646,10 @@ static __device__ __forceinline__ void flash_attn_tile_iter(
+             if (!oob_check || i_KQ < k_VKQ_sup) {
+                 KQ_acc[(i_KQ_0/(np*warp_size))*cpw + jc0] += (ncols2 > 1 || mask) ?
+                     slope*__half2float(mask[j*stride_mask + k_VKQ_0 + i_KQ]) : 0.0f;
++                if (rel.rel_table) {
++                    KQ_acc[(i_KQ_0/(np*warp_size))*cpw + jc0] += fattn_rel_bias_lookup(
++                        rel, q_head, q_tok, k_VKQ_0 + i_KQ, sequence, ne02, int(ne01.z), ne11);
++                }
+ 
+                 KQ_max_new[jc0] = fmaxf(KQ_max_new[jc0], KQ_acc[(i_KQ_0/(np*warp_size))*cpw + jc0] + FATTN_KQ_MAX_OFFSET);
+             }
+@@ -812,7 +824,8 @@ static __global__ void flash_attn_tile(
+                             const int32_t nb11, const int32_t nb12, const int64_t nb13,
+                             const int32_t nb21, const int32_t nb22, const int64_t nb23,
+                             const int32_t ne31, const int32_t ne32, const int32_t ne33,
+-                            const int32_t nb31, const int64_t nb32, const int64_t nb33) {
++                            const int32_t nb31, const int64_t nb32, const int64_t nb33,
++        const fattn_rel_params rel) {
+ #ifdef FLASH_ATTN_AVAILABLE
+     const char * GGML_CUDA_RESTRICT Q        = Q_ptr;
+     const char * GGML_CUDA_RESTRICT K        = K_ptr;
+@@ -835,7 +848,7 @@ static __global__ void flash_attn_tile(
+                   nb11, nb12, nb13,
+                   nb21, nb22, nb23,
+                   ne31, ne32, ne33,
+-                  nb31, nb32, nb33);
++                  nb31, nb32, nb33, rel);
+         NO_DEVICE_CODE;
+         return;
+     }
+@@ -961,14 +974,14 @@ static __global__ void flash_attn_tile(
+             constexpr bool oob_check = false;
+             flash_attn_tile_iter<warp_size, nwarps, ncols1, ncols2, DKQ, DV, nbatch_fa, nbatch_K, use_logit_softcap, oob_check>
+                 (Q_tmp, K_h2, V_h2, maskh, ne01, logit_softcap, slope, KQ, KV_tmp,
+-                stride_K2, stride_V2, stride_mask, KQ_max, KQ_sum, VKQ, k_VKQ_0, k_VKQ_max, col_Q_0);
++                stride_K2, stride_V2, stride_mask, KQ_max, KQ_sum, VKQ, k_VKQ_0, k_VKQ_max, col_Q_0, head0, sequence, ne02, ne11, rel);
+             k_VKQ_0 += gridDim.y*nbatch_fa;
+         }
+         if (k_VKQ_0 < k_VKQ_max) {
+             constexpr bool oob_check = true;
+             flash_attn_tile_iter<warp_size, nwarps, ncols1, ncols2, DKQ, DV, nbatch_fa, nbatch_K, use_logit_softcap, oob_check>
+                 (Q_tmp, K_h2, V_h2, maskh, ne01, logit_softcap, slope, KQ, KV_tmp,
+-                stride_K2, stride_V2, stride_mask, KQ_max, KQ_sum, VKQ, k_VKQ_0, k_VKQ_max, col_Q_0);
++                stride_K2, stride_V2, stride_mask, KQ_max, KQ_sum, VKQ, k_VKQ_0, k_VKQ_max, col_Q_0, head0, sequence, ne02, ne11, rel);
+         }
+     } else {
+         // Branch without out-of-bounds checks.
+@@ -976,7 +989,7 @@ static __global__ void flash_attn_tile(
+             constexpr bool oob_check = false;
+             flash_attn_tile_iter<warp_size, nwarps, ncols1, ncols2, DKQ, DV, nbatch_fa, nbatch_K, use_logit_softcap, oob_check>
+                 (Q_tmp, K_h2, V_h2, maskh, ne01, logit_softcap, slope, KQ, KV_tmp,
+-                stride_K2, stride_V2, stride_mask, KQ_max, KQ_sum, VKQ, k_VKQ_0, k_VKQ_max, col_Q_0);
++                stride_K2, stride_V2, stride_mask, KQ_max, KQ_sum, VKQ, k_VKQ_0, k_VKQ_max, col_Q_0, head0, sequence, ne02, ne11, rel);
+         }
+     }
+ 
+@@ -1056,7 +1069,8 @@ static __global__ void flash_attn_tile(
+ #pragma unroll
+         for (int jc0 = 0; jc0 < cpw; ++jc0) {
+             const int jc = jc0 + (threadIdx.y/np)*cpw;
+-            const float sink = ((const float *) sinks)[head0 + jc % ncols2];
++            const float sink = fattn_sink_lookup(
++                (const float *) sinks, rel, head0 + jc % ncols2, col_Q_0 + jc / ncols2, sequence, ne02, int(ne01.z));
+ 
+             float KQ_max_new_j = fmaxf(KQ_max[jc0], sink);
+             const float KQ_max_scale = expf(KQ_max[jc0] - KQ_max_new_j);
+@@ -1142,7 +1156,7 @@ static __global__ void flash_attn_tile(
+               nb11, nb12, nb13,
+               nb21, nb22, nb23,
+               ne31, ne32, ne33,
+-              nb31, nb32, nb33);
++              nb31, nb32, nb33, rel);
+     NO_DEVICE_CODE;
+ #endif // FLASH_ATTN_AVAILABLE
+ }
+diff --git a/ggml/src/ggml-cuda/fattn-vec.cuh b/ggml/src/ggml-cuda/fattn-vec.cuh
+index 09a4618..a71e8a1 100644
+--- a/ggml/src/ggml-cuda/fattn-vec.cuh
++++ b/ggml/src/ggml-cuda/fattn-vec.cuh
+@@ -40,7 +40,8 @@ static __global__ void flash_attn_ext_vec(
+                             const int32_t nb11, const int32_t nb12, const int64_t nb13,
+                             const int32_t nb21, const int32_t nb22, const int64_t nb23,
+                             const int32_t ne31, const int32_t ne32, const int32_t ne33,
+-                            const int32_t nb31, const int64_t nb32, const int64_t nb33) {
++                            const int32_t nb31, const int64_t nb32, const int64_t nb33,
++        const fattn_rel_params rel) {
+     ggml_cuda_pdl_lc();
+ #ifdef FLASH_ATTN_AVAILABLE
+     const char * GGML_CUDA_RESTRICT Q        = Q_ptr;
+@@ -63,7 +64,7 @@ static __global__ void flash_attn_ext_vec(
+                   nb11, nb12, nb13,
+                   nb21, nb22, nb23,
+                   ne31, ne32, ne33,
+-                  nb31, nb32, nb33);
++                  nb31, nb32, nb33, rel);
+         NO_DEVICE_CODE;
+         return;
+     }
+@@ -303,6 +304,10 @@ static __global__ void flash_attn_ext_vec(
+                 if (mask && (ncols == 1 || ic0 + j < int(ne01.z))) {
+                     sum += slope*__half2float(maskh[j*ne11 + i_KQ]);
+                 }
++                if (rel.rel_table) {
++                    sum += fattn_rel_bias_lookup(
++                        rel, head, ic0 + j, k_VKQ_0 + i_KQ, sequence, ne02, int(ne01.z), ne11);
++                }
+ 
+                 KQ_max_new[j] = fmaxf(KQ_max_new[j], sum + FATTN_KQ_MAX_OFFSET);
+ 
+@@ -402,8 +407,6 @@ static __global__ void flash_attn_ext_vec(
+     }
+ 
+     if (sinks && blockIdx.y == 0) {
+-        const float sink = ((const float *) sinks)[head];
+-
+ #pragma unroll
+         for (int j0 = 0; j0 < ncols; j0 += nwarps) {
+             const int j = j0 + threadIdx.y;
+@@ -411,6 +414,8 @@ static __global__ void flash_attn_ext_vec(
+             if (j0 + nwarps > ncols && j >= ncols) {
+                 break;
+             }
++            const float sink = fattn_sink_lookup(
++                (const float *) sinks, rel, head, ic0 + j, sequence, ne02, int(ne01.z));
+ 
+             const float kqmax_new_j = fmaxf(sink, KQ_max[j]);
+             const float KQ_max_scale = expf(KQ_max[j] - kqmax_new_j);
+@@ -545,7 +550,7 @@ static __global__ void flash_attn_ext_vec(
+               nb11, nb12, nb13,
+               nb21, nb22, nb23,
+               ne31, ne32, ne33,
+-              nb31, nb32, nb33);
++              nb31, nb32, nb33, rel);
+     NO_DEVICE_CODE;
+ #endif // FLASH_ATTN_AVAILABLE
+ }
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 10aa5af..fa513ac 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -152,7 +152,7 @@ bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_sparse(const int cc, const ggml_
+     // the dense kernel handles up to 64/ncols2 queries per K/V pass, the single-query gather has to beat that
+     const int64_t n_gather = (ncols1 == 1 ? std::min<int64_t>(Q->ne[1], 64/ncols2) : ncols1) * (int64_t) n_kv_max;
+ 
+-    return ((GGML_CUDA_CC_IS_NVIDIA(cc) && turing_mma_available(cc)) || amd_mfma_available(cc)) && dst->src[5] == nullptr &&
++    return ((GGML_CUDA_CC_IS_NVIDIA(cc) && turing_mma_available(cc)) || amd_mfma_available(cc)) && dst->src[5] == nullptr && dst->src[6] == nullptr &&
+         mask != nullptr && n_kv_max > 0 && max_bias == 0.0f && logit_softcap == 0.0f &&
+         mask->ne[0] == K->ne[1] && mask->ne[1] >= Q->ne[1] && mask->ne[2] == 1 &&
+         K->ne[1] >= std::max<int64_t>(4096, GGML_CUDA_CC_IS_NVIDIA(cc) ? 2*n_gather : 2LL*n_kv_max);
+@@ -586,8 +586,37 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
+     const ggml_tensor * Q     = dst->src[0];
+     const ggml_tensor * K     = dst->src[1];
+     const ggml_tensor * V     = dst->src[2];
+-    const ggml_tensor * mask  = dst->src[3];
+-    const ggml_tensor * kv_rows = dst->src[5];
++    const ggml_tensor * mask      = dst->src[3];
++    const ggml_tensor * sinks     = dst->src[4];
++    const ggml_tensor * kv_rows   = dst->src[5];
++    const ggml_tensor * rel_table = dst->src[6];
++    const ggml_tensor * q_pos     = dst->src[7];
++    const ggml_tensor * k_pos     = dst->src[8];
++
++    if (sinks) {
++        const bool sinks_1d = sinks->ne[1] == 1 && sinks->ne[2] == 1;
++        const bool sinks_3d = sinks->ne[1] == Q->ne[1] && sinks->ne[2] == Q->ne[3];
++        if (sinks->type != GGML_TYPE_F32 || sinks->ne[0] != Q->ne[2] || !(sinks_1d || sinks_3d) || sinks->ne[3] != 1) {
++            return BEST_FATTN_KERNEL_NONE;
++        }
++    }
++    if (rel_table || q_pos || k_pos) {
++        if (!rel_table || !q_pos || !k_pos || kv_rows != nullptr) {
++            return BEST_FATTN_KERNEL_NONE;
++        }
++        if (rel_table->type != GGML_TYPE_F16 || !ggml_is_contiguous(rel_table) ||
++            rel_table->ne[1] != Q->ne[2] || rel_table->ne[2] != Q->ne[1] || rel_table->ne[3] != Q->ne[3]) {
++            return BEST_FATTN_KERNEL_NONE;
++        }
++        if (q_pos->type != GGML_TYPE_I32 || !ggml_is_contiguous(q_pos) ||
++            q_pos->ne[0] != Q->ne[1] || q_pos->ne[1] != Q->ne[3] || q_pos->ne[2] != 1 || q_pos->ne[3] != 1) {
++            return BEST_FATTN_KERNEL_NONE;
++        }
++        if (k_pos->type != GGML_TYPE_I32 || !ggml_is_contiguous(k_pos) ||
++            k_pos->ne[0] != K->ne[1] || k_pos->ne[1] != Q->ne[3] || k_pos->ne[2] != 1 || k_pos->ne[3] != 1) {
++            return BEST_FATTN_KERNEL_NONE;
++        }
++    }
+ 
+     // with kv_rows the kernel iterates over the mask columns
+     const int64_t n_kv = kv_rows ? kv_rows->ne[0] : K->ne[1];
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index 3389dcd..1b28a2b 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -5541,10 +5541,50 @@ void ggml_flash_attn_ext_add_sinks(
+     GGML_ASSERT(a->src[4] == NULL);
+     GGML_ASSERT(a->src[0]->ne[2] == sinks->ne[0]);
+     GGML_ASSERT(sinks->type == GGML_TYPE_F32);
++    GGML_ASSERT((sinks->ne[1] == 1 && sinks->ne[2] == 1) ||
++                (sinks->ne[1] == a->src[0]->ne[1] && sinks->ne[2] == a->src[0]->ne[3]));
++    GGML_ASSERT(sinks->ne[3] == 1);
+ 
+     a->src[4] = sinks;
+ }
+ 
++void ggml_flash_attn_ext_attach_rel(
++        struct ggml_tensor * a,
++        struct ggml_tensor * rel_table,
++        struct ggml_tensor * q_pos,
++        struct ggml_tensor * k_pos) {
++    GGML_ASSERT(a->op == GGML_OP_FLASH_ATTN_EXT);
++    GGML_ASSERT(a->src[6] == NULL && a->src[7] == NULL && a->src[8] == NULL);
++
++    if (!rel_table && !q_pos && !k_pos) {
++        return;
++    }
++
++    GGML_ASSERT(rel_table != NULL && q_pos != NULL && k_pos != NULL);
++    GGML_ASSERT(rel_table->type == GGML_TYPE_F16);
++    GGML_ASSERT(q_pos->type == GGML_TYPE_I32);
++    GGML_ASSERT(k_pos->type == GGML_TYPE_I32);
++    GGML_ASSERT(ggml_is_contiguous(rel_table));
++    GGML_ASSERT(ggml_is_contiguous(q_pos));
++    GGML_ASSERT(ggml_is_contiguous(k_pos));
++
++    const struct ggml_tensor * q = a->src[0];
++    const struct ggml_tensor * k = a->src[1];
++    GGML_ASSERT(rel_table->ne[1] == q->ne[2]);
++    GGML_ASSERT(rel_table->ne[2] == q->ne[1]);
++    GGML_ASSERT(rel_table->ne[3] == q->ne[3]);
++    GGML_ASSERT(q_pos->ne[0] == q->ne[1]);
++    GGML_ASSERT(q_pos->ne[1] == q->ne[3]);
++    GGML_ASSERT(q_pos->ne[2] == 1 && q_pos->ne[3] == 1);
++    GGML_ASSERT(k_pos->ne[0] == k->ne[1]);
++    GGML_ASSERT(k_pos->ne[1] == q->ne[3]);
++    GGML_ASSERT(k_pos->ne[2] == 1 && k_pos->ne[3] == 1);
++
++    a->src[6] = rel_table;
++    a->src[7] = q_pos;
++    a->src[8] = k_pos;
++}
++
+ // ggml_flash_attn_back
+ 
+ struct ggml_tensor * ggml_flash_attn_back(
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 90e22b1..d27eb54 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1414,9 +1414,19 @@ void llm_graph_input_mem_hybrid_iswa_rel::set_input(const llama_ubatch * ubatch)
+         attn_ctx->get_base()->set_input_attn_mask(inp_attn->self_attn_mask, ubatch, cparams.causal_attn);
+     }
+ 
+-    if (self_rel_pos->buffer) {
++    if (self_rel_pos && self_rel_pos->buffer) {
+         attn_ctx->get_base()->set_input_relative_pos(self_rel_pos, ubatch, extent);
+     }
++    if (self_q_pos && self_q_pos->buffer) {
++        std::vector<int32_t> q_pos_data(ubatch->n_tokens);
++        for (uint32_t i = 0; i < ubatch->n_tokens; ++i) {
++            q_pos_data[i] = (int32_t) ubatch->pos[i];
++        }
++        ggml_backend_tensor_set(self_q_pos, q_pos_data.data(), 0, ggml_nbytes(self_q_pos));
++    }
++    if (self_k_pos && self_k_pos->buffer) {
++        attn_ctx->get_base()->set_input_k_pos(self_k_pos, ubatch);
++    }
+ 
+     // swa tensors may not be allocated if there are no SWA attention layers
+     if (inp_attn->self_k_idxs_swa && inp_attn->self_k_idxs_swa->buffer) {
+@@ -1428,9 +1438,12 @@ void llm_graph_input_mem_hybrid_iswa_rel::set_input(const llama_ubatch * ubatch)
+         attn_ctx->get_swa()->set_input_attn_mask(inp_attn->self_attn_mask_swa, ubatch, cparams.causal_attn);
+     }
+ 
+-    if (self_rel_pos_swa->buffer) {
++    if (self_rel_pos_swa && self_rel_pos_swa->buffer) {
+         attn_ctx->get_swa()->set_input_relative_pos(self_rel_pos_swa, ubatch, extent_swa);
+     }
++    if (self_k_pos_swa && self_k_pos_swa->buffer) {
++        attn_ctx->get_swa()->set_input_k_pos(self_k_pos_swa, ubatch);
++    }
+ 
+     const int64_t n_rs = mctx->get_recr()->get_n_rs();
+ 
+@@ -1463,8 +1476,16 @@ bool llm_graph_input_mem_hybrid_iswa_rel::can_reuse(const llm_graph_params & par
+ 
+     res &= can_reuse_kq_mask(inp_attn->self_attn_mask.raw, attn_ctx->get_base(), params.ubatch, params.cparams);
+ 
+-    res &= self_rel_pos->ne[0] == attn_ctx->get_base()->get_n_kv();
+-    res &= self_rel_pos->ne[1] == params.ubatch.n_tokens;
++    const auto n_stream = params.cparams.kv_unified ? 1 : params.ubatch.n_seqs_unq;
++    if (use_fa_rel) {
++        res &= self_q_pos->ne[0] == params.ubatch.n_tokens / n_stream;
++        res &= self_q_pos->ne[1] == n_stream;
++        res &= self_k_pos->ne[0] == attn_ctx->get_base()->get_n_kv();
++        res &= self_k_pos->ne[1] == n_stream;
++    } else {
++        res &= self_rel_pos->ne[0] == attn_ctx->get_base()->get_n_kv();
++        res &= self_rel_pos->ne[1] == params.ubatch.n_tokens;
++    }
+ 
+     // swa tensors may not be allocated if there are no SWA attention layers
+     if (inp_attn->self_k_idxs_swa && inp_attn->self_k_idxs_swa->buffer) {
+@@ -1473,8 +1494,13 @@ bool llm_graph_input_mem_hybrid_iswa_rel::can_reuse(const llm_graph_params & par
+ 
+     res &= can_reuse_kq_mask(inp_attn->self_attn_mask_swa.raw, attn_ctx->get_swa(), params.ubatch, params.cparams);
+ 
+-    res &= self_rel_pos_swa->ne[0] == attn_ctx->get_swa()->get_n_kv();
+-    res &= self_rel_pos_swa->ne[1] == params.ubatch.n_tokens;
++    if (use_fa_rel) {
++        res &= self_k_pos_swa->ne[0] == attn_ctx->get_swa()->get_n_kv();
++        res &= self_k_pos_swa->ne[1] == n_stream;
++    } else {
++        res &= self_rel_pos_swa->ne[0] == attn_ctx->get_swa()->get_n_kv();
++        res &= self_rel_pos_swa->ne[1] == params.ubatch.n_tokens;
++    }
+ 
+     res &= inp_rs->s_copy->ne[0] == mctx->get_recr()->get_n_rs();
+ 
+@@ -3122,7 +3148,10 @@ ggml_tensor * llm_graph_context::build_attn_mha(
+          ggml_tensor * v_mla,
+              int64_t   n_kv_max,
+                float   kq_scale,
+-                 int   il) const {
++                 int   il,
++         ggml_tensor * rel_table,
++         ggml_tensor * q_pos,
++         ggml_tensor * k_pos) const {
+     const bool v_trans = v->nb[1] > v->nb[2];
+ 
+     // split the batch into streams if needed
+@@ -3141,6 +3170,7 @@ ggml_tensor * llm_graph_context::build_attn_mha(
+ 
+     const bool use_flash_attn = cparams.flash_attn && kq_b == nullptr;
+     GGML_ASSERT(use_flash_attn || kv_rows == nullptr);
++    GGML_ASSERT(use_flash_attn || rel_table == nullptr);
+     if (use_flash_attn) {
+         GGML_ASSERT(kq_b == nullptr && "Flash attention does not support KQ bias yet");
+ 
+@@ -3167,6 +3197,9 @@ ggml_tensor * llm_graph_context::build_attn_mha(
+         res->add_fused_node({kv_rows ? LLM_FUSED_OP_FLASH_ATTN_KV_ROWS : LLM_FUSED_OP_FLASH_ATTN, cur, il});
+ 
+         ggml_flash_attn_ext_add_sinks(cur, sinks);
++        if (rel_table) {
++            ggml_flash_attn_ext_attach_rel(cur, rel_table, q_pos, k_pos);
++        }
+         GGML_ASSERT(n_kv_max >= 0 && n_kv_max <= INT32_MAX);
+         ggml_flash_attn_ext_set_n_kv_max(cur, static_cast<int32_t>(n_kv_max));
+         ggml_prec_set_acc(cur, GGML_PREC_F32);
+@@ -3699,7 +3732,10 @@ static ggml_tensor * build_attn_iswa_impl(
+         ggml_tensor * sinks,
+         ggml_tensor * v_mla,
+             float     kq_scale,
+-            int       il) {
++            int       il,
++        ggml_tensor * rel_table = nullptr,
++        ggml_tensor * q_pos     = nullptr,
++        ggml_tensor * k_pos     = nullptr) {
+     ggml_context * ctx0 = gctx.ctx0;
+     ggml_cgraph  * gf   = gctx.gf;
+ 
+@@ -3765,7 +3801,7 @@ static ggml_tensor * build_attn_iswa_impl(
+     ggml_tensor * k = use_kv_cur ? k_cur : mctx_cur->get_k(ctx0, il);
+     ggml_tensor * v = use_kv_cur ? v_cur : mctx_cur->get_v(ctx0, il);
+ 
+-    ggml_tensor * cur = gctx.build_attn_mha(q, k, v, kq_b, kq_mask, kv_rows, sinks, v_mla, 0, kq_scale, il);
++    ggml_tensor * cur = gctx.build_attn_mha(q, k, v, kq_b, kq_mask, kv_rows, sinks, v_mla, 0, kq_scale, il, rel_table, q_pos, k_pos);
+     cur = build_attn_scale_kv_output(ctx0, mctx_cur, cur, il);
+     gctx.cb(cur, "kqv_out", il);
+ 
+@@ -4350,7 +4386,8 @@ llm_graph_input_mem_hybrid_iswa * llm_graph_context::build_inp_mem_hybrid_iswa()
+ 
+ llm_graph_input_mem_hybrid_iswa_rel * llm_graph_context::build_inp_mem_hybrid_iswa_rel(
+         uint32_t extent,
+-        uint32_t extent_swa) const {
++        uint32_t extent_swa,
++        bool use_fa_rel) const {
+     const auto * mctx_cur = static_cast<const llama_memory_hybrid_iswa_context *>(mctx);
+ 
+     auto inp_rs = build_rs_inp_impl(ctx0, ubatch, mctx_cur->get_recr());
+@@ -4380,15 +4417,30 @@ llm_graph_input_mem_hybrid_iswa_rel * llm_graph_context::build_inp_mem_hybrid_is
+     inp_attn->self_k_rot_swa = attn_ctx->get_swa()->get_k_rot();
+     inp_attn->self_v_rot_swa = attn_ctx->get_swa()->get_v_rot();
+ 
+-    auto inp = std::make_unique<llm_graph_input_mem_hybrid_iswa_rel>(cparams, std::move(inp_attn), std::move(inp_rs), mctx_cur, extent, extent_swa);
++    auto inp = std::make_unique<llm_graph_input_mem_hybrid_iswa_rel>(cparams, std::move(inp_attn), std::move(inp_rs), mctx_cur, extent, extent_swa, use_fa_rel);
+ 
+-    inp->self_rel_pos = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, attn_ctx->get_base()->get_n_kv(), ubatch.n_tokens);
+-    ggml_set_input(inp->self_rel_pos);
+-    ggml_set_name(inp->self_rel_pos, "attn_inp_rel_pos");
++    if (use_fa_rel) {
++        const auto n_stream = cparams.kv_unified ? 1 : ubatch.n_seqs_unq;
++        inp->self_q_pos = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, ubatch.n_tokens / n_stream, n_stream);
++        ggml_set_input(inp->self_q_pos);
++        ggml_set_name(inp->self_q_pos, "attn_inp_q_pos");
+ 
+-    inp->self_rel_pos_swa = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, attn_ctx->get_swa()->get_n_kv(), ubatch.n_tokens);
+-    ggml_set_input(inp->self_rel_pos_swa);
+-    ggml_set_name(inp->self_rel_pos_swa, "attn_inp_rel_pos_swa");
++        inp->self_k_pos = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, attn_ctx->get_base()->get_n_kv(), n_stream);
++        ggml_set_input(inp->self_k_pos);
++        ggml_set_name(inp->self_k_pos, "attn_inp_k_pos");
++
++        inp->self_k_pos_swa = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, attn_ctx->get_swa()->get_n_kv(), n_stream);
++        ggml_set_input(inp->self_k_pos_swa);
++        ggml_set_name(inp->self_k_pos_swa, "attn_inp_k_pos_swa");
++    } else {
++        inp->self_rel_pos = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, attn_ctx->get_base()->get_n_kv(), ubatch.n_tokens);
++        ggml_set_input(inp->self_rel_pos);
++        ggml_set_name(inp->self_rel_pos, "attn_inp_rel_pos");
++
++        inp->self_rel_pos_swa = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, attn_ctx->get_swa()->get_n_kv(), ubatch.n_tokens);
++        ggml_set_input(inp->self_rel_pos_swa);
++        ggml_set_name(inp->self_rel_pos_swa, "attn_inp_rel_pos_swa");
++    }
+ 
+     return (llm_graph_input_mem_hybrid_iswa_rel *) res->add_input(std::move(inp));
+ }
+@@ -4415,6 +4467,16 @@ ggml_tensor * llm_graph_context::build_attn(
+     //       needs a kv_rows flash attention with a per-head mask (CUDA has none)
+     GGML_ASSERT(attn_mask.rows == nullptr);
+ 
++    if (inp->use_fa_rel) {
++        ggml_tensor * kq_mask = attn_mask.raw;
++        if (kq_mask->type != GGML_TYPE_F16) {
++            kq_mask = ggml_cast(ctx0, kq_mask, GGML_TYPE_F16);
++        }
++        cb(kq_mask, "kq_mask_fa_rel", il);
++        ggml_tensor * k_pos = is_swa ? inp->self_k_pos_swa : inp->self_k_pos;
++        return build_attn_iswa_impl(*this, inp_attn, wo, wo_b, wo_s, q_cur, k_cur, v_cur, nullptr, kq_mask, nullptr, sinks, nullptr, kq_scale, il, kq_b, inp->self_q_pos, k_pos);
++    }
++
+     // a mask per head, in the dense layout of the input mask, which flash attention takes in F16
+     ggml_tensor * kq_mask = attn_mask.raw;
+     if (kq_mask->type != GGML_TYPE_F32) {
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+index e1dce7e..6b61386 100644
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -784,9 +784,11 @@ public:
+             std::unique_ptr<llm_graph_input_rs>          inp_rs,
+             const llama_memory_hybrid_iswa_context *     mctx,
+             uint32_t extent,
+-            uint32_t extent_swa) :
++            uint32_t extent_swa,
++            bool use_fa_rel = false) :
+         inp_attn(std::move(inp_attn)),
+         inp_rs(std::move(inp_rs)),
++        use_fa_rel(use_fa_rel),
+         extent(extent),
+         extent_swa(extent_swa),
+         cparams(cparams),
+@@ -807,6 +809,12 @@ public:
+     ggml_tensor * self_rel_pos     = nullptr; // I32 [n_kv,     n_batch]
+     ggml_tensor * self_rel_pos_swa = nullptr; // I32 [n_kv_swa, n_batch]
+ 
++    // fused CUDA relative-position bias inputs (when use_fa_rel is true)
++    bool          use_fa_rel       = false;
++    ggml_tensor * self_q_pos       = nullptr; // I32 [n_tokens/n_stream, n_stream]
++    ggml_tensor * self_k_pos       = nullptr; // I32 [n_kv,             n_stream]
++    ggml_tensor * self_k_pos_swa   = nullptr; // I32 [n_kv_swa,         n_stream]
++
+     const uint32_t extent;
+     const uint32_t extent_swa;
+ 
+@@ -1339,7 +1347,10 @@ struct llm_graph_context {
+             ggml_tensor * v_mla,   // [n_embd_head_v_mla, n_embd_head_v, n_head_v]
+                 int64_t   n_kv_max,
+                   float   kq_scale,
+-                    int   il) const;
++                    int   il,
++            ggml_tensor * rel_table = nullptr,
++            ggml_tensor * q_pos     = nullptr,
++            ggml_tensor * k_pos     = nullptr) const;
+ 
+     llm_graph_input_attn_no_cache * build_attn_inp_no_cache() const;
+ 
+@@ -1535,7 +1546,8 @@ struct llm_graph_context {
+     // extent, extent_swa: the distance that the bias tables of the full and the SWA layers stop at
+     llm_graph_input_mem_hybrid_iswa_rel * build_inp_mem_hybrid_iswa_rel(
+             uint32_t extent,
+-            uint32_t extent_swa) const;
++            uint32_t extent_swa,
++            bool use_fa_rel = false) const;
+ 
+     // kq_b is added to the KQ mask, after the KQ scale
+     ggml_tensor * build_attn(
+diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
+index bb546f7..657da7b 100644
+--- a/src/llama-kv-cache.cpp
++++ b/src/llama-kv-cache.cpp
+@@ -2021,6 +2021,21 @@ void llama_kv_cache::set_input_relative_pos(ggml_tensor * dst, const llama_ubatc
+     ggml_backend_tensor_set(dst, data.data(), 0, ggml_nbytes(dst));
+ }
+ 
++void llama_kv_cache::set_input_k_pos(ggml_tensor * dst, const llama_ubatch * ubatch) const {
++    GGML_ASSERT(dst->type == GGML_TYPE_I32);
++    const int64_t  n_kv     = dst->ne[0];
++    const int64_t  n_stream = dst->ne[1];
++    const uint32_t n_tps    = ubatch->n_tokens / (uint32_t) n_stream;
++    std::vector<int32_t> data((size_t)(n_kv * n_stream));
++    for (int64_t s = 0; s < n_stream; ++s) {
++        const auto & cells = v_cells.at(seq_to_stream.at(ubatch->seq_id[s*n_tps][0]));
++        for (int64_t j = 0; j < n_kv; ++j) {
++            data[s*n_kv + j] = cells.is_empty(j) ? INT32_MAX : (int32_t) cells.pos_get(j);
++        }
++    }
++    ggml_backend_tensor_set(dst, data.data(), 0, ggml_nbytes(dst));
++}
++
+ void llama_kv_cache::get_prev_tokens(const llama_ubatch & ubatch, uint32_t n, std::vector<llama_token> & res) const {
+     const uint32_t n_tokens = ubatch.n_tokens;
+ 
+@@ -3128,6 +3143,10 @@ void llama_kv_cache_context::set_input_relative_pos(ggml_tensor * dst, const lla
+     kv->set_input_relative_pos(dst, ubatch, extent);
+ }
+ 
++void llama_kv_cache_context::set_input_k_pos(ggml_tensor * dst, const llama_ubatch * ubatch) const {
++    kv->set_input_k_pos(dst, ubatch);
++}
++
+ void llama_kv_cache_context::get_prev_tokens(const llama_ubatch & ubatch, uint32_t n, std::vector<llama_token> & res) const {
+     kv->get_prev_tokens(ubatch, n, res);
+ }
+diff --git a/src/llama-kv-cache.h b/src/llama-kv-cache.h
+index 1b40f6f..d7b9408 100644
+--- a/src/llama-kv-cache.h
++++ b/src/llama-kv-cache.h
+@@ -250,6 +250,7 @@ public:
+     void set_input_attn_mask (const llm_attn_mask & attn_mask, const llama_ubatch * ubatch, bool causal_attn) const;
+     void set_input_pos_bucket(ggml_tensor * dst, const llama_ubatch * ubatch) const;
+     void set_input_relative_pos(ggml_tensor * dst, const llama_ubatch * ubatch, uint32_t extent) const;
++    void set_input_k_pos(ggml_tensor * dst, const llama_ubatch * ubatch) const;
+ 
+     // true if llama_kv_cell_ext holds information that has to survive a state save/restore
+     bool has_cell_ext() const;
+@@ -455,6 +456,7 @@ public:
+     void set_input_attn_mask (const llm_attn_mask & attn_mask, const llama_ubatch * ubatch, bool causal_attn) const;
+     void set_input_pos_bucket(ggml_tensor * dst, const llama_ubatch * ubatch) const;
+     void set_input_relative_pos(ggml_tensor * dst, const llama_ubatch * ubatch, uint32_t extent) const;
++    void set_input_k_pos(ggml_tensor * dst, const llama_ubatch * ubatch) const;
+ 
+     // see llama_kv_cache::get_prev_tokens()
+     void get_prev_tokens(const llama_ubatch & ubatch, uint32_t n, std::vector<llama_token> & res) const;
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 06eb7c9..2ab4838 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2241,6 +2241,8 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+         }
+     }
+ 
++    on_tensors_loaded();
++
+     if (use_mmap_buffer) {
+         for (auto & mapping : ml.mappings) {
+             pimpl->mappings.emplace_back(std::move(mapping));
+diff --git a/src/llama-model.h b/src/llama-model.h
+index eae5c68..a0b579b 100644
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -1083,6 +1083,9 @@ struct llama_model {
+     // optional, runs after the scale pass
+     virtual void post_arch_tensors(llama_model_loader &) {}
+ 
++    // optional, runs right after ml.load_all_data(...) finishes
++    virtual void on_tensors_loaded() {}
++
+ protected:
+     llama_model_params params;
+ 
+diff --git a/src/models/inkling2-loop.cpp b/src/models/inkling2-loop.cpp
+index e270616..98d0901 100644
+--- a/src/models/inkling2-loop.cpp
++++ b/src/models/inkling2-loop.cpp
+@@ -91,12 +91,25 @@ void llama_model_inkling2_loop::load_arch_hparams(llama_model_loader & ml) {
+         }
+         if (ma && strcmp(ma, "flag") == 0) {
+             const char * ff = getenv("FLAG_FILE");
+-            LLAMA_LOG_INFO("relay_flag: on (FLAG_FILE=%s; subtracted from the message of passes 2..%d of %u; %s)\n", ff ? ff : "(unset)",
+-                    (int) n_passes - 2, n_passes, mid ? "active" : "no-op at this loop count");
++            const char * fs = getenv("FLAG_SCALE");
++            const float flag_scale = fs ? (float) atof(fs) : 1.0f;
++            LLAMA_LOG_INFO("relay_flag: on (FLAG_FILE=%s, flag_scale=%g; subtracted from the message of passes 2..%d of %u; %s)\n",
++                    ff ? ff : "(unset)", flag_scale, (int) n_passes - 2, n_passes, mid ? "active" : "no-op at this loop count");
+         } else if (ma && strncmp(ma, "relay:", 6) == 0) {
+             LLAMA_LOG_INFO("relay_blend: on (t=%g; message = cache + t*(message - cache) on passes 2..%d of %u; %s)\n", atof(ma + 6),
+                     (int) n_passes - 2, n_passes, mid ? "active" : "no-op at this loop count");
+         }
++        if (const char * gs_env = getenv("LOOP_GAIN_SCALE")) {
++            const float gs = (float) atof(gs_env);
++            const char * sc_env = getenv("LOOP_GAIN_SCOPE");
++            const std::string sc = (sc_env && sc_env[0]) ? sc_env : "all";
++            if (sc != "all" && sc != "mid" && sc != "late") {
++                throw std::runtime_error(format("inkling2_loop: LOOP_GAIN_SCOPE=%s must be all, mid or late", sc.c_str()));
++            }
++            if (gs != 1.0f) {
++                LLAMA_LOG_INFO("loop_gain_scale: %g (scope=%s)\n", gs, sc.c_str());
++            }
++        }
+         LLAMA_LOG_INFO("relay_passes: %u\n", n_passes);
+     }
+     const size_t n_slot = n_phys + (size_t) (n_passes - 1)*(core_end - core_start);
+@@ -147,6 +160,125 @@ void llama_model_inkling2_loop::post_arch_tensors(llama_model_loader &) {
+     }
+ }
+ 
++void llama_model_inkling2_loop::on_tensors_loaded() {
++    const char * path = getenv("LOOP_CTRL_FILE");
++    if (!path || !path[0]) {
++        return;
++    }
++    const char * blend_env = getenv("LOOP_CTRL_BLEND");
++    const float  blend     = (blend_env && blend_env[0]) ? (float) atof(blend_env) : 1.0f;
++    const char * scope_env = getenv("LOOP_CTRL_SCOPE");
++    const std::string scope = (scope_env && scope_env[0]) ? scope_env : "all";
++    if (scope != "all" && scope != "gain" && scope != "query") {
++        throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_SCOPE=%s must be all, gain or query", scope.c_str()));
++    }
++
++    FILE * fh = fopen(path, "rb");
++    if (!fh) {
++        throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE cannot open %s", path));
++    }
++    char magic[4] = {};
++    uint32_t version = 0;
++    uint32_t n_tensors = 0;
++    if (fread(magic, 1, 4, fh) != 4 || memcmp(magic, "TMLC", 4) != 0 ||
++        fread(&version, sizeof(uint32_t), 1, fh) != 1 || version != 1 ||
++        fread(&n_tensors, sizeof(uint32_t), 1, fh) != 1) {
++        fclose(fh);
++        throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE %s has invalid TMLC v1 header", path));
++    }
++
++    auto resolve_target = [&](const std::string & name, bool & is_query) -> ggml_tensor * {
++        is_query = false;
++        if (name.rfind("blk.", 0) != 0) {
++            return nullptr;
++        }
++        const size_t dot2 = name.find('.', 4);
++        if (dot2 == std::string::npos) {
++            return nullptr;
++        }
++        const uint32_t il = (uint32_t) strtoul(name.c_str() + 4, nullptr, 10);
++        if (il < core_start || il >= core_end) {
++            return nullptr;
++        }
++        auto & ll = loop_layers[il - core_start];
++        const std::string suffix = name.substr(dot2 + 1);
++        if (suffix == "loop_msg_query.weight") {
++            is_query = true;
++            return ll.msg_query;
++        }
++        const char * ctrl_names[LOOP_CTRL_COUNT] = { "q", "k", "v", "ffn" };
++        for (int c = 0; c < LOOP_CTRL_COUNT; ++c) {
++            const std::string p1 = std::string("loop_ctrl_") + ctrl_names[c] + "_";
++            const std::string p2 = std::string("loop_") + ctrl_names[c] + "_ctrl_";
++            std::string kind;
++            if (suffix.rfind(p1, 0) == 0) {
++                kind = suffix.substr(p1.size());
++            } else if (suffix.rfind(p2, 0) == 0) {
++                kind = suffix.substr(p2.size());
++            } else {
++                continue;
++            }
++            if (kind == "down.weight")   { return ll.ctrl_down[c]; }
++            if (kind == "gain.weight")   { return ll.ctrl_gain[c]; }
++            if (kind == "forget.weight") { return ll.ctrl_forget[c]; }
++        }
++        return nullptr;
++    };
++
++    int loaded = 0;
++    std::vector<float> donor;
++    std::vector<float> base;
++    for (uint32_t ti = 0; ti < n_tensors; ++ti) {
++        uint16_t name_len = 0;
++        if (fread(&name_len, sizeof(uint16_t), 1, fh) != 1) {
++            fclose(fh);
++            throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE %s truncated at tensor %u", path, ti));
++        }
++        std::string name(name_len, '\0');
++        uint32_t n_floats = 0;
++        if ((name_len > 0 && fread(&name[0], 1, name_len, fh) != name_len) ||
++            fread(&n_floats, sizeof(uint32_t), 1, fh) != 1) {
++            fclose(fh);
++            throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE %s truncated header for tensor %u", path, ti));
++        }
++        donor.resize(n_floats);
++        if (n_floats > 0 && fread(donor.data(), sizeof(float), n_floats, fh) != n_floats) {
++            fclose(fh);
++            throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE %s truncated data for %s", path, name.c_str()));
++        }
++
++        bool is_query = false;
++        ggml_tensor * target = resolve_target(name, is_query);
++        if (!target) {
++            fclose(fh);
++            throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE %s unknown tensor %s", path, name.c_str()));
++        }
++        if ((scope == "gain" && is_query) || (scope == "query" && !is_query)) {
++            continue;
++        }
++        if (target->type != GGML_TYPE_F32 || (uint64_t) ggml_nelements(target) != (uint64_t) n_floats) {
++            fclose(fh);
++            throw std::runtime_error(format("inkling2_loop: LOOP_CTRL_FILE %s mismatch for %s (type=%d ne=%lld vs %u)",
++                    path, name.c_str(), (int) target->type, (long long) ggml_nelements(target), n_floats));
++        }
++        if (blend == 1.0f) {
++            ggml_backend_tensor_set(target, donor.data(), 0, (size_t) n_floats * sizeof(float));
++        } else if (blend != 0.0f) {
++            base.resize(n_floats);
++            ggml_backend_tensor_get(target, base.data(), 0, (size_t) n_floats * sizeof(float));
++            const float keep = 1.0f - blend;
++            for (uint32_t k = 0; k < n_floats; ++k) {
++                base[k] = keep * base[k] + blend * donor[k];
++            }
++            ggml_backend_tensor_set(target, base.data(), 0, (size_t) n_floats * sizeof(float));
++        }
++        ++loaded;
++    }
++    fclose(fh);
++    LLAMA_LOG_INFO("loop_ctrl_file: loaded %d/%d tensors from %s (blend=%g, scope=%s)\n",
++            loaded, (int) n_tensors, path, blend, scope.c_str());
++}
++
+ std::unique_ptr<llm_graph_context> llama_model_inkling2_loop::build_arch_graph(const llm_graph_params & params) const {
+     return std::make_unique<graph>(params);
+ }
+@@ -251,6 +383,15 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+     }
+     // relay: RELAY_LORA=1 turns a loaded LoRA on only for the middle passes; flag/blend edit only the message those passes read
+     const bool relay_lora = getenv("RELAY_LORA") && atoi(getenv("RELAY_LORA")) == 1;
++    const char * flag_scale_env = getenv("FLAG_SCALE");
++    const float  flag_scale     = (flag_scale_env && flag_scale_env[0]) ? (float) atof(flag_scale_env) : 1.0f;
++    const char * gain_scale_env = getenv("LOOP_GAIN_SCALE");
++    const float  gain_scale_val = (gain_scale_env && gain_scale_env[0]) ? (float) atof(gain_scale_env) : 1.0f;
++    const char * gain_scope_env = getenv("LOOP_GAIN_SCOPE");
++    const std::string gain_scope = (gain_scope_env && gain_scope_env[0]) ? gain_scope_env : "all";
++    if (gain_scope != "all" && gain_scope != "mid" && gain_scope != "late") {
++        throw std::runtime_error(format("inkling2_loop: LOOP_GAIN_SCOPE=%s must be all, mid or late", gain_scope.c_str()));
++    }
+     const int  n_core     = end - start;
+     relay_flag_input * relay_flag = nullptr;
+     if (msg_kind == 5 && m.n_passes >= 4) {
+@@ -283,6 +424,11 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+         if (relay_lora) {
+             lora_off = !relay_mid;
+         }
++        const bool gain_active =
++            gain_scope == "all"  ? (pass >= 1) :
++            gain_scope == "mid"  ? relay_mid :
++                                   (pass >= 2);
++        loop_gain_scale = gain_active ? gain_scale_val : 1.0f;
+         if (pass == 1 && loopcd_w != 0.0f) {
+             h1      = cur;
+             blocks1 = blocks;
+@@ -322,6 +468,9 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+                     // flag: the message minus the pass flag of this layer ([n_embd, LOOP_CTRL_COUNT, 1], broadcast over the tokens)
+                     ggml_tensor * f = ggml_view_3d(ctx0, relay_flag->vec, n_embd, LOOP_CTRL_COUNT, 1, relay_flag->vec->nb[1],
+                             relay_flag->vec->nb[2], (size_t) (ip - start)*relay_flag->vec->nb[2]);
++                    if (flag_scale != 1.0f) {
++                        f = ggml_scale(ctx0, f, flag_scale);
++                    }
+                     msgs = ggml_sub(ctx0, msgs, f);
+                 }
+             }
+@@ -348,6 +497,7 @@ llama_model_inkling2_loop::graph::graph(const llm_graph_params & params) : llama
+             pass_blocks.push_back(blocks);
+         }
+     }
++    loop_gain_scale = 1.0f;
+ 
+     // the message nobody receives: the same learned queries over pass 3's block snapshots and final state (the forward pass is unchanged)
+     std::vector<ggml_tensor *> msg4;
+diff --git a/src/models/inkling2.cpp b/src/models/inkling2.cpp
+index 92b8061..4840ffe 100644
+--- a/src/models/inkling2.cpp
++++ b/src/models/inkling2.cpp
+@@ -1,6 +1,18 @@
+ #include "models.h"
+ #include "../llama-memory-hybrid-iswa.h"
+ 
++#include <cstdlib>
++#include <cstring>
++
++static bool inkling2_cuda_fa_rel_available() {
++    const char * env = getenv("INKLING_FA_REL");
++    if (env && strcmp(env, "0") == 0) {
++        return false;
++    }
++    return ggml_backend_reg_by_name("CUDA") != nullptr &&
++           ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU) != nullptr;
++}
++
+ void llama_model_inkling2::load_arch_hparams(llama_model_loader & ml) {
+     ml.get_key(LLM_KV_ATTENTION_LAYERNORM_RMS_EPS, hparams.f_norm_rms_eps);
+     ml.get_key(LLM_KV_ATTENTION_QK_CLIP,           hparams.f_qk_clip);
+@@ -78,6 +90,10 @@ void llama_model_inkling2::load_arch_hparams(llama_model_loader & ml) {
+ 
+     hparams.n_sconv_channels = n_channels_max;
+ 
++    use_fa_rel_model = inkling2_cuda_fa_rel_available() && params.n_gpu_layers != 0;
++    LLAMA_LOG_INFO("inkling2_fa_rel: %s\n",
++            use_fa_rel_model ? "on (fused CUDA relative bias + per-query sinks)" : "off (stock dense kq_b)");
++
+     type = LLM_TYPE_UNKNOWN;
+ }
+ 
+@@ -243,7 +259,11 @@ ggml_tensor * llama_model_inkling2::graph::control(ggml_tensor * cur, ggml_tenso
+     ggml_tensor * gate = ggml_concat(ctx0, ggml_rms_norm(ctx0, cur, 1e-6f), ggml_rms_norm(ctx0, message, 1e-6f), 0);
+     gate = build_lora_mm(loop.ctrl_down[ctrl], gate);
+ 
+-    ggml_tensor * gain   = ggml_tanh(ctx0, build_lora_mm(loop.ctrl_gain[ctrl],   gate));
++    ggml_tensor * gain_in = build_lora_mm(loop.ctrl_gain[ctrl], gate);
++    if (loop_gain_scale != 1.0f) {
++        gain_in = ggml_scale(ctx0, gain_in, loop_gain_scale);
++    }
++    ggml_tensor * gain   = ggml_tanh(ctx0, gain_in);
+     ggml_tensor * forget = ggml_tanh(ctx0, build_lora_mm(loop.ctrl_forget[ctrl], gate));
+ 
+     if (msg_kind == 1) {
+@@ -270,7 +290,9 @@ ggml_tensor * llama_model_inkling2::graph::control(ggml_tensor * cur, ggml_tenso
+ }
+ 
+ ggml_tensor * llama_model_inkling2::graph::build_inputs() {
+-    inp  = build_inp_mem_hybrid_iswa_rel(hparams.n_relative_extent, hparams.n_swa);
++    const auto & m_ink = static_cast<const llama_model_inkling2 &>(model);
++    const bool use_fa_rel = m_ink.use_fa_rel_model && cparams.flash_attn && cparams.offload_kqv;
++    inp  = build_inp_mem_hybrid_iswa_rel(hparams.n_relative_extent, hparams.n_swa, use_fa_rel);
+     attn = inp->get_attn();
+     recr = inp->get_recr();
+ 
+@@ -368,30 +390,43 @@ ggml_tensor * llama_model_inkling2::graph::build_layer(int il, int ip, ggml_tens
+         cb(Vcur, "Vcur", il);
+         cb(Rcur, "Rcur", il);
+ 
+-        ggml_tensor * rel_pos = is_swa ? inp->self_rel_pos_swa : inp->self_rel_pos;
+-
+         const int64_t n_stream = (is_swa ? attn->self_attn_mask_swa.raw : attn->self_attn_mask.raw)->ne[3];
+-        const int64_t n_kv     = rel_pos->ne[0];
+ 
+         ggml_tensor * sinks = build_lora_mm(layer.attn_sink_proj, inputs[0]);
+ 
+-        // project r on the bias table first, then gather by distance: only the gathered bias is n_kv x n_tokens x n_head
+-        ggml_tensor * table = ggml_mul_mat(ctx0, ggml_pad(ctx0, layer.attn_rel_bias, 0, 1, 0, 0), Rcur);
++        if (inp->use_fa_rel) {
++            sinks = ggml_reshape_3d(ctx0, sinks, n_head, n_tokens/n_stream, n_stream);
++
++            ggml_tensor * rel_table = ggml_mul_mat(ctx0, layer.attn_rel_bias, Rcur);
++            rel_table = ggml_cast(ctx0, rel_table, GGML_TYPE_F16);
++            rel_table = ggml_reshape_4d(ctx0, rel_table, rel_table->ne[0], n_head, n_tokens/n_stream, n_stream);
++            cb(rel_table, "rel_table", il);
++
++            cur = build_attn(inp,
++                    nullptr, nullptr, nullptr,
++                    Qcur, Kcur, Vcur, rel_table, sinks, 1.0f/sqrtf(n_embd_head), il);
++        } else {
++            ggml_tensor * rel_pos = is_swa ? inp->self_rel_pos_swa : inp->self_rel_pos;
++            const int64_t n_kv    = rel_pos->ne[0];
++
++            // project r on the bias table first, then gather by distance: only the gathered bias is n_kv x n_tokens x n_head
++            ggml_tensor * table = ggml_mul_mat(ctx0, ggml_pad(ctx0, layer.attn_rel_bias, 0, 1, 0, 0), Rcur);
+ 
+-        // the sink logit t is per query: exp(s - t)/(1 + sum(exp(s - t))) = exp(s)/(exp(t) + sum(exp(s))), with a zero sink
+-        table = ggml_sub(ctx0, table, ggml_reshape_3d(ctx0, sinks, 1, n_head, n_tokens));
+-        table = ggml_cont(ctx0, ggml_permute(ctx0, table, 1, 0, 2, 3));
++            // the sink logit t is per query: exp(s - t)/(1 + sum(exp(s - t))) = exp(s)/(exp(t) + sum(exp(s))), with a zero sink
++            table = ggml_sub(ctx0, table, ggml_reshape_3d(ctx0, sinks, 1, n_head, n_tokens));
++            table = ggml_cont(ctx0, ggml_permute(ctx0, table, 1, 0, 2, 3));
+ 
+-        ggml_tensor * kq_b = ggml_get_rows(ctx0, table, rel_pos);
+-        kq_b = ggml_reshape_4d(ctx0, kq_b, n_head, n_kv, n_tokens/n_stream, n_stream);
+-        kq_b = ggml_cont(ctx0, ggml_permute(ctx0, kq_b, 2, 0, 1, 3));
+-        cb(kq_b, "kq_b", il);
++            ggml_tensor * kq_b = ggml_get_rows(ctx0, table, rel_pos);
++            kq_b = ggml_reshape_4d(ctx0, kq_b, n_head, n_kv, n_tokens/n_stream, n_stream);
++            kq_b = ggml_cont(ctx0, ggml_permute(ctx0, kq_b, 2, 0, 1, 3));
++            cb(kq_b, "kq_b", il);
+ 
+-        sinks = ggml_fill(ctx0, ggml_new_tensor_1d(ctx0, GGML_TYPE_F32, n_head), 0.0f);
++            sinks = ggml_fill(ctx0, ggml_new_tensor_1d(ctx0, GGML_TYPE_F32, n_head), 0.0f);
+ 
+-        cur = build_attn(inp,
+-                nullptr, nullptr, nullptr,
+-                Qcur, Kcur, Vcur, kq_b, sinks, 1.0f/sqrtf(n_embd_head), il);
++            cur = build_attn(inp,
++                    nullptr, nullptr, nullptr,
++                    Qcur, Kcur, Vcur, kq_b, sinks, 1.0f/sqrtf(n_embd_head), il);
++        }
+ 
+         cur = ggml_mul(ctx0, cur, ggml_sigmoid(ctx0, build_lora_mm(layer.wqkv_gate, inputs[0])));
+         cur = convolve(build_lora_mm(layer.wo, cur), layer.attn_post_conv, nullptr, state, history, recr, 2*n_embd_k_gqa);
+diff --git a/src/models/models.h b/src/models/models.h
+index 56400a8..65ab392 100644
+--- a/src/models/models.h
++++ b/src/models/models.h
+@@ -2507,6 +2507,8 @@ struct llama_model_inkling2 : public llama_model_base {
+     // the layers stored in the file
+     virtual int n_layer_phys() const { return hparams.n_layer(); }
+ 
++    bool use_fa_rel_model = false;
++
+     // message controllers of the q, k, v and ffn inputs of a looped layer (inkling2_loop)
+     enum { LOOP_CTRL_Q, LOOP_CTRL_K, LOOP_CTRL_V, LOOP_CTRL_FFN, LOOP_CTRL_COUNT };
+ 
+@@ -2535,9 +2537,10 @@ struct llama_model_inkling2 : public llama_model_base {
+         // mix() leaves its softmax in msg_last_scores; control() appends 4 [1, n_tokens] statistics (forget mean, gain mean,
+         // share of |gain| > 0.5, |gain*message| / |h|) to msg_gate_stats when msg_stat is set. Stock: no op is added.
+         // relay: msg_kind 4 = MSG_ABLATE=relay:t (msg_scale holds t), 5 = MSG_ABLATE=flag (FLAG_FILE); both act on the middle passes only
+-        int   msg_kind  = 0;
+-        float msg_scale = 1.0f;
+-        bool  msg_stat  = false;
++        int   msg_kind        = 0;
++        float msg_scale       = 1.0f;
++        bool  msg_stat        = false;
++        float loop_gain_scale = 1.0f;
+         ggml_tensor * msg_last_scores = nullptr;
+         std::vector<ggml_tensor *> msg_gate_stats;
+ 
+@@ -2570,6 +2573,7 @@ struct llama_model_inkling2_loop : public llama_model_inkling2 {
+     void load_arch_hparams(llama_model_loader & ml) override;
+     void load_arch_tensors(llama_model_loader & ml) override;
+     void post_arch_tensors(llama_model_loader & ml) override;
++    void on_tensors_loaded() override;
+ 
+     int n_layer_phys() const override { return n_phys; }
+     int layer_phys(int il) const;

@@ -1,0 +1,388 @@
+{
+  "schema": "m4_board_kv/v1",
+  "mode": "board_kv_vs_text_bus",
+  "n_workers": 4,
+  "n_tasks": 12,
+  "n_ctx": 524288,
+  "n_ctx_opened": 524288,
+  "n_seq_max": 5,
+  "kv_unified": true,
+  "swa_full": false,
+  "type_k": "q4_0",
+  "type_v": "q4_0",
+  "board_seq": 0,
+  "board_pos_start": 0,
+  "board_pos_reserve": 2048,
+  "private_pos_start": 32768,
+  "board_posts": 96,
+  "board_tokens_encoded": 2352,
+  "board_kv_total_tokens_encoded": 14676,
+  "text_bus_total_tokens_encoded": 205392,
+  "reader_copies": 384,
+  "recurrent_saves": 48,
+  "recurrent_restores": 48,
+  "private_kv_invalidated_tokens": 0,
+  "board_kv_solve_rate": 1.0,
+  "text_bus_solve_rate": 1.0,
+  "board_kv_answers_correct": 48,
+  "board_kv_answers_total": 48,
+  "text_bus_answers_correct": 48,
+  "text_bus_answers_total": 48,
+  "board_kv_wall_ms": 101633.26249999955,
+  "text_bus_wall_ms": 881191.875299999,
+  "reader_dist_ms_mean": 3.007576822919115,
+  "reader_dist_ms_total": 1154.9095000009402,
+  "peak_vram_mib": 21410,
+  "board_kv": {
+    "answers_correct": 48,
+    "answers_total": 48,
+    "board_pos_end": 32768,
+    "board_pos_reserve": 2048,
+    "board_pos_start": 0,
+    "board_posts": 96,
+    "board_seq": 0,
+    "board_tokens_encoded": 2352,
+    "kv_unified": true,
+    "load_mode": "none",
+    "mode": "board_kv",
+    "model": "Inkling-2-Mini-IQ4_NL.gguf",
+    "model_is_hybrid": true,
+    "n_ctx": 524288,
+    "n_ctx_opened": 524288,
+    "n_ctx_seq": 524288,
+    "n_gpu_layers": 999,
+    "n_rs_seq": 0,
+    "n_seq_max": 5,
+    "n_swa": 1024,
+    "n_tasks": 12,
+    "n_workers": 4,
+    "peak_vram_mib": 21405,
+    "per_task": [
+      {
+        "code": "PHM",
+        "correct": 4,
+        "task": 0,
+        "total": 4
+      },
+      {
+        "code": "PJS",
+        "correct": 4,
+        "task": 1,
+        "total": 4
+      },
+      {
+        "code": "PKX",
+        "correct": 4,
+        "task": 2,
+        "total": 4
+      },
+      {
+        "code": "PL4",
+        "correct": 4,
+        "task": 3,
+        "total": 4
+      },
+      {
+        "code": "PM9",
+        "correct": 4,
+        "task": 4,
+        "total": 4
+      },
+      {
+        "code": "PPE",
+        "correct": 4,
+        "task": 5,
+        "total": 4
+      },
+      {
+        "code": "PQK",
+        "correct": 4,
+        "task": 6,
+        "total": 4
+      },
+      {
+        "code": "PRQ",
+        "correct": 4,
+        "task": 7,
+        "total": 4
+      },
+      {
+        "code": "PSV",
+        "correct": 4,
+        "task": 8,
+        "total": 4
+      },
+      {
+        "code": "PT2",
+        "correct": 4,
+        "task": 9,
+        "total": 4
+      },
+      {
+        "code": "PU7",
+        "correct": 4,
+        "task": 10,
+        "total": 4
+      },
+      {
+        "code": "PWC",
+        "correct": 4,
+        "task": 11,
+        "total": 4
+      }
+    ],
+    "private_kv_invalidated_tokens": 0,
+    "private_pos_start": 32768,
+    "private_tokens_encoded": 11868,
+    "private_tokens_max": 2967,
+    "query_tokens_encoded": 456,
+    "reader_copies": 384,
+    "reader_dist_ms_mean": 3.007576822919115,
+    "reader_dist_ms_total": 1154.9095000009402,
+    "recurrent_restores": 48,
+    "recurrent_saves": 48,
+    "solve_rate": 1.0,
+    "swa_full": false,
+    "total_tokens_encoded": 14676,
+    "type_k": "q4_0",
+    "type_v": "q4_0",
+    "use_mmap": false,
+    "wall_ms": 101633.26249999955
+  },
+  "text_bus": {
+    "answers_correct": 48,
+    "answers_total": 48,
+    "board_pos_end": 32768,
+    "board_pos_reserve": 2048,
+    "board_pos_start": 0,
+    "board_posts": 96,
+    "board_seq": 0,
+    "board_tokens_encoded": 61152,
+    "kv_unified": true,
+    "load_mode": "none",
+    "mode": "text_bus",
+    "model": "Inkling-2-Mini-IQ4_NL.gguf",
+    "model_is_hybrid": true,
+    "n_ctx": 524288,
+    "n_ctx_opened": 524288,
+    "n_ctx_seq": 524288,
+    "n_gpu_layers": 999,
+    "n_rs_seq": 0,
+    "n_seq_max": 5,
+    "n_swa": 1024,
+    "n_tasks": 12,
+    "n_workers": 4,
+    "peak_vram_mib": 21410,
+    "per_task": [
+      {
+        "code": "PHM",
+        "correct": 4,
+        "task": 0,
+        "total": 4
+      },
+      {
+        "code": "PJS",
+        "correct": 4,
+        "task": 1,
+        "total": 4
+      },
+      {
+        "code": "PKX",
+        "correct": 4,
+        "task": 2,
+        "total": 4
+      },
+      {
+        "code": "PL4",
+        "correct": 4,
+        "task": 3,
+        "total": 4
+      },
+      {
+        "code": "PM9",
+        "correct": 4,
+        "task": 4,
+        "total": 4
+      },
+      {
+        "code": "PPE",
+        "correct": 4,
+        "task": 5,
+        "total": 4
+      },
+      {
+        "code": "PQK",
+        "correct": 4,
+        "task": 6,
+        "total": 4
+      },
+      {
+        "code": "PRQ",
+        "correct": 4,
+        "task": 7,
+        "total": 4
+      },
+      {
+        "code": "PSV",
+        "correct": 4,
+        "task": 8,
+        "total": 4
+      },
+      {
+        "code": "PT2",
+        "correct": 4,
+        "task": 9,
+        "total": 4
+      },
+      {
+        "code": "PU7",
+        "correct": 4,
+        "task": 10,
+        "total": 4
+      },
+      {
+        "code": "PWC",
+        "correct": 4,
+        "task": 11,
+        "total": 4
+      }
+    ],
+    "private_kv_invalidated_tokens": 0,
+    "private_pos_start": 32768,
+    "private_tokens_encoded": 142416,
+    "private_tokens_max": 2967,
+    "private_tokens_once": 11868,
+    "query_tokens_encoded": 456,
+    "reader_dist_ms_mean": 190.67575989582764,
+    "reader_dist_ms_total": 475926.69669998577,
+    "reader_prefills": 2496,
+    "solve_rate": 1.0,
+    "swa_full": false,
+    "total_tokens_encoded": 205392,
+    "type_k": "q4_0",
+    "type_v": "q4_0",
+    "use_mmap": false,
+    "wall_ms": 881191.875299999
+  },
+  "text_bus_append_total_tokens_encoded": 23100,
+  "text_bus_append_solve_rate": 1.0,
+  "text_bus_append_answers_correct": 48,
+  "text_bus_append_answers_total": 48,
+  "text_bus_append_wall_ms": 170987.85950000456,
+  "text_bus_append": {
+    "answers_correct": 48,
+    "answers_total": 48,
+    "board_pos_end": 32768,
+    "board_pos_reserve": 2048,
+    "board_pos_start": 0,
+    "board_posts": 96,
+    "board_seq": 0,
+    "board_tokens_encoded": 9408,
+    "kv_unified": true,
+    "load_mode": "none",
+    "mode": "text_bus_append",
+    "model": "Inkling-2-Mini-IQ4_NL.gguf",
+    "model_is_hybrid": true,
+    "n_ctx": 524288,
+    "n_ctx_opened": 524288,
+    "n_ctx_seq": 524288,
+    "n_gpu_layers": 999,
+    "n_rs_seq": 0,
+    "n_seq_max": 5,
+    "n_swa": 1024,
+    "n_tasks": 12,
+    "n_workers": 4,
+    "peak_vram_mib": 21294,
+    "per_task": [
+      {
+        "code": "PHM",
+        "correct": 4,
+        "task": 0,
+        "total": 4
+      },
+      {
+        "code": "PJS",
+        "correct": 4,
+        "task": 1,
+        "total": 4
+      },
+      {
+        "code": "PKX",
+        "correct": 4,
+        "task": 2,
+        "total": 4
+      },
+      {
+        "code": "PL4",
+        "correct": 4,
+        "task": 3,
+        "total": 4
+      },
+      {
+        "code": "PM9",
+        "correct": 4,
+        "task": 4,
+        "total": 4
+      },
+      {
+        "code": "PPE",
+        "correct": 4,
+        "task": 5,
+        "total": 4
+      },
+      {
+        "code": "PQK",
+        "correct": 4,
+        "task": 6,
+        "total": 4
+      },
+      {
+        "code": "PRQ",
+        "correct": 4,
+        "task": 7,
+        "total": 4
+      },
+      {
+        "code": "PSV",
+        "correct": 4,
+        "task": 8,
+        "total": 4
+      },
+      {
+        "code": "PT2",
+        "correct": 4,
+        "task": 9,
+        "total": 4
+      },
+      {
+        "code": "PU7",
+        "correct": 4,
+        "task": 10,
+        "total": 4
+      },
+      {
+        "code": "PWC",
+        "correct": 4,
+        "task": 11,
+        "total": 4
+      }
+    ],
+    "private_kv_invalidated_tokens": 0,
+    "private_pos_start": 32768,
+    "private_tokens_encoded": 11868,
+    "private_tokens_max": 2967,
+    "private_tokens_once": 11868,
+    "query_tokens_encoded": 456,
+    "reader_dist_ms_mean": 274.22301979169106,
+    "reader_dist_ms_total": 105301.63960000937,
+    "reader_prefills": 384,
+    "solve_rate": 1.0,
+    "swa_full": false,
+    "total_tokens_encoded": 23100,
+    "type_k": "q4_0",
+    "type_v": "q4_0",
+    "use_mmap": false,
+    "wall_ms": 170987.85950000456
+  },
+  "text_bus_bos_ablation_note": "Earlier Phase-1 run_text_bus tokenized private dossiers with add_bos=true and placed them after board posts (mid-sequence BOS, no pos=0 BOS), yielding 14/48 (29.2%). This run fixes run_text_bus (single BOS at pos=0, add_bos=false on private dossier) and adds text_bus_append (append-only after private dossier, 0 private re-encoding)."
+}
